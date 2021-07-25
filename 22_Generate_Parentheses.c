@@ -284,7 +284,7 @@ main (
 //  Result = generateParenthesisRecurison(1, &ReturnSize);
 //  printf ("\n\n");
 //  Result = generateParenthesisRecurison(2, &ReturnSize);
-  generateParenthesis (2, &ReturnSize);
+  Result = generateParenthesis (2, &ReturnSize);
   printf ("The result is .....\n");
   for (Index = 0; Index < ReturnSize; Index++) {
      printf ("%s\n", Result[Index]);
