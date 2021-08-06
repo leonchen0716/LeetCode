@@ -29,32 +29,70 @@ printfNode (
    printf ("  %d", node->val);
 }
 
+//
+// ====================================================DFS solution Start====================================================
+//
+//void Helper (struct Node* node, int* returnSize, int** returnColumnSizes, int ***ReturnBuffer, int Deepth) {
+//
+//   int    Index;
+//   int    *Temp;
+//   int    ColSize;
+//
+//   if (node == NULL) {
+//     return;
+//   }
+//
+//   for (Index = 0; Index < node->numChildren; Index++) {
+//      Helper (node->children[Index], returnSize, returnColumnSizes, ReturnBuffer, Deepth + 1);
+//   }
+//   if (Deepth + 1 > *returnSize) {
+//     *returnSize = Deepth + 1;
+//   }
+//
+//   (*ReturnBuffer)[Deepth][(*returnColumnSizes)[Deepth]] = node->val;
+//   (*returnColumnSizes)[Deepth] = (*returnColumnSizes)[Deepth] + 1;
+//}
+//
+//
+////
+//// TODO: Encounter memory overflow issue but I cannot find it so I allocate very large memory
+//// for it. need debug it .
+////
+///**
+// * Return an array of arrays of size *returnSize.
+// * The sizes of the arrays are returned as *returnColumnSizes array.
+// * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+// */
+//int** levelOrder(struct Node* root, int* returnSize, int** returnColumnSizes) {
+//
+//    int **ReturnBuffer;
+//    int Index;
+//
+//
+//    *returnSize = 0;
+//     ReturnBuffer = (int **)malloc (sizeof(int *) * 1000);
+//    *returnColumnSizes = (int *)malloc (sizeof(int) * 1000);
+//    for (Index = 0; Index < 1000; Index++) {
+//      ReturnBuffer[Index] = (int *)malloc (sizeof(int) * 10000);;
+//      (*returnColumnSizes)[Index] = 0;
+//    }
+//
+//    Helper (root, returnSize, returnColumnSizes, &ReturnBuffer, 0);
+//    return ReturnBuffer;
+//}
+//
+// ====================================================DFS solution End====================================================
+//
+//
+// ====================================================BFS solution Start====================================================
+//
+#define MAXCOL 10000
 
-void Helper (struct Node* node, int* returnSize, int** returnColumnSizes, int ***ReturnBuffer, int Deepth) {
-
-   int    Index;
-   int    *Temp;
-   int    ColSize;
-
-   if (node == NULL) {
-     return;
-   }
-
-   for (Index = 0; Index < node->numChildren; Index++) {
-      Helper (node->children[Index], returnSize, returnColumnSizes, ReturnBuffer, Deepth + 1);
-   }
-   if (Deepth + 1 > *returnSize) {
-     *returnSize = Deepth + 1;
-   }
-
-   (*ReturnBuffer)[Deepth][(*returnColumnSizes)[Deepth]] = node->val;
-   (*returnColumnSizes)[Deepth] = (*returnColumnSizes)[Deepth] + 1;
-}
-
+struct Node *Queue[MAXCOL] = {0};
+int         Level[1000] = {0};
 
 //
-// TODO: Encounter memory overflow issue but I cannot find it so I allocate very large memory
-// for it. need debug it .
+//
 //
 /**
  * Return an array of arrays of size *returnSize.
@@ -62,23 +100,69 @@ void Helper (struct Node* node, int* returnSize, int** returnColumnSizes, int **
  * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
  */
 int** levelOrder(struct Node* root, int* returnSize, int** returnColumnSizes) {
+  int **ReturnBuffer;
+  int Items;
+  int Records;
+  int Index;
+  int IndexChild;
+  int ColSize;
+  int StartIndex;
 
-    int **ReturnBuffer;
-    int Index;
-
-
+  if (root == NULL) {
     *returnSize = 0;
-     ReturnBuffer = (int **)malloc (sizeof(int *) * 1000);
-    *returnColumnSizes = (int *)malloc (sizeof(int) * 1000);
-    for (Index = 0; Index < 1000; Index++) {
-      ReturnBuffer[Index] = (int *)malloc (sizeof(int) * 10000);;
-      (*returnColumnSizes)[Index] = 0;
+    *returnColumnSizes = NULL;
+    return NULL;
+  }
+  Items = 0;
+  Records = 0;
+  Queue[Items++] = root;
+  Level[Records] = Items;
+
+  //
+  // Put all of nodes to queue and record the same level nodes.
+  //
+  for (Index = 0; Index < Items; Index++) {
+    for (IndexChild = 0; IndexChild < Queue[Index]->numChildren; IndexChild++) {
+      if (Queue[Index]->children[IndexChild] != NULL) {
+        Queue[Items++] = Queue[Index]->children[IndexChild];
+      }
     }
+    if (Level[Records] - 1 == Index) {
+       Level[++Records] = Items;
+    }
+  }
 
-    Helper (root, returnSize, returnColumnSizes, &ReturnBuffer, 0);
-    return ReturnBuffer;
+  //
+  // Allocate memory according to Queue and Level array and put the data to
+  // return buffer.
+  //
+  *returnSize = Records;
+  ReturnBuffer = (int **)malloc (sizeof(int *) * Records);
+  *returnColumnSizes = malloc (sizeof(int) * Records);
+  for (Index = 0; Index < Records; Index++) {
+    if (Index == 0) {
+      ColSize = Level[0];
+      StartIndex = 0;
+    } else {
+      ColSize = Level[Index] - Level[Index - 1];
+      StartIndex = Level[Index - 1];
+    }
+    ReturnBuffer[Index] = (int *)malloc (sizeof(int) * ColSize);
+    for (IndexChild = 0; IndexChild < ColSize; IndexChild++) {
+      ReturnBuffer[Index][IndexChild] = Queue[StartIndex + IndexChild]->val;
+    }
+    (*returnColumnSizes)[Index] = ColSize;
+  }
+
+  return ReturnBuffer;
 }
+//
+// ====================================================BFS solution End====================================================
+//
 
+//
+// ====================================================Sample BFS solution Start====================================================
+//
 //
 // Copy from Leetocde, For this case, should use BFS (Bread First Search) not DFS
 // (Deep First Search)for this case. We should do collect all of the same level
@@ -126,7 +210,9 @@ int** levelOrder(struct Node* root, int* returnSize, int** returnColumnSizes) {
 //    }
 //    return res;
 //}
-
+//
+// ====================================================Sample BFS solution End====================================================
+//
 void
 main (
   void
@@ -171,7 +257,7 @@ main (
   printfNode (&Root);
   ReturnBuffer = levelOrder (&Root, &ReturnSize, &ReturnColumnSizes);
 
-  printf ("The return Size is %d\n", ReturnSize);
+  printf ("\nThe return Size is %d\n", ReturnSize);
   for (Index = 0; Index < ReturnSize; Index++) {
     for (Index2 = 0; Index2 < ReturnColumnSizes[Index]; Index2++) {
       printf ("  %d", ReturnBuffer[Index][Index2]);
