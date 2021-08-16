@@ -19,7 +19,7 @@ char * multiply(char * num1, char * num2){
   int  Index1;
   int  Index2;
   int  Index;
-  int  IndexTen;
+//  int  IndexTen;
   int  TotalLen;
   char *TotalStr;
   int  Value;
@@ -56,10 +56,13 @@ char * multiply(char * num1, char * num2){
       Tens   = Value / 10;
       TotalStr[Index] = (char)(Digits + '0');
       TotalStr[Index + 1] += Tens;
-      for (IndexTen = 1; TotalStr[Index + IndexTen] > '9'; IndexTen++) {
-        TotalStr[Index + IndexTen] = TotalStr[Index + IndexTen] + '0' - 0x3A;
-        TotalStr[Index + IndexTen + 1] += 1;
-      }
+      //
+      // This is nunecessary because the carry with be updated naturally.
+      //
+//      for (IndexTen = 1; TotalStr[Index + IndexTen] > '9'; IndexTen++) {
+//        TotalStr[Index + IndexTen] = TotalStr[Index + IndexTen] + '0' - 0x3A;
+//        TotalStr[Index + IndexTen + 1] += 1;
+//      }
     }
   }
   //
