@@ -30,6 +30,10 @@ void MyPermute(int* nums, int numsSize, int* returnSize, int **ReturnBuffer, boo
  * The sizes of the arrays are returned as *returnColumnSizes array.
  * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
  */
+//
+//Input: nums = [1,2,3]
+//Output: [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]] 
+//
 int** permute(int* nums, int numsSize, int* returnSize, int** returnColumnSizes){
 
   int      *Buffer;
