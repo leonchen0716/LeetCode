@@ -1,6 +1,22 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
+
+  int Row;
+  int Col;
+
+  printf ("\n");
+  for (Row = 0; Row < matrixSize; Row++) {
+    for (Col = 0; Col < matrixColSize; Col++) {
+       printf ("  %3d", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
+
 
 void
 PrintMatrix (int **matrix, int matrixSize) {
