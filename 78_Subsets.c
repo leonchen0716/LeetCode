@@ -1,0 +1,113 @@
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+
+
+PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
+
+  int Row;
+  int Col;
+
+  printf ("The matrixSize is %d \n", matrixSize);
+  for (Row = 0; Row < matrixSize; Row++) {
+    printf ("(%03d). ", Row + 1);
+    for (Col = 0; Col < returnColumnSizes[Row]; Col++) {
+       printf ("  %3d", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
+
+PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
+
+  int Row;
+  int Col;
+
+  printf ("\n");
+  for (Row = 0; Row < matrixSize; Row++) {
+    for (Col = 0; Col < matrixColSize; Col++) {
+       printf ("  %3d", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+//
+// Given an integer array nums of unique elements, return all possible subsets (the power set).
+//
+// The solution set must not contain duplicate subsets. Return the solution in any order.
+//
+// Input: nums = [1,2,3]
+// Output: [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+//
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes){
+
+  int Index;
+  int TotalSize;
+  int **ReturnBuffer;
+  int UsedCount;
+  int Count;
+
+  //
+  //  1.  [[],[1]]
+  //  2.  [[],[1],[2],[1,2]]
+  //  3.  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+  //  ....
+  //
+
+  TotalSize = 1;
+  for (Index = 0; Index < numsSize; Index++) {
+    TotalSize *= 2;
+  }
+
+  ReturnBuffer       = (int **)calloc (TotalSize, sizeof (int *));
+  *returnColumnSizes = (int *)calloc (TotalSize, sizeof (int));
+
+  ReturnBuffer[0]         = NULL;
+  (*returnColumnSizes)[0] = 0;
+  ReturnBuffer[1] = (int *)calloc (1, sizeof (int));
+  ReturnBuffer[1][0] = nums[0];
+  (*returnColumnSizes)[1] = 1;
+
+  UsedCount = 2;
+  for (Index = 2 ; Index <= numsSize; Index++) {
+    for (Count = 0; Count < UsedCount; Count++) {
+       ReturnBuffer[UsedCount + Count] = (int *)calloc ((*returnColumnSizes)[Count] + 1, sizeof (int));
+       if ((*returnColumnSizes)[Count] != 0) {
+         memcpy (ReturnBuffer[UsedCount + Count], ReturnBuffer[Count], (*returnColumnSizes)[Count] * sizeof(int));
+       }
+       ReturnBuffer[UsedCount + Count][(*returnColumnSizes)[Count]] = nums[Index - 1];
+       (*returnColumnSizes)[UsedCount + Count] = (*returnColumnSizes)[Count] + 1;
+    }
+    UsedCount *= 2;
+  }
+
+  *returnSize = UsedCount;
+  return ReturnBuffer;
+}
+
+
+void main(void) {
+
+  int  Nums[3] = {1, 2, 3};
+  int  Nums2[5] = {1, 2, 3, 4, 5};
+  int  ReturnSize;
+  int  *ReturnColumnSizes;
+  int  **ReturnBuffer;
+
+  ReturnBuffer = subsets (Nums, 3, &ReturnSize, &ReturnColumnSizes);
+  PrintDoulbePointer (ReturnBuffer, ReturnSize, ReturnColumnSizes);
+
+  ReturnBuffer = subsets (Nums2, 5, &ReturnSize, &ReturnColumnSizes);
+  PrintDoulbePointer (ReturnBuffer, ReturnSize, ReturnColumnSizes);
+}
+
