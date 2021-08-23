@@ -17,6 +17,22 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
 }
 
+PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
+
+  int Row;
+  int Col;
+
+  printf ("The matrixSize is %d \n", matrixSize);
+  for (Row = 0; Row < matrixSize; Row++) {
+    printf ("(%03d). ", Row + 1);
+    for (Col = 0; Col < returnColumnSizes[Row]; Col++) {
+       printf ("  %3d", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
 
 void
 PrintMatrix (int **matrix, int matrixSize) {
