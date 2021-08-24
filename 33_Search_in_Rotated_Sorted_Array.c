@@ -25,7 +25,7 @@ int search(int* nums, int numsSize, int target){
 
     if (nums[Mid] < nums[End]) {
       //
-      // Large side is ascending order and small side is descending order.
+      // Large side is ascending order and rotate pointer is at small side
       //
       if (nums[Mid] < target && nums[End] >= target) {
         //
@@ -40,7 +40,7 @@ int search(int* nums, int numsSize, int target){
       }
     } else {
       //
-      // Large side is descending order and small side is ascending order.
+      // Large side is descending order and rotate pointer is at small side
       //
       if (nums[Mid] > target && nums[Start] <= target) {
         //
