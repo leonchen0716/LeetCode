@@ -22,7 +22,10 @@ int search(int* nums, int numsSize, int target){
     if (nums[Mid] == target) {
       return Mid;
     }
-
+    //
+    // 1. Find which is rotated part.
+    // 2. Check the taret is whether in NOT rotated part (is ascedning order so we can check).
+    //
     if (nums[Mid] < nums[End]) {
       //
       // Large side is ascending order and rotate pointer is at small side
@@ -40,7 +43,7 @@ int search(int* nums, int numsSize, int target){
       }
     } else {
       //
-      // Large side is descending order and rotate pointer is at small side
+      // Small side is ascending order and rotate pointer is at large side
       //
       if (nums[Mid] > target && nums[Start] <= target) {
         //
