@@ -48,33 +48,33 @@ struct TreeNode* insert(struct TreeNode* node, int val)
 }
 
 
-void preOrder(struct Node *root)
+void preOrder(struct TreeNode *root)
 {
     if(root != NULL)
     {
-        printf("%d ", root->key);
+        printf("%d ", root->val);
         preOrder(root->left);
         preOrder(root->right);
     }
 }
 
-void InOrder(struct Node *root)
+void InOrder(struct TreeNode *root)
 {
     if(root != NULL)
     {
         InOrder(root->left);
-        printf("%d ", root->key);
+        printf("%d ", root->val);
         InOrder(root->right);
     }
 }
 
-void PostOrder(struct Node *root)
+void PostOrder(struct TreeNode *root)
 {
     if(root != NULL)
     {
         PostOrder(root->left);
         PostOrder(root->right);
-        printf("%d ", root->key);
+        printf("%d ", root->val);
     }
 }
 
