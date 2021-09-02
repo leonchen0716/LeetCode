@@ -61,72 +61,78 @@ void PrintInorder (struct TreeNode *root) {
   printf ("\n");
 }
 
-/**
- * Definition for a binary tree node.
- * struct TreeNode {
- *     int val;
- *     struct TreeNode *left;
- *     struct TreeNode *right;
- * };
- */
-void maxDepthHelper (struct TreeNode* root, int *MaximumDepth, int Deepth){
+//struct TreeNode* BuildTreeHelper(int* preorder, int* inorder, int preorderStart, int preorderEnd, int inorderStart, int inorderEnd){
+//  struct TreeNode*    Node;
+//  int    Index;
+//
+//  if (preorderStart > preorderEnd || inorderStart > inorderEnd) {
+//    return NULL;
+//  }
+//  Node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+//  Node->val = preorder[preorderStart];
+//  for (Index = inorderStart; Node->val != inorder[Index] && Index <= inorderEnd; Index++);
+//  Node->left  = BuildTreeHelper (
+//                  preorder,
+//                  inorder,
+//                  preorderStart + 1,
+//                  preorderEnd,
+//                  inorderStart,
+//                  Index - 1
+//                  );
+//  Node->right = BuildTreeHelper (
+//                  preorder,
+//                  inorder,
+//                  preorderStart + Index - inorderStart  + 1,
+//                  preorderEnd,
+//                  Index + 1,
+//                  inorderEnd
+//                  );
+//
+//  return Node;
+//}
+//
+//
+//struct TreeNode* buildTree(int* preorder, int preorderSize, int* inorder, int inorderSize){
+//    return BuildTreeHelper (preorder, inorder, 0, preorderSize - 1, 0, inorderSize - 1);
+//}
 
-  if (root == NULL) {
-    return;
-  }
-  maxDepthHelper (root->left, MaximumDepth, Deepth + 1);
-  if (*MaximumDepth < Deepth + 1) {
-    *MaximumDepth = Deepth + 1;
-  }
-  maxDepthHelper (root->right, MaximumDepth, Deepth + 1);
+
+//
+// solution from leetcode and it is better than mine.
+// 1. 6 parameters vs 4 parameters
+// 2. Remove unnecessary check in while loop.
+// Good.
+//
+struct TreeNode* buildTree(int* preorder, int preorder_size, int* inorder, int inorder_size) {
+    if (preorder_size == 0) {
+        return NULL;
+    }
+
+    struct TreeNode *root = malloc(sizeof(struct TreeNode));
+    root->val = preorder[0];
+
+    /*
+     * We know root exists in our inorder array, so we can find the size of the left subtree by searching for it
+     */
+    int left_size = 0;
+    while (inorder[left_size] != root->val) {
+        left_size++;
+    }
+    int right_size = preorder_size - left_size - 1;
+
+    /*
+     * So we can find our left subtree:
+     *      (preorder[0], preorder[left_size]]
+     *      [inorder[0], inorder[left_size])
+     * and our right subtree:
+     *      (preorder[left_size], preorder[preorder_size])
+     *      (inorder[left_size], inorder[inorder_size])
+     */
+    root->left = buildTree(preorder + 1, left_size, inorder, left_size);
+    root->right = buildTree(preorder + left_size + 1, right_size, inorder + left_size + 1, right_size);
+
+    return root;
 }
-
-int maxDepth(struct TreeNode* root){
-  int   MaximumDepth;
-  if (root == NULL) {
-    return 0;
-  }
-  MaximumDepth = 0;
-  maxDepthHelper (root, &MaximumDepth, 0);
-  return MaximumDepth;
-
-}
-
-struct TreeNode* BuildTreeHelper(int* preorder, int* inorder, int preorderStart, int preorderEnd, int inorderStart, int inorderEnd){
-  struct TreeNode*    Node;
-  int    Index;
-
-  if (preorderStart > preorderEnd || inorderStart > inorderEnd) {
-    return NULL;
-  }
-  Node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
-  Node->val = preorder[preorderStart];
-  for (Index = inorderStart; Node->val != inorder[Index] && Index <= inorderEnd; Index++);
-  Node->left  = BuildTreeHelper (
-                  preorder,
-                  inorder,
-                  preorderStart + 1,
-                  preorderEnd,
-                  inorderStart,
-                  Index - 1
-                  );
-  Node->right = BuildTreeHelper (
-                  preorder,
-                  inorder,
-                  preorderStart + Index - inorderStart  + 1,
-                  preorderEnd,
-                  Index + 1,
-                  inorderEnd
-                  );
-
-  return Node;
-}
-
-
-struct TreeNode* buildTree(int* preorder, int preorderSize, int* inorder, int inorderSize){
-    return BuildTreeHelper (preorder, inorder, 0, preorderSize - 1, 0, inorderSize - 1);
-}
-
 int
 main (
   void
