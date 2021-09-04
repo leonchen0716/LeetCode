@@ -71,9 +71,9 @@ void InOrder(struct TreeNode *root)
 void InOrder2(struct TreeNode *root, int Deepth) {
     if(root != NULL)
     {
-        InOrder(root->left, Deepth + 1);
+        InOrder2(root->left, Deepth + 1);
         printf("The deepth is %d and the value is %d\n", Deepth, root->val);
-        InOrder(root->right,Deepth + 1);
+        InOrder2(root->right,Deepth + 1);
     }
 }
 
