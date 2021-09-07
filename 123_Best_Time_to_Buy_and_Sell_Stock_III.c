@@ -2,6 +2,22 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
+
+  int Row;
+  int Col;
+
+  printf ("\n");
+  for (Row = 0; Row < matrixSize; Row++) {
+    for (Col = 0; Col < matrixColSize; Col++) {
+       printf ("  %3d", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
+
 PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
 
   int Row;
@@ -18,6 +34,20 @@ PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
   printf ("\n");
 
 }
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+#if 0
+
 //
 // You are given an integer array prices where prices[i] is the price of a given stock on the ith day.
 //
@@ -113,6 +143,9 @@ int maxProfit(int* prices, int pricesSize){
     prices[UsedSize++] = prices[Index];
   }
 
+  //
+  // Time Limit Exceed error. it spend O(n^2)
+  //
   MaxProfit = 0;
   for (Index = 0; Index < UsedSize; Index += 2) {
     First = maxProfit1 (prices, Index);
@@ -125,17 +158,74 @@ int maxProfit(int* prices, int pricesSize){
   return MaxProfit;
 }
 
-void
-PrintArray (int *matrix, int Size) {
+#endif
 
+
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+//
+//You are given an array prices where prices[i] is the price of a given stock on the ith day.
+//
+//Find the maximum profit you can achieve. You may complete at most two transactions.
+//
+//Note: You may not engage in multiple transactions simultaneously (i.e., you must sell the stock before you buy again).
+//
+//Input: prices = [3,3,5,0,0,3,1,4]
+//Output: 6
+//Explanation: Buy on day 4 (price = 0) and sell on day 6 (price = 3), profit = 3-0 = 3.
+//Then buy on day 7 (price = 1) and sell on day 8 (price = 4), profit = 4-1 = 3.
+//
+//Input: prices = [1,2,3,4,5]
+//Output: 4
+//Explanation: Buy on day 1 (price = 1) and sell on day 5 (price = 5), profit = 5-1 = 4.
+//Note that you cannot buy on day 1, buy on day 2 and sell them later, as you are engaging multiple transactions at the same time. You must sell before buying again.
+//
+//Input: prices = [7,6,4,3,1]
+//Output: 0
+//Explanation: In this case, no transaction is done, i.e. max profit = 0.
+//
+int maxProfit(int* prices, int pricesSize){
+  int *Dp[3];
+  int Index;
+//  int Profit;
+  int Min;
   int Row;
+  int Col;
 
-  printf ("\n");
-  for (Row = 0; Row < Size; Row++) {
-    printf ("  %3d", matrix[Row]);
+  if (pricesSize == 0) {
+    return 0;
   }
-  printf ("\n");
+  //
+  // Using DP to do this.
+  //
+  for (Index = 0; Index < 3; Index++) {
+    Dp[Index] = calloc (pricesSize, sizeof (int));
+  }
+
+//  for (Row = 1; Row < 3; Row++) {
+//    Profit = -prices[0];
+//    for (Col = 1; Col < pricesSize; Col++) {
+//      Dp[Row][Col] = MAX (prices[Col] + Profit, Dp[Row][Col - 1]);
+//      Profit = MAX (Profit, Dp[Row - 1][Col] - prices[Col]);
+//    }
+//  }
+
+  for (Row = 1; Row < 3; Row++) {
+    Min = prices[0];
+    for (Col = 1; Col < pricesSize; Col++) {
+      Dp[Row][Col] = MAX (prices[Col] - Min, Dp[Row][Col - 1]);
+      if (Min > prices[Col] - Dp[Row - 1][Col]) {
+        Min = prices[Col] - Dp[Row - 1][Col];
+      }
+//      Min = MIN (Min, prices[Col] - Dp[Row - 1][Col]);
+    }
+  }
+
+  PrintTwoDimensionalArray (Dp, 3, pricesSize);
+
+  return Dp[2][pricesSize - 1];
 }
+
 
 int
 main (
