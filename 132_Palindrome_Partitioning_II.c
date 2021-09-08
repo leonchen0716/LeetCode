@@ -40,9 +40,24 @@ int minCut(char * s){
     MinDp[Index] = Len - Index - 1;
 //    printf ("Init: Set MinDp[%d] to %d\n", Index, MinDp[Index]);
     for (int IndexCol = Index; IndexCol < Len; IndexCol++) {
+      //
+      // The condition to check if it is palindrome.
+      // 1. The two characters are the same.
+      // 2. The distance between these two character is smaller than 2. (ex "a" or "aa") or
+      //    the less 1 is palindrome. (ex: c--aba--c, aba is palindrome (PalDp[Index + 1][IndexCol - 1]),
+      //    and c == c (s[Index] == s[IndexCol])
+      //
       if (s[Index] == s[IndexCol] && (IndexCol - Index <= 1 || PalDp[Index + 1][IndexCol - 1])) {
         PalDp[Index][IndexCol] = true;
+        //
+        // How to determine the minimum cut value.
+        // 1. initial the minimum cut as len - 1 (assume no palindrome in the string)
+        // 2. If we found a palindrome, the minimum cut can be the original one or
+        //    Previous mincut  + 1 (ex: "abaxxxxx" init 7 as minimum cut, we found aba is palindrome,
+        //    The minimum cut also could be the minCut of "xxxxx" + 1 (for "aba" )
+        //
         MinDp[Index] = (IndexCol == Len - 1) ? 0 : MIN(MinDp[Index], MinDp[IndexCol + 1] + 1);
+
 //        printf ("Set: IndexCol = %d, Set MinDp[%d] to %d\n", IndexCol, Index, MinDp[Index]);
       }
     }
