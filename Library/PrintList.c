@@ -34,7 +34,7 @@ void InsertNode (struct ListNode* Head, struct ListNode* Node) {
    Head->next = Node;
 }
 
-void NewNode (int Val) {
+struct ListNode * NewNode (int Val) {
   struct ListNode *NewNode;
 
   NewNode = (struct ListNode *)malloc (sizeof(struct ListNode));
@@ -43,7 +43,6 @@ void NewNode (int Val) {
 
   return NewNode;
 }
-
 //
 // Given the head of a linked list and a value x, partition it such that all nodes less than x come before
 // nodes greater than or equal to x.
