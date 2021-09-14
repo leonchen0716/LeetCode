@@ -1,0 +1,231 @@
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+
+#define  FIRST_KEY    0xEEEEEE
+#define  FIRST_VALUE  0xEEEEEE
+
+#define  FREE_KEY    9999999
+#define  FREE_VALUE  9999999
+
+typedef struct _LIST_ENTRY LIST_ENTRY;
+
+///
+/// _LIST_ENTRY structure definition.
+///
+struct _LIST_ENTRY {
+  LIST_ENTRY  *ForwardLink;
+  LIST_ENTRY  *BackLink;
+};
+
+typedef struct {
+  int          Key;
+  int          Val;
+  LIST_ENTRY   List;
+} LRUCache;
+
+#define OFFSET_OF(TYPE, Field) ((unsigned int) &(((TYPE *)0)->Field))
+#define BASE_CR(Record, TYPE, Field)  ((TYPE *) ((char *) (Record) - OFFSET_OF (TYPE, Field)))
+#define CACHE_FROM_LINK(a) BASE_CR (a, LRUCache, List)
+
+
+LIST_ENTRY *
+InsertHeadList (
+  LIST_ENTRY                *ListHead,
+  LIST_ENTRY                *Entry
+  )
+{
+
+  Entry->ForwardLink = ListHead->ForwardLink;
+  Entry->BackLink = ListHead;
+  Entry->ForwardLink->BackLink = Entry;
+  ListHead->ForwardLink = Entry;
+  return ListHead;
+}
+
+LIST_ENTRY *
+RemoveEntryList (
+  LIST_ENTRY          *Entry
+  )
+{
+  Entry->ForwardLink->BackLink = Entry->BackLink;
+  Entry->BackLink->ForwardLink = Entry->ForwardLink;
+  return Entry->ForwardLink;
+}
+
+
+LIST_ENTRY *
+GetFirstNode (
+  LIST_ENTRY          *List
+  )
+{
+  return List->ForwardLink;
+}
+
+LIST_ENTRY *
+GetPreviousNode (
+  LIST_ENTRY          *List
+  )
+{
+
+  return List->BackLink;
+}
+
+bool
+IsListEmpty (
+  LIST_ENTRY          *ListHead
+  )
+{
+  return (bool)(ListHead->ForwardLink == ListHead);
+}
+
+PrintLinkList (LRUCache *Obj) {
+  LRUCache      *CacheNode;
+  LIST_ENTRY    *Head;
+  LIST_ENTRY    *Node;
+
+  Head = &Obj->List;
+  for (Node = Head->ForwardLink; Node != Head; Node = Node->ForwardLink) {
+    CacheNode = CACHE_FROM_LINK (Node);
+    printf ("The CacheNode has key %d and value %d\n", CacheNode->Key, CacheNode->Val);
+  }
+}
+
+LRUCache* CreateLRUNode (int Key, int Value) {
+  LRUCache   *Node;
+
+  Node = (LRUCache *)malloc (sizeof (LRUCache));
+  Node->Key = Key;
+  Node->Val = Value;
+  Node->List.ForwardLink = &Node->List;
+  Node->List.BackLink     = &Node->List;
+
+  return Node;
+}
+
+
+// 1 <= capacity <= 3000
+// 0 <= key <= 104
+// 0 <= value <= 105
+// At most 2 * 105 calls will be made to get and put.
+
+LRUCache* lRUCacheCreate(int capacity) {
+  int        Index;
+  LRUCache   *Node;
+  LRUCache   *CacheHead;
+  LIST_ENTRY *Head;
+
+  CacheHead = CreateLRUNode (FIRST_KEY, FIRST_VALUE);
+  Head = &CacheHead->List;
+  for (Index = 0; Index < capacity; Index++) {
+    Node = CreateLRUNode (FREE_KEY, FREE_VALUE);
+    InsertHeadList (Head, &Node->List);
+  }
+  return CacheHead;
+}
+
+int lRUCacheGet(LRUCache* obj, int key) {
+  LIST_ENTRY   *Head;
+  LIST_ENTRY   *Node;
+  LRUCache     *CacheNode;
+
+  Head = &obj->List;
+
+  for (Node = Head->ForwardLink; Node != Head; Node = Node->ForwardLink) {
+    CacheNode = CACHE_FROM_LINK (Node);
+    if (CacheNode->Key == key) {
+      RemoveEntryList (Node);
+      InsertHeadList (Head, Node);
+      return CacheNode->Val;
+    }
+  }
+  return -1;
+
+
+}
+
+void lRUCachePut(LRUCache* obj, int key, int value) {
+  LIST_ENTRY   *Head;
+  LIST_ENTRY   *Node;
+  LRUCache     *CacheNode;
+  int          Val;
+
+  Head = &obj->List;
+  Node = GetPreviousNode (Head);
+  if (Node == Head) {
+    return;
+  }
+  Val = lRUCacheGet (obj, key);
+  if (Val != -1) {
+    Node = GetFirstNode (Head);
+    CacheNode = CACHE_FROM_LINK (Node);
+    CacheNode->Key = key;
+    CacheNode->Val = value;
+  } else {
+    RemoveEntryList (Node);
+    CacheNode = CACHE_FROM_LINK (Node);
+    CacheNode->Key = key;
+    CacheNode->Val = value;
+    InsertHeadList (Head, Node);
+  }
+}
+
+void lRUCacheFree(LRUCache* obj) {
+  LIST_ENTRY                 *Head;
+  LIST_ENTRY                 *Link;
+  LRUCache                   *CacheNode;
+
+  Head = &obj->List;
+
+  while (!IsListEmpty (Head)) {
+    Link = GetFirstNode (Head);
+    RemoveEntryList (Link);
+    CacheNode = CACHE_FROM_LINK (Link);
+    free (CacheNode);
+  }
+}
+
+/**
+ * Your LRUCache struct will be instantiated and called as such:
+ * LRUCache* obj = lRUCacheCreate(capacity);
+ * int param_1 = lRUCacheGet(obj, key);
+
+ * lRUCachePut(obj, key, value);
+
+ * lRUCacheFree(obj);
+*/
+//
+// Time Limit Exceeded -- using double link list to store the cache.
+// need try to use other method to store the data. Maybe it's the time
+// to study hash table.
+//
+int
+main (
+  void
+  )
+{
+  LRUCache    *CacheObj;
+
+  CacheObj = lRUCacheCreate (2);
+  lRUCachePut (CacheObj, 1, 1);
+  lRUCachePut (CacheObj, 2, 2);
+  printf ("Try to get key 1 and value is %d\n", lRUCacheGet (CacheObj, 1));
+  lRUCachePut (CacheObj, 3, 3);
+  printf ("Try to get key 2 and value is %d\n", lRUCacheGet (CacheObj, 2));
+  lRUCachePut (CacheObj, 4, 4);
+  printf ("Try to get key 1 and value is %d\n", lRUCacheGet (CacheObj, 1));
+  printf ("Try to get key 3 and value is %d\n", lRUCacheGet (CacheObj, 3));
+  printf ("Try to get key 4 and value is %d\n", lRUCacheGet (CacheObj, 4));
+  lRUCacheFree (CacheObj);
+  printf ("Try to get key 4 and value is %d\n", lRUCacheGet (CacheObj, 4));
+
+  CacheObj = lRUCacheCreate (2);
+  printf ("Try to get key 2 and value is %d\n", lRUCacheGet (CacheObj, 2));
+  lRUCachePut (CacheObj, 2, 6);
+  printf ("Try to get key 1 and value is %d\n", lRUCacheGet (CacheObj, 1));
+  lRUCachePut (CacheObj, 1, 5);
+  lRUCachePut (CacheObj, 1, 2);
+  printf ("Try to get key 1 and value is %d\n", lRUCacheGet (CacheObj, 1));
+  printf ("Try to get key 2 and value is %d\n", lRUCacheGet (CacheObj, 2));
+
+}
