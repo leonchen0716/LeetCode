@@ -207,11 +207,11 @@ struct _LRUCache {
 
 
 
-void AddNode (LRUCache *Obj, int Value, int Key){
+void AddNode (LRUCache *Obj, CACHE_ENTRY * Entry, int Value, int Key){
   CACHE_ENTRY    *Entry;
 
 	Obj->Size++;
-  Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
+//  Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
 	Entry->Val  = Value;
 	Entry->Key  = Key;
 	Entry->Prev = Obj->Tail;
@@ -235,9 +235,11 @@ void DeleteNode (LRUCache *Obj, CACHE_ENTRY *Entry){
 		Obj->Tail = Entry->Prev;
 		Obj->Tail->Next = NULL;
 	}
-	free (Entry);
+//	free (Entry);
 	return;
 }
+
+
 
 
 // 1 <= capacity <= 3000
@@ -259,30 +261,33 @@ LRUCache* lRUCacheCreate(int capacity) {
 
 
 int lRUCacheGet(LRUCache* obj, int key) {
-  int   Value;
-
-  printf ("Try to get %d key...\n", key);
+  int         Value;
+  CACHE_ENTRY *Entry
   if (obj->Map[key] == NULL) {
-    printf ("NOT found\n");
     return -1;
   }
-  printf ("found\n");
   Value = obj->Map[key]->Val;
-  DeleteNode (obj, obj->Map[key]);
-  AddNode (obj, Value, key);
+  Entry = DeleteNode (obj, obj->Map[key]);
+  AddNode (obj, Entry, Value, key);
   obj->Map[key]= obj->Tail;
   return Value;
 }
 
 void lRUCachePut(LRUCache* obj, int key, int value) {
+  CACHE_ENTRY *Entry
+
   if (obj->Map[key] == NULL && obj->Size == obj->MaxSize) {
-    DeleteNode (obj, obj->Head->Next);
+    Entry = DeleteNode (obj, obj->Head->Next);
+    AddNode(obj, Entry, value, key);
+    return;
   }
 
   if (obj->Map[key] != NULL) {
-    DeleteNode(obj, obj->Map[key]);
+    Entry = DeleteNode(obj, obj->Map[key]);
+  } else {
+    Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
   }
-  AddNode(obj, value, key);
+  AddNode(obj, Entry, value, key);
 }
 
 void lRUCacheFree(LRUCache* obj) {
@@ -309,17 +314,9 @@ void lRUCacheFree(LRUCache* obj) {
 // need try to use other method to store the data. Maybe it's the time
 // to study hash table.
 // Change to use array and it is Runtime: 604 ms
-//
+// 604 ms still too long. Try to reduce unnecessary malloc and free
 
-/**
- * Your LRUCache struct will be instantiated and called as such:
- * LRUCache* obj = lRUCacheCreate(capacity);
- * int param_1 = lRUCacheGet(obj, key);
 
- * lRUCachePut(obj, key, value);
-
- * lRUCacheFree(obj);
-*/
 //
 // Time Limit Exceeded -- using double link list to store the cache.
 // need try to use other method to store the data. Maybe it's the time
