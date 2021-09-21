@@ -58,10 +58,18 @@ bool isMatch2(char * s, char * p){
   for(Index = 0 ; Index <= LenS ; ++Index) {
     for(IndexC = 1 ; IndexC <= LenP ; ++IndexC ) {
       if (p[IndexC - 1] == '*') {
+        //
+        // dp[i][j] = dp[i][j - 2], if p[j - 1] == '*' and the pattern repeats for 0 time;
+        // dp[i][j] = dp[i - 1][j] && (s[i - 1] == p[j - 2] || p[j - 2] == '.'), if p[j - 1] == '*'
+        // and the pattern repeats for at least 1 time.
+        //
         dp[Index][IndexC] = (dp[Index][IndexC - 2] || (Index && dp[Index - 1][IndexC] && (s[Index - 1] == p[IndexC - 2] || p[IndexC - 2] == '.')));
 //        printf ("1.dp[%02d][%02d] is %02d\n", Index, IndexC, dp[Index][IndexC] == 0 ? 0 : 1);
 //        PrintResult (dp, LenS, LenP);
       } else {
+        //
+        // dp[i][j] = dp[i - 1][j - 1], if p[j - 1] != '*' && (s[i - 1] == p[j - 1] || p[j - 1] == '.');
+        //
         dp[Index][IndexC] = (Index && dp[Index - 1][IndexC - 1] && (s[Index - 1] == p[IndexC - 1] || p[IndexC - 1] == '.'));
 //        printf ("2.dp[%02d][%02d] is %02d\n",  Index, IndexC, dp[Index][IndexC] == 0 ? 0 : 1);
 //        PrintResult (dp, LenS, LenP);
