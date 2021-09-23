@@ -36,6 +36,23 @@ int FindRemainder (int Count) {
 //
 // It is guaranteed that the length of the answer string is less than 104 for all the given inputs.
 //
+// Input: numerator = 1, denominator = 2
+// Output: "0.5"
+//
+// Input: numerator = 2, denominator = 1
+// Output: "2"
+//
+// Input: numerator = 2, denominator = 3
+// Output: "0.(6)"
+//
+// Input: numerator = 4, denominator = 333
+// Output: "0.(012)"
+//
+// Input: numerator = 1, denominator = 5
+// Output: "0.2"
+//
+// Runtime: 0 ms
+//
 char * fractionToDecimal(int numerator, int denominator){
   int         Count;
   long long   Divisor;
