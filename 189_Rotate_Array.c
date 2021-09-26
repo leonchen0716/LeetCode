@@ -86,7 +86,7 @@ void rotate(int* nums, int numsSize, int k){
   Reverse (nums + RotateCount, numsSize - RotateCount);
   Reverse (nums,               numsSize);
 #endif
-
+#if 0
 
   //
   // Runtime: 112 ms
@@ -131,38 +131,34 @@ void rotate(int* nums, int numsSize, int k){
       SWAP (nums[Index + numsSize - Remainingcount], nums[numsSize - RotateCount + Index]);
     }
   }
+#endif
 
-
-//    //
-//    // My first idea, but failed.
-//    //
-//  int  RotateCount;
-//  int  Index;
-//  int  Right;
-//
-//  if (numsSize == 1) {
-//    return;
-//  }
-//  RotateCount = numsSize - (k % numsSize);
-//  if (RotateCount == numsSize) {
-//    return;
-//  }
-//  Right = RotateCount;
-//  for (Index = 0; Index < numsSize - 1; Index++) {
-//    SWAP (nums[Index], nums[Right]);
-//    Right++;
-//    if (Right > numsSize - 1) {
-//
-//
-//      if (RotateCount <= Index) {
-//        RotateCount %= (numsSize - Index - 1);
-//      }
-//      if (RotateCount == 0) {
-//        break;
-//      }
-//      Right = RotateCount;
-//    }
-//  }
+  //
+  // My first idea, but failed at the start. (Note: I use left shift so new covert right shift to left)
+  // Finally, using divided and conquer algorithm (recursion version) to achieve my first idea.
+  //
+  // Runtime: 104 ms
+  // Memory Usage: 22 MB
+  //
+  int  RotateCount;
+  int  Index;
+  int  Right;
+  if (numsSize <= 1) {
+    return;
+  }
+  RotateCount = numsSize - (k % numsSize);
+  if (RotateCount == numsSize) {
+    return;
+  }
+  Right = RotateCount;
+  for (Index = 0; Index < numsSize - 1; Index++) {
+    SWAP (nums[Index], nums[Right]);
+    Right++;
+    if (Right > numsSize - 1) {
+      rotate (&nums[Index + 1], numsSize - Index - 1, numsSize - RotateCount);
+      return;
+    }
+  }
 
 
 
