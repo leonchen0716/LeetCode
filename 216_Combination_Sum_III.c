@@ -63,8 +63,13 @@ int** combinationSum3(int k, int n, int* returnSize, int** returnColumnSizes){
 
   int  Index;
 
+  //
+  // The idea is get the count to allocate memory first.
+  // And call similar function again to fill the buffer.
+  // In the recursion process, it will be return if n < start to
+  // reduce unnecessray prasing.
+  //
   mCount = 0;
-
   GetCount (k, n, 1);
 
   *returnSize = 0;
