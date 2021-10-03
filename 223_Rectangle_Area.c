@@ -5,6 +5,13 @@
 
 int GetLen (int ax1, int ax2, int bx1, int bx2) {
 
+  //
+  // Four cases:
+  // 1. b in a
+  // 2. b1 in a, b2 not in a
+  // 3. b2 in a, b1 not in a
+  // 4. b and a does't overlap.
+  //
   if ((bx1 >= ax1 && bx1 <= ax2) && (bx2 >= ax1 && bx2 <= ax2)) {
     return bx2 - bx1;
   } else if (bx1 >= ax1 && bx1 <= ax2) {
@@ -35,85 +42,86 @@ int GetLen (int ax1, int ax2, int bx1, int bx2) {
 // Memory Usage: 5.8 MB
 //
 int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, int by2){
-#if 0
-  int   aXLen;
-  int   aYLen;
-  int   bXLen;
-  int   bYLen;
-  int   x1;
-  int   x2;
-  int   y1;
-  int   y2;
-  int   XLen;
-  int   YLen;
-
-  aXLen = ax2 - ax1;
-  aYLen = ay2 - ay1;
-  bXLen = bx2 - bx1;
-  bYLen = by2 - by1;
-
-  if (aXLen >= bXLen) {
-    if ((bx1 >= ax1 && bx1 <= ax2) && (bx2 >= ax1 && bx2 <= ax2)) {
-      x1 = bx1;
-      x2 = bx2;
-    } else if (bx1 >= ax1 && bx1 <= ax2) {
-      x1 = bx1;
-      x2 = ax2;
-    } else if (bx2 >= ax1 && bx2 <= ax2) {
-      x1 = ax1;
-      x2 = bx2;
-    } else {
-      x1 = 0;
-      x2 = 0;
-    }
-  } else {
-    if ((ax1 >= bx1 && ax1 <= bx2) && (ax2 >= bx1 && ax2 <= bx2)) {
-      x1 = ax1;
-      x2 = ax2;
-    } else if (ax1 >= bx1 && ax1 <= bx2) {
-      x1 = ax1;
-      x2 = bx2;
-    } else if (ax2 >= bx1 && ax2 <= bx2) {
-      x1 = bx1;
-      x2 = ax2;
-    } else {
-      x1 = 0;
-      x2 = 0;
-    }
-  }
-  if (aYLen >= bYLen) {
-    if ((by1 >= ay1 && by1 <= ay2) && (by2 >= ay1 && by2 <= ay2)) {
-      y1 = by1;
-      y2 = by2;
-    } else if (by1 >= ay1 && by1 <= ay2) {
-      y1 = by1;
-      y2 = ay2;
-    } else if (by2 >= ay1 && by2 <= ay2) {
-      y1 = ay1;
-      y2 = by2;
-    } else {
-      x1 = 0;
-      x2 = 0;
-    }
-  } else {
-    if ((ay1 >= by1 && ay1 <= by2) && (ay2 >= by1 && ay2 <= by2)) {
-      y1 = ay1;
-      y2 = ay2;
-    } else if (ay1 >= by1 && ay1 <= by2) {
-      y1 = ay1;
-      y2 = by2;
-    } else if (ay2 >= by1 && ay2 <= by2) {
-      y1 = by1;
-      y2 = ay2;
-    } else {
-      x1 = 0;
-      x2 = 0;
-    }
-  }
-
-  return (ay2 - ay1) * (ax2 - ax1) + (by2 - by1) * (bx2 - bx1) - (y2 - y1) * (x2 - x1);
-#endif
-
+//#if 0
+//  int   aXLen;
+//  int   aYLen;
+//  int   bXLen;
+//  int   bYLen;
+//  int   x1;
+//  int   x2;
+//  int   y1;
+//  int   y2;
+//  int   XLen;
+//  int   YLen;
+//
+//  aXLen = ax2 - ax1;
+//  aYLen = ay2 - ay1;
+//  bXLen = bx2 - bx1;
+//  bYLen = by2 - by1;
+//
+//  if (aXLen >= bXLen) {
+//    if ((bx1 >= ax1 && bx1 <= ax2) && (bx2 >= ax1 && bx2 <= ax2)) {
+//      x1 = bx1;
+//      x2 = bx2;
+//    } else if (bx1 >= ax1 && bx1 <= ax2) {
+//      x1 = bx1;
+//      x2 = ax2;
+//    } else if (bx2 >= ax1 && bx2 <= ax2) {
+//      x1 = ax1;
+//      x2 = bx2;
+//    } else {
+//      x1 = 0;
+//      x2 = 0;
+//    }
+//  } else {
+//    if ((ax1 >= bx1 && ax1 <= bx2) && (ax2 >= bx1 && ax2 <= bx2)) {
+//      x1 = ax1;
+//      x2 = ax2;
+//    } else if (ax1 >= bx1 && ax1 <= bx2) {
+//      x1 = ax1;
+//      x2 = bx2;
+//    } else if (ax2 >= bx1 && ax2 <= bx2) {
+//      x1 = bx1;
+//      x2 = ax2;
+//    } else {
+//      x1 = 0;
+//      x2 = 0;
+//    }
+//  }
+//  if (aYLen >= bYLen) {
+//    if ((by1 >= ay1 && by1 <= ay2) && (by2 >= ay1 && by2 <= ay2)) {
+//      y1 = by1;
+//      y2 = by2;
+//    } else if (by1 >= ay1 && by1 <= ay2) {
+//      y1 = by1;
+//      y2 = ay2;
+//    } else if (by2 >= ay1 && by2 <= ay2) {
+//      y1 = ay1;
+//      y2 = by2;
+//    } else {
+//      x1 = 0;
+//      x2 = 0;
+//    }
+//  } else {
+//    if ((ay1 >= by1 && ay1 <= by2) && (ay2 >= by1 && ay2 <= by2)) {
+//      y1 = ay1;
+//      y2 = ay2;
+//    } else if (ay1 >= by1 && ay1 <= by2) {
+//      y1 = ay1;
+//      y2 = by2;
+//    } else if (ay2 >= by1 && ay2 <= by2) {
+//      y1 = by1;
+//      y2 = ay2;
+//    } else {
+//      x1 = 0;
+//      x2 = 0;
+//    }
+//  }
+//
+//  return (ay2 - ay1) * (ax2 - ax1) + (by2 - by1) * (bx2 - bx1) - (y2 - y1) * (x2 - x1);
+//#endif
+// Runtime: 4 ms
+// Memory Usage: 5.7 MB
   int TotalArea;
   int   aXLen;
   int   aYLen;
@@ -122,6 +130,9 @@ int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, i
   int   XLen;
   int   YLen;
 
+  //
+  // calculate the two area size and sub overlap part.
+  //
   TotalArea = (ay2 - ay1) * (ax2 - ax1) + (by2 - by1) * (bx2 - bx1);
   aXLen = ax2 - ax1;
   aYLen = ay2 - ay1;
