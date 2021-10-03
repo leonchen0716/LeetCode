@@ -47,10 +47,46 @@ int countNodes(struct TreeNode* root){
   // using this restriction.
   // TODO: Study the code in LeetCode.
   //
+#if 0
+  //
+  // Runtime: 24 ms
+  // Memory Usage: 16.7 MB
+  //
   if (root == NULL) {
     return 0;
   }
   return 1 + countNodes(root->left) + countNodes(root->right);
+#endif
+  //
+  // Code copied from Leetcode and it uses the complete binary tree to calculate the nodes in
+  // the highest level.
+  //
+  // Runtime: 24 ms
+  // Memory Usage: 16.7 MB
+  //
+  if (!root) return 0;
+  int level;
+  struct TreeNode *cur = root->left;
+  for (level = 0; cur; level++) cur = cur->left;
+  struct TreeNode *p = root;
+  for (int i = 0; i < level; i++) p = p->right;
+  if (p) return (1 << level + 1) - 1;
+  //
+  // using binary search to find actual nodes in the last level.
+  //
+  int count = (1 << level) - 1;
+  cur = root;
+  for (; level; level--) {
+      p = cur->left;
+      for (int i = 0; i < level - 1; i++) p = p->right;
+      if (p) {
+          count += 1 << level - 1;
+          cur = cur->right;
+      } else {
+          cur = cur->left;
+      }
+  }
+  return count;
 }
 
 int
