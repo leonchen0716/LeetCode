@@ -46,6 +46,8 @@ int countNodes(struct TreeNode* root){
   // Because the question restricts the input tree must be complete binary tree. It should be have a method to reduce search time by
   // using this restriction.
   // TODO: Study the code in LeetCode.
+  // Runtime: 24 ms
+  // Memory Usage: 16.7 MB
   //
 #if 0
   //
@@ -57,6 +59,7 @@ int countNodes(struct TreeNode* root){
   }
   return 1 + countNodes(root->left) + countNodes(root->right);
 #endif
+#if 0
   //
   // Code copied from Leetcode and it uses the complete binary tree to calculate the nodes in
   // the highest level.
@@ -87,6 +90,62 @@ int countNodes(struct TreeNode* root){
       }
   }
   return count;
+
+#endif
+  //
+  //Runtime: 24 ms
+  //Memory Usage: 17 MB
+  //
+  int              Deepth;
+  int              RDeepth;
+  struct TreeNode  *Node;
+  struct TreeNode  *RNode;
+  struct TreeNode  *Cur;
+  int              CurDep;
+  int              Count;
+  int              Index;
+
+  if (root == NULL) {
+    return 0;
+  }
+
+  //
+  // calculate tree deepth first.
+  //
+  Deepth = 0;
+  Node  = root;
+  while (Node != NULL) {
+    Deepth++;
+    Node = Node->left;
+  }
+
+  RDeepth = 0;
+  Node  = root;
+  while (Node != NULL) {
+    RDeepth++;
+    Node = Node->right;
+  }
+  if (Deepth == RDeepth) {
+    return (1 << Deepth) - 1;
+  }
+  //
+  // calculate nodes in the highest level.
+  //
+  Node = root;
+  Count = 0;
+  for (CurDep = Deepth - 1; CurDep > 0; CurDep--) {
+     Cur = Node->left;
+     for (Index = 0; Index < CurDep - 1; Index++) {
+       Cur = Cur->right;
+     }
+     if (Cur != NULL) {
+       Count += (1 << (CurDep - 1));
+       Node = Node->right;
+     } else {
+       Node = Node->left;
+     }
+  }
+  return (1 << (Deepth - 1)) - 1 +  Count;
 }
 
 int
