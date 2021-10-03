@@ -2,6 +2,19 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
+
+int GetLen (int ax1, int ax2, int bx1, int bx2) {
+
+  if ((bx1 >= ax1 && bx1 <= ax2) && (bx2 >= ax1 && bx2 <= ax2)) {
+    return bx2 - bx1;
+  } else if (bx1 >= ax1 && bx1 <= ax2) {
+    return ax2 - bx1;
+  } else if (bx2 >= ax1 && bx2 <= ax2) {
+    return bx2 - ax1;
+  }
+  return 0;
+}
+
 //
 // Given the coordinates of two rectilinear rectangles in a 2D plane, return
 // the total area covered by the two rectangles.
@@ -22,6 +35,7 @@
 // Memory Usage: 5.8 MB
 //
 int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, int by2){
+#if 0
   int   aXLen;
   int   aYLen;
   int   bXLen;
@@ -98,8 +112,33 @@ int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, i
   }
 
   return (ay2 - ay1) * (ax2 - ax1) + (by2 - by1) * (bx2 - bx1) - (y2 - y1) * (x2 - x1);
+#endif
 
+  int TotalArea;
+  int   aXLen;
+  int   aYLen;
+  int   bXLen;
+  int   bYLen;
+  int   XLen;
+  int   YLen;
 
+  TotalArea = (ay2 - ay1) * (ax2 - ax1) + (by2 - by1) * (bx2 - bx1);
+  aXLen = ax2 - ax1;
+  aYLen = ay2 - ay1;
+  bXLen = bx2 - bx1;
+  bYLen = by2 - by1;
+
+  if (aXLen >= bXLen) {
+    XLen = GetLen (ax1, ax2, bx1, bx2);
+  } else {
+    XLen = GetLen (bx1, bx2, ax1, ax2);
+  }
+  if (aYLen >= bYLen) {
+    YLen = GetLen (ay1, ay2, by1, by2);
+  } else {
+    YLen = GetLen (by1, by2, ay1, ay2);
+  }
+  return TotalArea - XLen * YLen;
 }
 
 int
