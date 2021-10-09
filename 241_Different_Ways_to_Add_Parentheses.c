@@ -3,18 +3,6 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-/* this function returns the number of different ways to add () given the
-   total number of operators in the string;
-   the counting is to minimize the space required for malloc() */
-int countWays(int k)
-{
-  if(k <= 1) return 1;
-  int ret = 0, i=0;
-  for(; i*2 < k-1; i++)    ret += 2 * countWays(i) * countWays(k-i-1);
-  if(i*2 < k)              ret += countWays(i) * countWays(k-i-1); /* k is an odd number */
-  return ret;
-}
-
 int  GetWays (int  Operators) {
   int   Index;
   int   TotalWays;
@@ -113,8 +101,16 @@ int * DiffHelper (char * expression, int Operators, int* returnSize) {
 // ((2*(3-4))*5) = -10
 // (2*((3-4)*5)) = -10
 // (((2*3)-4)*5) = 10
+// Runtime: 4 ms
+// Memory Usage: 10.2 MB
+//
 
 int* diffWaysToCompute(char * expression, int* returnSize){
+  //
+  // Using divide and conquer algorithm to reslove this soluiton.
+  // partition it to left and right size until the express to 0 operator.
+  // And then combine them back and calcuate the result and put back to buffer.
+  //
   return DiffHelper (expression, CalOperators (expression), returnSize);
 }
 
