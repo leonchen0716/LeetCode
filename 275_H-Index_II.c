@@ -25,27 +25,48 @@
 //
 // Input: citations = [1,2,100]
 // Output: 2
+// Runtime: 16 ms
+// Memory Usage: 9.6 MB
 //
 int hIndex(int* citations, int citationsSize){
-  int  Count;
-  int  Publish;
-  int  Index;
 
-  Count = 0;
-  Publish = citationsSize;
-  Index = citationsSize - 1;
-  while (Index >= 0) {
-    while (citations[Index] >= Publish) {
-      Count++;
+  if (citationsSize < 50) {
+
+    int  Count;
+    int  Publish;
+    int  Index;
+
+    Count = 0;
+    Publish = citationsSize;
+    Index = citationsSize - 1;
+    while (Index >= 0) {
+      while (citations[Index] >= Publish) {
+        Count++;
+        if (Count >= Publish) {
+          return Publish;
+        }
+        Index--;
+      }
+      Publish--;
       if (Count >= Publish) {
         return Publish;
       }
-      Index--;
     }
-    Publish--;
-    if (Count >= Publish) {
-      return Publish;
+  } else {
+    int left = 0;
+    int right = citationsSize;
+
+    while (left < right){
+        int mid = (left+right) / 2;
+//        printf ("left is %d, right is %d and mid is %d, h is %d\n",left,  right, mid, cSize - mid);
+        int h = citationsSize -mid;
+        if(citations[mid] >= h){
+            right =mid;
+        }else{
+            left=mid+1;
+        }
     }
+    return citationsSize-right;
   }
   return 0;
 }
@@ -81,6 +102,25 @@ int hIndex2(int* citations, int citationsSize){
 
   return 0;
 }
+
+
+int hIndex3(int* c, int cSize){
+    int left = 0;
+    int right = cSize;
+
+    while (left < right){
+        int mid = (left+right) / 2;
+//        printf ("left is %d, right is %d and mid is %d, h is %d\n",left,  right, mid, cSize - mid);
+        int h = cSize -mid;
+        if(c[mid] >= h){
+            right =mid;
+        }else{
+            left=mid+1;
+        }
+    }
+    return cSize-right;
+}
+
 int
 main (
   void
@@ -90,6 +130,11 @@ main (
   int Nums2[3] = {1,2,100};
   int Nums3[3] = {0,0,0};
   int Nums4[1] = {1};
+  int Nums5[7] = {1, 2, 3, 5, 7, 9, 13};
+
+  printf ("The hIndex is %d\n", hIndex(Nums5, 7));
+  printf ("The hIndex is %d\n", hIndex2(Nums5, 7));
+  printf ("The hIndex is %d\n", hIndex3(Nums5, 7));
 
   printf ("The hIndex is %d\n", hIndex2(Nums1, 5));
   printf ("The hIndex is %d\n", hIndex2(Nums2, 3));
