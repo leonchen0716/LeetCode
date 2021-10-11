@@ -63,6 +63,18 @@ PrintArray (int *matrix, int Size) {
 }
 
 void
+PrintStringArray (char **matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %s\n", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+void
 main (
   void
   )
