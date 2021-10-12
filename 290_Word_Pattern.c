@@ -50,6 +50,8 @@ bool wordPattern(char * pattern, char * s){
 
   //
   // I think should use hash table to implement this code again.
+  // Trie should be the better way. Find any new pattern maps to word.
+  // check if the word is whether in the trie.
   //
   PaternLen = strlen (pattern);
   for (Index = 0; Index < 26; Index++) {
