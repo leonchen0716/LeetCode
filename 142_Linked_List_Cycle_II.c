@@ -84,7 +84,22 @@ struct ListNode * detectCycle(struct ListNode *head) {
   // Now, from head to the cycle start address is N and the meeting address to cycle
   // is also N. This is why this method works.
   //
-  // Conclusion: This question likes a math question more than program question.....
+  // For normal case:
+  // we can seperate a cycle to 3 parts. Because fast is double speed as slow. and we don't know
+  // how many cycles they will encounter. set the cycle count is n to encounter for slow case.
+  // The Slow will be X + n * Y + (n - 1) * Z
+  // The Fast will be 2 * X + (2 * n * Y) + 2 * (n - 1) * Z = X + m * Y + (m - 1) * Z
+  // so X = (m - (2 * n)) * Y + (m - (2 * n) + 1) * Z
+  // Therefore, this method can work.
+  //
+  //                    same
+  //   Start  X       Y  |  Z
+  //    |----------|-----*----|
+  //               |          |
+  //               |----------|
+  //
+  // Conclusion: Finally, I find this method is very useful and we can use it to detect cycle
+  //             in all of cases. (ex: 287_Find_the_Duplicate_Number.
   //
   Fast   = head;
   Normal = head;
