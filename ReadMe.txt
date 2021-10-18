@@ -23,3 +23,14 @@ Example 4:
 
 Input: num = 1234567891
 Output: "One Billion Two Hundred Thirty Four Million Five Hundred Sixty Seven Thousand Eight Hundred Ninety One"
+
+
+1. Using 10_ Regular_Expression_Matching.c to study DP.
+2. Using 11_Container_With_Most_Water.c to study double pointer.
+3. Using 84_Largest_Rectangle_in_Histogram.c to study a algorithm to use stack.
+4. Using 208_Implement_Trie_(Prefix_Tree)_.c to study TRIE.
+5. Using 307_Range_Sum_Query - Mutable.c to study Binary Segement tree and Binary Indexed tree.
+6. Stack related questions to study DP.
+7. 301_Remove_Invalid_Parentheses.c and 306_Additive_Number.c to study DFS (recursion.).
+8. Binary search can find in library.
+9. Basic_Calculator related questions can study stack and recursion.
