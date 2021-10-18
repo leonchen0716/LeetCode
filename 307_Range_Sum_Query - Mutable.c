@@ -92,6 +92,76 @@
 //	}
 //}
 
+//
+//Try to use binary indexed tree to implement this question.
+//
+// Runtime: 561 ms
+// Memory Usage: 84.1 MB
+//
+typedef struct {
+  int  Size;
+  int  *Nums;
+  int  *Org;
+} NumArray;
+
+int GetSum (NumArray *Array, int Index) {
+  int Sum = 0;
+
+  Index++;
+  while (Index > 0) {
+    Sum +=  Array->Nums[Index];
+    Index -= (Index & -Index);
+  }
+  return Sum;
+}
+
+
+void InitItem (NumArray *Array, int Index, int Value) {
+  Index++;
+  while (Index <= Array->Size) {
+    Array->Nums[Index] += Value;
+    Index += (Index & -Index);
+  }
+}
+
+NumArray* numArrayCreate(int* nums, int numsSize) {
+  NumArray   *Array;
+  int        Index;
+  //
+  // Build segment tree.
+  //
+  Array = (NumArray *)malloc (sizeof (NumArray));
+  Array->Size = numsSize;
+  Array->Nums = (int *)calloc ((numsSize + 1), sizeof (int));
+  Array->Org = (int *)malloc (numsSize * sizeof (int));
+  for (Index = 0; Index < numsSize; Index++) {
+    InitItem (Array, Index, nums[Index]);
+    Array->Org[Index] = nums[Index];
+  }
+  return Array;
+}
+
+void numArrayUpdate(NumArray* obj, int index, int val) {
+  int Diff;
+
+  Diff = val - obj->Org[index];
+  obj->Org[index] = val;
+  InitItem (obj, index, Diff);
+}
+
+int numArraySumRange(NumArray* obj, int left, int right) {
+  return GetSum (obj, right) - GetSum (obj, left - 1);
+}
+
+void numArrayFree(NumArray* obj) {
+  free (obj->Nums);
+  free (obj->Org);
+  free (obj);
+}
+
+
+
+#if 0
 
 typedef struct {
   int  Size;
@@ -165,6 +235,8 @@ void numArrayFree(NumArray* obj) {
   free (obj->Nums);
   free (obj);
 }
+
+#endif
 //
 // Given an integer array nums, handle multiple queries of the following types:
 //
