@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+
 //
 // Binary search to find first item (if have multiple items with same value)
 //
@@ -13,7 +19,7 @@ int FindFirstIndex(int *nums, int target, int numsSize){
 
   while(Left <= Right) {
     Mid = (Left + Right) / 2;
-    if(nums[Mid] < target) {
+    if(target > nums[Mid]) {
       Left = Mid + 1;
     } else {
       Right = Mid - 1;
@@ -28,7 +34,7 @@ int FindFirstIndex(int *nums, int target, int numsSize){
 //
 // Binary search to find last item (if have multiple items with same value)
 //
-int FindLastIndex(int *nums, int target, int numsSize){
+int FindLastIndex (int *nums, int target, int numsSize){
   int End;
   int Left;
   int Right;
@@ -40,7 +46,7 @@ int FindLastIndex(int *nums, int target, int numsSize){
 
   while(Left <= Right){
     Mid = (Left + Right) / 2;
-    if(nums[Mid] <= target) {
+    if(target >= nums[Mid]) {
       Left = Mid + 1;
     } else {
       Right = Mid - 1;
@@ -52,3 +58,18 @@ int FindLastIndex(int *nums, int target, int numsSize){
 
   return End;
 }
+
+void
+main (
+  void
+  )
+{
+  int  Nums[8] = { 1, 7, 11, 13, 13, 13, 19, 28};
+
+  printf ("The value is %d\n", FindFirstIndex (Nums, 13, 8));
+  printf ("The value is %d\n", FindLastIndex (Nums, 13, 8));
+}
+
+
+
+
