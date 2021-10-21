@@ -16,6 +16,7 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 typedef struct _MY_TREE  MY_TREE;
 
 struct _MY_TREE {
@@ -67,6 +68,9 @@ MY_TREE *Insert (MY_TREE *Node, int Num, int *Count) {
 // Input: nums = [-1,-1]
 // Output: [0,0]
 //
+//
+//
+
 int* countSmaller(int* nums, int numsSize, int* returnSize){
   int      *Result;
   int      Index;
@@ -86,6 +90,76 @@ int* countSmaller(int* nums, int numsSize, int* returnSize){
   }
 
   return Result;
+}
+
+#endif
+
+//
+// Runtime: 595 ms
+// Memory Usage: 58.8 MB
+//
+// Copy from LeetCode, need study it.
+//
+#define LSB(x)  ((x) & -(x))    // zeroes all the bits except the least significant one
+
+int MAX(int x, int y) { return x > y ? x : y; }
+int MIN(int x, int y) { return x < y ? x : y; }
+
+
+//#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+//#define MIN(X, Y) (((X) > (Y)) ? (X) : (Y))
+
+int get_sum(int *tree, int size, int i)
+{
+    int sum = 0;
+
+    while (i > 0) {
+        sum += tree[i];
+        i -= LSB(i);
+    }
+
+    return sum;
+}
+
+void update(int *tree, int size, int i)
+{
+    while (i < size) {
+        tree[i]++;
+        i += LSB(i);
+    }
+}
+
+int *countSmaller(int *nums, int size, int *returnSize)
+{
+    int *res = NULL;
+    int min_elem = INT_MAX;
+    int max_elem = INT_MIN;
+
+    *returnSize = size;
+    if (!size)
+        return NULL;
+
+    res = malloc(size * sizeof(int));
+
+    for (int i = 0; i < size; ++i)
+        min_elem = MIN(min_elem, nums[i]);
+
+    for (int i = 0; i < size; ++i) {
+        nums[i] = nums[i] - min_elem + 1;
+        max_elem = MAX(max_elem, nums[i]);
+    }
+
+//    int tree[max_elem + 1];
+    int *tree;
+    tree = malloc ((max_elem + 1) * sizeof (int));
+    memset(tree, 0x0, (max_elem + 1) * sizeof (int));
+
+    for (int i = size - 1; i >= 0; --i) {
+        res[i] = get_sum(tree, max_elem + 1, nums[i] - 1);
+        update(tree, max_elem + 1, nums[i]);
+    }
+
+    return res;
 }
 
 
