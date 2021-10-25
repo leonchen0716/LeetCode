@@ -97,6 +97,34 @@ int Partition4 (int* Nums, int Left, int Right) {
   return RIndex;
 }
 
+//
+// partition method to get the pivot from middle of the array
+//
+//
+int Partition5 (int* Nums, int Left, int Right) {
+  int Pivot;
+  int End;
+
+  Pivot = Nums[(Left + Right) / 2];
+  SWAP (Nums[(Left + Right) / 2], Nums[Right]);
+  End = Right;
+  Right--;
+
+  while (Left <= Right) {
+    if (Nums[Left] <= Pivot) {
+      Left++;
+    } else if (Nums[Right] > Pivot) {
+      Right--;
+    } else {
+      SWAP (Nums[Left], Nums[Right]);
+      Left++;
+      Right--;
+    }
+  }
+  SWAP (Nums[Left], Nums[End]);
+  return Left;
+}
+
 int cmp(const void *a, const void *b)
 {
  return *(int *)a - *(int *)b;
