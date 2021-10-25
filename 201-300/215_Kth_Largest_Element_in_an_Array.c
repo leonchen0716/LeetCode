@@ -2,11 +2,80 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <time.h>
 
+#define SWAP(x,y) {int t; t = x; x = y; y = t;}
 
 int cmp(const void *a, const void *b)
 {
  return *(int *)a - *(int *)b;
+}
+
+int Partition (int* Nums, int Left, int Right) {
+  int  Pivot;
+  int  Start;
+
+  //
+  // Runtime: 53 ms
+  // Memory Usage: 6.5 MB
+  //
+  Pivot = Nums[Left];
+  Start = Left;
+  Left++;
+  while(true) {
+    while (Left <= Right && Nums[Left] <= Pivot) {
+      Left++;
+    }
+    while (Left <= Right && Nums[Right] >= Pivot) {
+      Right--;
+    }
+    if (Left > Right) {
+      break;
+    }
+    SWAP (Nums[Left], Nums[Right]);
+  }
+  SWAP (Nums[Start], Nums[Right]);
+  return Right;
+}
+
+//int Partition (int *Nums, int Left, int Right) {
+//
+//  int  Pivot;
+//  int  Index;
+//  int  PIndex;
+//  //
+//  // Runtime: 94 ms
+//  // Memory Usage: 6.5 MB
+//  //
+//  Pivot = Nums[Right];
+//  PIndex = Left;
+//
+//  for (Index = Left; Index < Right; Index++) {
+//    if (Nums[Index] < Pivot) {
+//      SWAP (Nums[Index], Nums[PIndex]);
+//      PIndex++;
+//    }
+//  }
+//  SWAP (Nums[PIndex], Nums[Right]);
+//  return PIndex;
+//}
+
+void randomize ( int *arr, int n )
+{
+    // Use a different seed value so that we don't get same
+    // result each time we run this program
+    srand ( time(NULL) );
+
+    // Start from the last element and swap one by one. We don't
+    // need to run for the first element that's why i > 0
+    for (int i = n-1; i > 0; i--)
+    {
+        // Pick a random index from 0 to i
+        int j = rand() % (i+1);
+
+        // Swap arr[i] with the element at random index
+        SWAP(arr[i], arr[j]);
+    }
 }
 
 //
@@ -26,14 +95,51 @@ int cmp(const void *a, const void *b)
 // Memory Usage: 6.5 MB
 //
 int findKthLargest(int* nums, int numsSize, int k){
-
+#if 0
   //
   // Just using quick sort to sort the array and pick the numsSize - k as the solution.
   //
   qsort(nums, numsSize, sizeof(int), cmp);
 
   return nums[numsSize - k];
+#endif
 
+  //
+  // Runtime: 53 ms
+  // Memory Usage: 6.4 MB
+  //
+  int  Pos;
+  int  Current;
+  int  Left;
+  int  Right;
+
+  //
+  // Using randomize or not to test again.
+  // Runtime: 53 ms  <----- Not call randomize
+  // Runtime: 15 ms  <----- call randomize
+  // Randomize is very helpful for the quick select algorithm.
+  //
+  randomize (nums, numsSize);
+  //
+  // Using partition function in quick sort to make the time comlexity is O(n).
+  // The strange part is the performance of this method is worse the using qsort
+  // directly. The main reason should be our partition method is too bad.
+  // Implement two different partition method and it really very different.
+  //
+  Pos = numsSize - k;
+  Left = 0;
+  Right = numsSize - 1;
+  while(Left < Right) {
+    Current = Partition (nums, Left, Right);
+    if(Current < Pos) {
+      Left = Current + 1;
+    } else if (Current > Pos){
+      Right = Current - 1;
+    } else {
+      break;
+    }
+  }
+  return nums[Pos];
 }
 
 int
