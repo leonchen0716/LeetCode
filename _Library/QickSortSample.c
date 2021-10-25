@@ -52,34 +52,26 @@ Partition2 (
   int     Right
   )
 {
-  int LeftIndex;
-  int RightIndex;
-  int Pivot;
+  int  Pivot;
+  int  Start;
 
-  Pivot = Number[Left];
-  LeftIndex = Left + 1;
-  RightIndex = Right;
-
-  while (1) {
-    while (LeftIndex <= Right) {
-      if (Number[LeftIndex] > Pivot) {
-        break;
-      }
-      LeftIndex++;
+  Pivot = Nums[Left];
+  Start = Left;
+  Left++;
+  while(true) {
+    while (Left <= Right && Nums[Left] <= Pivot) {
+      Left++;
     }
-    while (RightIndex > Left) {
-      if (Number[RightIndex] < Pivot) {
-        break;
-      }
-      RightIndex--;
+    while (Left <= Right && Nums[Right] >= Pivot) {
+      Right--;
     }
-    if (RightIndex < LeftIndex) {
+    if (Left > Right) {
       break;
     }
-    SWAP (Number[LeftIndex], Number[RightIndex]);
+    SWAP (Nums[Left], Nums[Right]);
   }
-  SWAP (Number[Left], Number[RightIndex]);
-  return RightIndex;
+  SWAP (Nums[Start], Nums[Right]);
+  return Right;
 }
 
 
