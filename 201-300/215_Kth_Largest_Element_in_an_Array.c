@@ -75,6 +75,31 @@ int Partition3 (int* Nums, int Left, int Right) {
   return RIndex;
 }
 
+int Partition4 (int* Nums, int Left, int Right) {
+  int Pivot;
+  int End;
+
+  Pivot = Nums[(Left + Right) / 2];
+  SWAP (Nums[(Left + Right) / 2], Nums[Right]);
+  End = Right;
+  Right--;
+
+  while (Left <= Right) {
+    if (Nums[Left] <= Pivot) {
+      Left++;
+    } else if (Nums[Right] > Pivot) {
+      Right--;
+    } else {
+      SWAP (Nums[Left], Nums[Right]);
+      Left++;
+      Right--;
+    }
+  }
+  SWAP (Nums[Left], Nums[End]);
+  return Left;
+}
+
+
 void randomize ( int *arr, int n )
 {
     // Use a different seed value so that we don't get same
@@ -136,7 +161,7 @@ int findKthLargest(int* nums, int numsSize, int k){
   // Runtime: 15 ms  <----- call randomize
   // Randomize is very helpful for the quick select algorithm.
   //
-  randomize (nums, numsSize);
+//  randomize (nums, numsSize);
   //
   // Using partition function in quick sort to make the time comlexity is O(n).
   // The strange part is the performance of this method is worse the using qsort
@@ -147,7 +172,7 @@ int findKthLargest(int* nums, int numsSize, int k){
   Left = 0;
   Right = numsSize - 1;
   while(Left < Right) {
-    Current = Partition3 (nums, Left, Right);
+    Current = Partition5 (nums, Left, Right);
     if(Current < Pos) {
       Left = Current + 1;
     } else if (Current > Pos){
@@ -177,17 +202,19 @@ int findKthLargest(int* nums, int numsSize, int k){
 // Compare 3 different partition method performance.
 // Also add the case to use randomize or not.
 //
-// Partition  (): 53 ms whiout calling randomize.
-//                15 ms with   calling randomize.
-// Partition2 (): 94 ms whiout calling randomize.
-//                22 ms with   calling randomize.
-// Partition3 (): 37 ms whiout calling randomize.
-//                10 ms with   calling randomize.
+// Partition  (): 53 ms without calling randomize.
+//                15 ms with    calling randomize.
+// Partition2 (): 94 ms without calling randomize.
+//                22 ms with    calling randomize.
+// Partition3 (): 37 ms without calling randomize.
+//                10 ms with    calling randomize.
+// Partitoin4 (): 4 ms  without calling randomize.
+//                (Get Pivot from middle of array).
 //
 // Conclusion: Partition3 method is better than others.
 //             not matter using randomize or not.
 //
-inte.
+int
 main (
   void
   )
