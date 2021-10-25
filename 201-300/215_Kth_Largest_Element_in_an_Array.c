@@ -10,7 +10,6 @@ int cmp(const void *a, const void *b)
 {
  return *(int *)a - *(int *)b;
 }
-
 int Partition (int* Nums, int Left, int Right) {
   int  Pivot;
   int  Start;
@@ -38,27 +37,43 @@ int Partition (int* Nums, int Left, int Right) {
   return Right;
 }
 
-//int Partition (int *Nums, int Left, int Right) {
-//
-//  int  Pivot;
-//  int  Index;
-//  int  PIndex;
-//  //
-//  // Runtime: 94 ms
-//  // Memory Usage: 6.5 MB
-//  //
-//  Pivot = Nums[Right];
-//  PIndex = Left;
-//
-//  for (Index = Left; Index < Right; Index++) {
-//    if (Nums[Index] < Pivot) {
-//      SWAP (Nums[Index], Nums[PIndex]);
-//      PIndex++;
-//    }
-//  }
-//  SWAP (Nums[PIndex], Nums[Right]);
-//  return PIndex;
-//}
+int Partition2 (int *Nums, int Left, int Right) {
+
+  int  Pivot;
+  int  Index;
+  int  PIndex;
+  //
+  // Runtime: 94 ms
+  // Memory Usage: 6.5 MB
+  //
+  Pivot = Nums[Right];
+  PIndex = Left;
+
+  for (Index = Left; Index < Right; Index++) {
+    if (Nums[Index] < Pivot) {
+      SWAP (Nums[Index], Nums[PIndex]);
+      PIndex++;
+    }
+  }
+  SWAP (Nums[PIndex], Nums[Right]);
+  return PIndex;
+}
+
+int Partition3 (int* Nums, int Left, int Right) {
+
+  int LIndex = Left;
+  int RIndex = Right + 1;
+  while(true) {
+    while(LIndex < Right && Nums[++LIndex] < Nums[Left]);
+    while(RIndex > Left && Nums[Left] < Nums[--RIndex]);
+    if(LIndex >= RIndex) {
+      break;
+    }
+    SWAP (Nums[LIndex], Nums[RIndex]);
+  }
+  SWAP (Nums[Left], Nums[RIndex]);
+  return RIndex;
+}
 
 void randomize ( int *arr, int n )
 {
@@ -99,6 +114,8 @@ int findKthLargest(int* nums, int numsSize, int k){
   //
   // Just using quick sort to sort the array and pick the numsSize - k as the solution.
   //
+  randomize (nums, numsSize);
+
   qsort(nums, numsSize, sizeof(int), cmp);
 
   return nums[numsSize - k];
@@ -114,7 +131,7 @@ int findKthLargest(int* nums, int numsSize, int k){
   int  Right;
 
   //
-  // Using randomize or not to test again.
+  // Using randomize or not to test again. Using Partition as example.
   // Runtime: 53 ms  <----- Not call randomize
   // Runtime: 15 ms  <----- call randomize
   // Randomize is very helpful for the quick select algorithm.
@@ -130,7 +147,7 @@ int findKthLargest(int* nums, int numsSize, int k){
   Left = 0;
   Right = numsSize - 1;
   while(Left < Right) {
-    Current = Partition (nums, Left, Right);
+    Current = Partition3 (nums, Left, Right);
     if(Current < Pos) {
       Left = Current + 1;
     } else if (Current > Pos){
@@ -142,7 +159,35 @@ int findKthLargest(int* nums, int numsSize, int k){
   return nums[Pos];
 }
 
-int
+//
+// Using qsort -> 13ms.
+// Using quick select -> 53 ms
+// It is a bit strange that the quick select should be better than qsort.
+// looks like it depends on input test case.
+// Adding radmoize function to input array data.....
+//
+// randomize () + qsort ()      --> 22ms
+// randomize () + quick select  --> 15ms.
+//
+// Conclusion: quick select is faster than qsort. However, most handmade
+// input data will cause different result.
+//
+
+//
+// Compare 3 different partition method performance.
+// Also add the case to use randomize or not.
+//
+// Partition  (): 53 ms whiout calling randomize.
+//                15 ms with   calling randomize.
+// Partition2 (): 94 ms whiout calling randomize.
+//                22 ms with   calling randomize.
+// Partition3 (): 37 ms whiout calling randomize.
+//                10 ms with   calling randomize.
+//
+// Conclusion: Partition3 method is better than others.
+//             not matter using randomize or not.
+//
+inte.
 main (
   void
   )
