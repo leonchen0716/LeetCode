@@ -75,6 +75,28 @@ Partition2 (
 }
 
 
+
+//
+//
+// This is the better partition function. It can
+// handle many duplciate numbers in the arrary very well.
+//
+int Partition4 (int* Nums, int Left, int Right) {
+
+  int LIndex = Left;
+  int RIndex = Right + 1;
+  while(true) {
+    while(LIndex < Right && Nums[++LIndex] < Nums[Left]);
+    while(RIndex > Left && Nums[Left] < Nums[--RIndex]);
+    if(LIndex >= RIndex) {
+      break;
+    }
+    SWAP (Nums[LIndex], Nums[RIndex]);
+  }
+  SWAP (Nums[Left], Nums[RIndex]);
+  return RIndex;
+}
+
 int cmp(const void *a, const void *b)
 {
  return *(int *)a - *(int *)b;
