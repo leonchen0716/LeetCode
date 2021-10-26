@@ -30,9 +30,9 @@ void Merge (long long *Sums, int Start, int End, long long *Tmp, int *Count, int
       Tmp[Index++] = Sums[Right++];
     }
     Tmp[Index++] = Sums[Left];
-    printf ("Before adding....%d Start is %d and End is %d\n", *Count, Start, End);
+//    printf ("Before adding....%d Start is %d and End is %d\n", *Count, Start, End);
     *Count += (High - Low);
-    printf ("After adding....%d Start is %d and End is %d\n", *Count, Start, End);
+//    printf ("After adding....%d Start is %d and End is %d\n", *Count, Start, End);
   }
   while (Right <= End) {
     Tmp[Index++] = Sums[Right++];
