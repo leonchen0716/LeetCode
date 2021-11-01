@@ -104,34 +104,102 @@ void PrintInorder (struct TreeNode *root) {
 // Runtime: 4 ms
 // Memory Usage: 8.5 MB
 //
+//#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+//
+//typedef struct _DPR {
+//  int Max;
+//  int NextMax;
+//  } DPR;
+//
+//DPR GetMax (struct TreeNode *Root) {
+//
+//  DPR Dt = {0, 0};
+//  DPR LDt;
+//  DPR RDt;
+//  if (Root == NULL) {
+//    return Dt;
+//  }
+//  LDt = GetMax (Root->left);
+//  RDt = GetMax (Root->right);
+//
+//  Dt.Max = MAX(Root->val + LDt.NextMax + RDt.NextMax, LDt.Max + RDt.Max);
+//  Dt.NextMax = LDt.Max + RDt.Max;
+//  return Dt;
+//}
+//
+//int rob(struct TreeNode* root) {
+//
+//  DPR Dt = GetMax (root);
+//
+//  return MAX(Dt.Max, Dt.NextMax);
+//}
+
+
+//
+// Runtime: 4 ms
+// Memory Usage: 8.5 MB
+//
+//#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+//
+//typedef struct _DPR {
+//  int Robbed;
+//  int NotRobbed;
+//  } DPR;
+//
+//DPR GetMax (struct TreeNode *Root) {
+//
+//  DPR Dt = {0, 0};
+//  DPR LDt;
+//  DPR RDt;
+//  if (Root == NULL) {
+//    return Dt;
+//  }
+//  LDt = GetMax (Root->left);
+//  RDt = GetMax (Root->right);
+//
+//  Dt.Robbed    = Root->val + LDt.NotRobbed + RDt.NotRobbed;
+//  Dt.NotRobbed = MAX (LDt.Robbed, LDt.NotRobbed) + MAX (RDt.Robbed, RDt.NotRobbed);
+//
+//  return Dt;
+//}
+//
+//int rob(struct TreeNode* root) {
+//
+//  DPR Dt = GetMax (root);
+//
+//  return MAX(Dt.Robbed, Dt.NotRobbed);
+//}
+//
+// Runtime: 8 ms
+// Memory Usage: 8.8 MB
+//
 #define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
 
-typedef struct _DPR {
-  int Max;
-  int NextMax;
-  } DPR;
+void GetMax (struct TreeNode *Root, int *Robbed, int *NotRobbed) {
 
-DPR GetMax (struct TreeNode *Root) {
+  int LRobbed;
+  int RRobbed;
+  int LNotRobbed;
+  int RNotrobbed;
 
-  DPR Dt = {0, 0};
-  DPR LDt;
-  DPR RDt;
   if (Root == NULL) {
-    return Dt;
+    *Robbed    = 0;
+    *NotRobbed = 0;
+    return;
   }
-  LDt = GetMax (Root->left);
-  RDt = GetMax (Root->right);
+  GetMax (Root->left, &LRobbed, &LNotRobbed);
+  GetMax (Root->right, &RRobbed, &RNotrobbed);
 
-  Dt.Max = MAX(Root->val + LDt.NextMax + RDt.NextMax, LDt.Max + RDt.Max);
-  Dt.NextMax = LDt.Max + RDt.Max;
-  return Dt;
+  *Robbed    = Root->val + LNotRobbed + RNotrobbed;
+  *NotRobbed = MAX (LRobbed, LNotRobbed) + MAX (RRobbed, RNotrobbed);
 }
 
 int rob(struct TreeNode* root) {
+  int  Robbed;
+  int  NotRobbed;
 
-  DPR Dt = GetMax (root);
-
-  return MAX(Dt.Max, Dt.NextMax);
+  GetMax (root, &Robbed, &NotRobbed);
+  return MAX(Robbed, NotRobbed);
 }
 
 void
