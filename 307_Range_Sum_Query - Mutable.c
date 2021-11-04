@@ -198,9 +198,9 @@ void numArrayUpdate(NumArray* obj, int index, int val) {
     Left = index;
     Right = index;
     if (index % 2 == 0) {
-      Left++;
+      Right++;
     } else {
-      Right--;
+      Left--;
     }
     index /= 2;
     obj->Nums[index] = obj->Nums[Right] + obj->Nums[Left];
