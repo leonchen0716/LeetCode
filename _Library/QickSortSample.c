@@ -142,4 +142,72 @@ main (
   // Ascending sort to {1,2,3,4,5}
   //
   qsort(Buffer, sizeof (Buffer) / sizeof (int), sizeof(int), cmp);
+
+}
+
+//
+// Quick sort for dobule pointer example
+//
+int cmp2(const void *a, const void *b)
+{
+ int *A = *(int **)a;
+ int *B = *(int **)b;
+
+ if (A[0] != B[0]) {
+   return A[0] - B[0];
+ }
+ return B[1] - A[1];
+}
+//
+// You are given a 2D array of integers envelopes where envelopes[i] = [wi, hi] represents the width and the height of an envelope.
+//
+// One envelope can fit into another if and only if both the width and height of one envelope are greater than the other envelope's width and height.
+//
+// Return the maximum number of envelopes you can Russian doll (i.e., put one inside the other).
+//
+// Note: You cannot rotate an envelope.
+//
+// Runtime: 24 ms
+// Memory Usage: 8.4 MB
+//
+int maxEnvelopes(int** envelopes, int envelopesSize, int* envelopesColSize){
+  int        *Record;
+  int        Count;
+  int        Index;
+  int        Row;
+
+  //
+  // You can solve this problem in this way :
+  //
+  // let's suppose the values are given as...
+  // [2,3]
+  // [4,6]
+  // [3,7]
+  // [4,8]
+  //
+  // If we Sort this envelopes in a tricky way that Sort the envelopes according to width BUT when the values of height are same, we can sort it in reverse way like this :
+  //
+  // [2,3]
+  // [3,7]
+  // [4,8]
+  // [4,6]
+  //
+  // Now just Do LIS on the all height values, you will get the answer
+  //
+  //
+  //
+  qsort(envelopes, envelopesSize, sizeof(int *), cmp2);
+
+  Record = (int *)malloc (envelopesSize * sizeof (int));
+  Record[0] = envelopes[0][1];
+  Count = 1;
+  for (Index = 1; Index < envelopesSize; Index++) {
+    if (envelopes[Index][1] > Record[Count - 1]) {
+      Record[Count++] = envelopes[Index][1];
+    } else {
+      UpdateRecord (Record, Count, envelopes[Index][1]);
+    }
+  }
+  free (Record);
+  return Count;
 }
