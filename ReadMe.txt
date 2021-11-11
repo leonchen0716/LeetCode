@@ -5,6 +5,9 @@ this question is almost about English grammar so I decide to skip this question.
 
 Convert a non-negative integer num to its English words representation.
 
+372. Super Pow
+
+not write the question because this is more like a math question not a program question.
 
 
 Example 1:
