@@ -34,6 +34,7 @@ PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
 // Total profit is 4 + 3 = 7.
 //
 int maxProfit(int* prices, int pricesSize){
+#if 0
   int  Min;
   int  MaxProfit;
   int  Index;
@@ -60,7 +61,7 @@ int maxProfit(int* prices, int pricesSize){
     MaxProfit += (prices[Index] - Min);
   }
   return MaxProfit;
-
+#endif
 //
 // solution from leetcode. Just add of the range if the
 // previous value is smaller than the current value.
@@ -77,6 +78,22 @@ int maxProfit(int* prices, int pricesSize){
     }
     return maxp;
 #endif
+   //
+   //Runtime: 4 ms
+   //Memory Usage: 6.9 MB
+   //
+    int  Index;
+    int  Diff;
+    int  Max;
+
+    Max = 0;
+    for (Index = 0; Index < pricesSize - 1; Index++) {
+      Diff = prices[Index + 1] - prices[Index];
+      if (Diff > 0) {
+        Max += Diff;
+      }
+    }
+    return Max;
 
 }
 int
