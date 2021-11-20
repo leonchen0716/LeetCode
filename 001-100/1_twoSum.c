@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#if 0
 int* twoSum(int* nums, int numsSize, int target, int* returnSize){
     int Index1;
     int Index2;
@@ -25,6 +25,25 @@ int* twoSum(int* nums, int numsSize, int target, int* returnSize){
     }
     *returnSize = 0;
     return NULL;
+}
+#endif
+int* twoSum(int* nums, int numsSize, int target, int* returnSize){
+  int Index1;
+  int Index2;
+  int *ReturnArray;
+
+  ReturnArray = (int *) malloc (sizeof (int) * 2);
+  *returnSize = 2;
+  for (Index1 = 0; Index1 < numsSize - 1; Index1++) {
+    for (Index2 = Index1 + 1; Index2 < numsSize; Index2++) {
+      if (nums[Index1] + nums[Index2] == target) {
+          ReturnArray [0] = Index1;
+          ReturnArray [1] = Index2;
+          return ReturnArray;
+      }
+    }
+  }
+  return ReturnArray;
 }
 
 int
