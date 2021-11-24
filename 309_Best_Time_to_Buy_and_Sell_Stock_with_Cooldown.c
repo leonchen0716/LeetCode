@@ -39,6 +39,18 @@ int maxProfit(int* prices, int pricesSize){
   Rest = 0;
   Sell = 0;
 
+  //
+  // Sold only can from Hold.
+  // Hold can be from Rest or Hold itself
+  // Rest can be from Sold or Reset itself
+  //
+  // Note: Hold is negative value because we need pay money to bus stock
+  // Sold = Hold + Current Price
+  // Hold = Max (Rest - Current Price, Hold);
+  // Rest = Max (Sold, Reset) <--- here Sold value is previous sold value.
+  // Finally, the result is Max (Rest, Sold)
+  //
+
   for (Index = 0; Index < pricesSize; Index++) {
     PreSell = Sell;
 
@@ -54,6 +66,7 @@ int maxProfit(int* prices, int pricesSize){
 //    Rest = MAX (Rest, PreSell);
   }
   return MAX (Rest, Sell);
+
 
 }
 
