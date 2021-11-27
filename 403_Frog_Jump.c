@@ -2,8 +2,54 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "uthash.h"
-#if 1
 
+
+#if 0
+bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump){
+  int Index;
+  int Diff;
+
+  if (Position >=  stonesSize - 1) {
+    return true;
+  }
+
+  for (Index = Position + 1; Index < stonesSize; Index++) {
+     Diff = stones[Index] - stones[Position];
+     if (Diff < Jump - 1) {
+       continue;
+     }
+     if (Diff > Jump + 1) {
+       return false;
+     }
+     if (CanCrossHelper (stones, stonesSize, Index, Diff)) {
+       return true;
+     }
+  }
+  return false;
+
+}
+
+//
+// A frog is crossing a river. The river is divided into some number of
+// units, and at each unit, there may or may not exist a stone. The frog can
+// jump on a stone, but it must not jump into the water.
+//
+// Given a list of stones' positions (in units) in sorted ascending order,
+// determine if the frog can cross the river by landing on the last stone.
+// Initially, the frog is on the first stone and assumes the first jump
+// must be 1 unit.
+//
+// If the frog's last jump was k units, its next jump must be either k - 1,
+// k, or k + 1 units. The frog can only jump in the forward direction.
+//
+// TLE (Time Limit Exceed) : If not record the result.
+//
+bool canCross(int* stones, int stonesSize){
+  return CanCrossHelper (stones, stonesSize, 0, 0);
+}
+#endif
+
+#if 0
 typedef struct {
   int            Id;
   bool           CanJump;
@@ -33,13 +79,11 @@ void UpdateValue (int Value, bool CanJump) {
   }
 }
 
-
 bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump, HASH_DATA *Record){
   int         Index;
   int         Diff;
   HASH_DATA   *Data;
   int         Key;
-
 
   Key = Position | Jump << 11;
   if (Position >=  stonesSize - 1) {
@@ -96,28 +140,34 @@ bool canCross(int* stones, int stonesSize){
 }
 #endif
 
-#if 0
-bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump){
-  int Index;
-  int Diff;
+
+#if 1
+
+bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump, char **Record){
+  int         Index;
+  int         Diff;
 
   if (Position >=  stonesSize - 1) {
     return true;
   }
 
+  if (Record[Position][Jump] != -1) {
+    return Record[Position][Jump];
+  }
   for (Index = Position + 1; Index < stonesSize; Index++) {
      Diff = stones[Index] - stones[Position];
      if (Diff < Jump - 1) {
        continue;
      }
      if (Diff > Jump + 1) {
-       return false;
+       return Record[Position][Jump] = false;
      }
-     if (CanCrossHelper (stones, stonesSize, Index, Diff)) {
-       return true;
+     if (CanCrossHelper (stones, stonesSize, Index, Diff, Record)) {
+       return Record[Position][Jump] = true;
+
      }
   }
-  return false;
+  return Record[Position][Jump] = false;
 
 }
 
@@ -134,12 +184,53 @@ bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump){
 // If the frog's last jump was k units, its next jump must be either k - 1,
 // k, or k + 1 units. The frog can only jump in the forward direction.
 //
-// TLE (Time Limit Exceed) : If not record the result.
+//
+// Runtime: 65 ms
+// Memory Usage: 117.3 MB
 //
 bool canCross(int* stones, int stonesSize){
-  return CanCrossHelper (stones, stonesSize, 0, 0);
+  char  **Record;
+  int   Position;
+  int   MaxJump;
+  bool   Result;
+
+  Record = malloc (stonesSize * sizeof (char *));
+  MaxJump = stonesSize * 2;
+  for (Position = 0; Position < stonesSize; Position++) {
+    Record[Position] = malloc (MaxJump);
+    memset (Record[Position], -1, MaxJump);
+  }
+  //
+  // It is possible to not use hash table. Instead of using array or
+  // two dimensional array to record the result to improve performance?
+  //
+  //
+  Result = CanCrossHelper (stones, stonesSize, 0, 0, Record);
+  for (Position = 0; Position < stonesSize; Position++) {
+    free (Record[Position]);
+  }
+  free (Record);
+  return Result;
 }
 #endif
+//
+// Compare with hash table version and two dimensional array version.
+//
+// Hash table version:
+// Runtime: 36 ms
+// Memory Usage: 14.6 MB
+//
+// two dimensional array version:
+// Runtime: 65 ms
+// Memory Usage: 117.3 MB
+//
+// The hash table version is faster and the space consuming is smaller.
+// Thought:
+// In two dimensional array version, there are many space needn't be uses
+// but we still need reserve it (space consume part) and also need initialize it
+// to -1
+//
+
 //
 // Example 1:
 //
