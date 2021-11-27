@@ -141,7 +141,7 @@ bool canCross(int* stones, int stonesSize){
 #endif
 
 
-#if 1
+#if 0
 
 bool CanCrossHelper(int* stones, int stonesSize, int Position, int Jump, char **Record){
   int         Index;
@@ -195,7 +195,7 @@ bool canCross(int* stones, int stonesSize){
   bool   Result;
 
   Record = malloc (stonesSize * sizeof (char *));
-  MaxJump = stonesSize * 2;
+  MaxJump = stonesSize;
   for (Position = 0; Position < stonesSize; Position++) {
     Record[Position] = malloc (MaxJump);
     memset (Record[Position], -1, MaxJump);
@@ -213,16 +213,76 @@ bool canCross(int* stones, int stonesSize){
   return Result;
 }
 #endif
+#if 1
 //
-// Compare with hash table version and two dimensional array version.
+// A frog is crossing a river. The river is divided into some number of
+// units, and at each unit, there may or may not exist a stone. The frog can
+// jump on a stone, but it must not jump into the water.
+//
+// Given a list of stones' positions (in units) in sorted ascending order,
+// determine if the frog can cross the river by landing on the last stone.
+// Initially, the frog is on the first stone and assumes the first jump
+// must be 1 unit.
+//
+// If the frog's last jump was k units, its next jump must be either k - 1,
+// k, or k + 1 units. The frog can only jump in the forward direction.
+//
+//
+// Runtime: 170 ms
+// Memory Usage: 62.4 MB
+//
+bool canCross(int* stones, int stonesSize){
+  int   Start;
+  int   Last;
+  bool  **Dp;
+  int   Index;
+  int   Diff;
+
+  Dp = malloc (stonesSize * sizeof (bool *));
+  for (Index = 0; Index < stonesSize; Index++) {
+    Dp[Index] = calloc (stonesSize + 1, sizeof (bool));
+  }
+  Dp[0][1] = true;
+
+  for (Last = 1; Last < stonesSize; ++Last){
+    for(Start = 0; Start < Last; Start++){
+      Diff = stones[Last] - stones[Start];
+      if(Diff < 0 || Diff > stonesSize || !Dp[Start][Diff]) {
+        continue;
+      }
+      Dp[Last][Diff] = true;
+      if(Diff - 1 >= 0) {
+        Dp[Last][Diff - 1] = true;
+      }
+      if(Diff + 1 <= stonesSize) {
+        Dp[Last][Diff + 1] = true;
+      }
+      if(Last == stonesSize - 1) {
+        return true;
+      }
+    }
+  }
+  for (Index = 0; Index < stonesSize; Index++) {
+    free (Dp[Index]);
+  }
+  free (Dp);
+  return false;
+}
+#endif
+//
+// Compare with hash table version, two dimensional array version and Dp solution.
 //
 // Hash table version:
 // Runtime: 36 ms
 // Memory Usage: 14.6 MB
 //
 // two dimensional array version:
-// Runtime: 65 ms
-// Memory Usage: 117.3 MB
+// Runtime: 45 ms
+// Memory Usage: 62.7 MB
+//
+// Dp solution.
+// Runtime: 170 ms
+// Memory Usage: 62.4 MB
 //
 // The hash table version is faster and the space consuming is smaller.
 // Thought:
