@@ -1,6 +1,13 @@
 #include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdint.h>
 
 
+#if 0
 int lengthOfLongestSubstring(char * s){
   int   Index;
   int   SearchIndex;
@@ -32,7 +39,62 @@ int lengthOfLongestSubstring(char * s){
   return MaxValue;
 
 }
+#endif
+#if 1
+//
+// Given a string s, find the length of the longest substring without
+// repeating characters.
+//
+int lengthOfLongestSubstring(char * s){
+  //
+  //  Try to use sliding window method to solve this problem.
+  //
+  int   Index;
+  int   Characters[128] = {0};
+  int   Start;
+  int   End;
+  int   MaxCount;
+  int   Len;
 
+  Len = strlen (s);
+  MaxCount   = 0;
+  Start      = 0;
+
+  for (End = 0; End < Len; End++) {
+    Characters[s[End]]++;
+    while (Characters[s[End]] > 1) {
+      Characters[s[Start]]--;
+      Start++;
+    }
+    if (MaxCount < End - Start + 1) {
+      MaxCount = End - Start + 1;
+    }
+  }
+  return MaxCount;
+}
+#endif
+//
+// Example 1:
+//
+// Input: s = "abcabcbb"
+// Output: 3
+// Explanation: The answer is "abc", with the length of 3.
+// Example 2:
+//
+// Input: s = "bbbbb"
+// Output: 1
+// Explanation: The answer is "b", with the length of 1.
+// Example 3:
+//
+// Input: s = "pwwkew"
+// Output: 3
+// Explanation: The answer is "wke", with the length of 3.
+// Notice that the answer must be a substring, "pwke" is a subsequence and not a substring.
+// Example 4:
+//
+// Input: s = ""
+// Output: 0
+//
 int
 main (
   void
@@ -55,3 +117,6 @@ main (
   printf ("Test7  - %d\n", lengthOfLongestSubstring (Test7));
   return 0;
 }
+
+
+
