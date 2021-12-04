@@ -101,7 +101,13 @@ IsSimilarString (
 //beginWord != endWord
 //All the words in wordList are unique.
 //
-
+// From
+// Runtime: 387 ms
+// Memory Usage: 7 MB
+// To
+// Runtime: 216 ms
+// Memory Usage: 7.2 MB
+//
 int ladderLength(char * beginWord, char * endWord, char ** wordList, int wordListSize){
   int              Len;
   int              Index;
@@ -131,7 +137,10 @@ int ladderLength(char * beginWord, char * endWord, char ** wordList, int wordLis
   //
   Begin = 0;
   End = 0;
-  memset (mVisisted, 0, MAX_LEN);
+  //
+  // Only initialize wordlist size not MAX_SIZE to improve performance.
+  //
+  memset (mVisisted, 0, wordListSize);
   for (Index = 0; Index < wordListSize; Index++) {
     if (MyMemCmp (beginWord, wordList[Index], Len)) {
       mQueue[End].Str = wordList[Index];
@@ -170,8 +179,19 @@ int ladderLength(char * beginWord, char * endWord, char ** wordList, int wordLis
   }
   return 0;
 }
-
-
+//
+//Example 1:
+//
+//Input: beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log","cog"]
+//Output: 5
+//Explanation: One shortest transformation sequence is "hit" -> "hot" -> "dot" -> "dog" -> cog", which is 5 words long.
+//Example 2:
+//
+//Input: beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log"]
+//Output: 0
+//Explanation: The endWord "cog" is not in wordList, therefore there is no valid transformation sequence.
+//
+//
 main (
   void
   )
