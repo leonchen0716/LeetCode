@@ -38,7 +38,7 @@ struct TreeNode* newNode(int val)
 
 
 struct  TreeNode   *mQueue[24000];
-char               mStr[50000];
+char               mStr[500000];
 
 /** Encodes a tree to a single string. */
 char* serialize(struct TreeNode* root) {
