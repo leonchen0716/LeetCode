@@ -109,7 +109,7 @@ void DeleteHeap (HEAP    *Heap) {
     // Need do this again and again. Until the first item is larger
     // than both of 2 children.
     //
-    while (true) {
+//    while (true) {
       Parent = 0;
       while (true) {
         Child = Parent * 2 + 1;
@@ -129,10 +129,10 @@ void DeleteHeap (HEAP    *Heap) {
         }
         Parent = Child;
       }
-      if (Parent == 0) {
-        break;
-      }
-    }
+//      if (Parent == 0) {
+//        break;
+//      }
+//    }
   } else {
     //
     // Handle Min heap case:
@@ -140,7 +140,7 @@ void DeleteHeap (HEAP    *Heap) {
     // Need do this again and again. Until the first item is smaller
     // than both of 2 children.
     //
-    while (true) {
+//    while (true) {
       Parent = 0;
       while (true) {
         Child = Parent * 2 + 1;
@@ -160,10 +160,10 @@ void DeleteHeap (HEAP    *Heap) {
         }
         Parent = Child;
       }
-      if (Parent == 0) {
-        break;
-      }
-    }
+//      if (Parent == 0) {
+//        break;
+//      }
+//    }
   }
 }
 
