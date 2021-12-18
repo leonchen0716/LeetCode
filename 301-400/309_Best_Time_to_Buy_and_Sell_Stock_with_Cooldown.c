@@ -50,6 +50,12 @@ int maxProfit(int* prices, int pricesSize){
   // Rest = Max (Sold, Reset) <--- here Sold value is previous sold value.
   // Finally, the result is Max (Rest, Sold)
   //
+  // Sell <--> Sold
+  // Buy  <--> Hold
+  // Rest <--> Reset
+  // Add picture from https://zxi.mytechroad.com/blog/dynamic-programming/leetcode-309-best-time-to-buy-and-sell-stock-with-cooldown/
+  // to explain this solution.
+  //
 
   for (Index = 0; Index < pricesSize; Index++) {
     PreSell = Sell;
