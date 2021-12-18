@@ -1,6 +1,14 @@
 #include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdint.h>
 
-
+//
+//Given a string s, return the longest palindromic substring in s.
+//
 char * longestPalindrome(char * s){
   int     Length;
   char    *NewString;
@@ -41,7 +49,17 @@ char * longestPalindrome(char * s){
   return NewString;
 }
 
-
+//
+// Example 1:
+//
+// Input: s = "babad"
+// Output: "bab"
+// Explanation: "aba" is also a valid answer.
+// Example 2:
+//
+// Input: s = "cbbd"
+// Output: "bb"
+//
 int
 main (
   void
