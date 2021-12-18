@@ -6,8 +6,12 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 //
-//Given a string s, return the longest palindromic substring in s.
+// Given a string s, return the longest palindromic substring in s.
+//
+// Runtime: 152 ms
+// Memory Usage: 6.2 MB
 //
 char * longestPalindrome(char * s){
   int     Length;
@@ -48,7 +52,64 @@ char * longestPalindrome(char * s){
 
   return NewString;
 }
+#endif
 
+int ExtendPalindrome (char *Str, int Len, int Left, int Right, int *Start) {
+  int   Max;
+
+  while (Left >= 0 && Right < Len && Str[Left] == Str[Right]) {
+    Left--;
+    Right++;
+  }
+  *Start = Left + 1;
+
+  return Right - Left - 1;
+
+}
+//
+// Given a string s, return the longest palindromic substring in s.
+//
+// Runtime: 16 ms
+// Memory Usage: 6.2 MB
+//
+char * longestPalindrome(char * s){
+  int  Index;
+  int  MaxStart;
+  int  MaxEnd;
+  int  MaxLen;
+  int  CurrenMaxLen;
+  int  Start;
+  int  End;
+  int  Len;
+  char *ReturnBuffer;
+
+  Len = strlen (s);
+  if (Len == 1) {
+    return s;
+  }
+  MaxStart = 0;
+  MaxEnd = 0;
+  MaxLen = 0;
+  for (Index = 0; Index < Len - 1; Index++) {
+    CurrenMaxLen = ExtendPalindrome (s, Len, Index, Index, &Start);
+//    printf ("Index is %d and CurrenMaxLen is %d\n", Index, CurrenMaxLen);
+    if (MaxLen < CurrenMaxLen) {
+      MaxLen   = CurrenMaxLen;
+      MaxStart = Start;
+    }
+    CurrenMaxLen = ExtendPalindrome (s, Len, Index, Index + 1, &Start);
+    if (MaxLen < CurrenMaxLen) {
+      MaxLen   = CurrenMaxLen;
+      MaxStart = Start;
+    }
+  }
+//  printf ("Exit loop\n");
+  ReturnBuffer = malloc (MaxLen + 1);
+  memcpy (ReturnBuffer, &s[MaxStart], MaxLen);
+  ReturnBuffer[MaxLen] = 0;
+  return ReturnBuffer;
+
+}
 //
 // Example 1:
 //
@@ -76,5 +137,7 @@ main (
   printf ("The sring \"%s\"\n", longestPalindrome (s2));
   printf ("The sring \"%s\"\n", longestPalindrome (s3));
   printf ("The sring \"%s\"\n", longestPalindrome (s4));
+  printf ("The sring \"%s\"\n", longestPalindrome ("zzzzabccbaxxyx"));
+  printf ("The sring \"%s\"\n", longestPalindrome ("zzzzabcdcbaxxyx"));
   return 0;
 }
