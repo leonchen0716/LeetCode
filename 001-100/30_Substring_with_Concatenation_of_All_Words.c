@@ -1,6 +1,10 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <stdint.h>
 
 
 //
@@ -122,7 +126,7 @@
 //  free (Dp);
 //  return Result;
 //}
-
+#if 0
 /**
  * Note: The returned array must be malloced, assume caller calls free().
  */
@@ -254,7 +258,163 @@ int* findSubstring(char * s, char ** words, int wordsSize, int* returnSize){
 //    }
 //  }
 }
+#endif
+#if 1
 
+typedef struct  _Trie   TRIE;
+
+struct  _Trie {
+  bool  EndofWord;
+  int   Size;
+  int   *Buffer;
+  TRIE  *trie[26];
+};
+
+
+TRIE* trieCreate() {
+  TRIE     *trie;
+
+  trie = calloc (1, sizeof (TRIE));
+  return trie;
+
+}
+
+void trieInsert(TRIE* obj, char * word, int Index) {
+
+  while (*word != 0) {
+    if (obj->trie[*word - 'a'] == NULL) {
+      obj->trie[*word - 'a'] = calloc (1, sizeof (TRIE));
+    }
+    obj = obj->trie[*word - 'a'];
+    word++;
+  }
+  if (obj->Size == 0) {
+    obj->Buffer = malloc (sizeof (int));
+    obj->Buffer[0] = Index;
+    obj->Size = 1;
+  } else {
+    obj->Buffer = realloc(obj->Buffer, (obj->Size + 1) * sizeof (int));
+    obj->Buffer[obj->Size] = Index;
+    obj->Size++;
+  }
+  obj->EndofWord = true;
+}
+
+bool TrieFind (TRIE* obj, char *Str, int Len, int TotalLen, bool *Record) {
+  int  Index;
+  TRIE  * Trie;
+  int  RIndex;
+  int  Count;
+
+  Index = 0;
+  while (Index < TotalLen) {
+    Count = 0;
+    Trie  = obj;
+    while (true) {
+      if (Trie->trie[Str[Index] - 'a'] == NULL) {
+        return false;
+      }
+      Count++;
+      if (Count == Len && Trie->trie[Str[Index] - 'a']->EndofWord) {
+        for (RIndex = 0; RIndex < Trie->trie[Str[Index] - 'a']->Size; RIndex++) {
+          if (!Record[Trie->trie[Str[Index] - 'a']->Buffer[RIndex]]) {
+            Record[Trie->trie[Str[Index] - 'a']->Buffer[RIndex]] = true;
+            break;
+          }
+        }
+        if (RIndex == Trie->trie[Str[Index] - 'a']->Size) {
+          return false;
+        } else {
+          Index++;
+          break;
+        }
+      }
+      Trie = Trie->trie[Str[Index] - 'a'];
+      Index++;
+    }
+  }
+  return true;
+}
+
+void trieFree(TRIE* obj) {
+  int    Index;
+
+  for (Index = 0; Index < 26; Index++) {
+    if (obj->trie[Index] != NULL) {
+      trieFree (obj->trie[Index]);
+    }
+  }
+  if (obj->Buffer != NULL) {
+    free (obj->Buffer);
+  }
+  free (obj);
+}
+//
+// You are given a string s and an array of strings words of the same length. Return all
+// starting indices of substring(s) in s that is a concatenation of each word in words exactly
+// once, in any order, and without any intervening characters.
+//
+// You can return the answer in any order.
+//
+// Runtime: 232 ms
+// Memory Usage: 83.2 MB
+//
+int* findSubstring(char * s, char ** words, int wordsSize, int* returnSize){
+  TRIE  *Root;
+  int   Len;
+  int   EndofSearch;
+  int   TotalLen;
+  bool  *Record;
+  int   UsedSize;
+  int   *RetBuffer;
+  int   Index;
+
+
+  //
+  // using trie to rewrite again.
+  //
+  Root = trieCreate ();
+  Len = strlen (words[0]);
+  for (Index = 0; Index < wordsSize; Index++) {
+    trieInsert (Root, words[Index], Index);
+  }
+
+  Record = malloc (wordsSize * sizeof (bool));
+  TotalLen = Len * wordsSize;
+  EndofSearch = strlen (s) - TotalLen;
+  RetBuffer = malloc ((EndofSearch + 1) * sizeof (int));
+  UsedSize = 0;
+  for (Index = 0; Index <= EndofSearch; Index++) {
+    memset (Record, 0, wordsSize * sizeof (bool));
+    if (TrieFind (Root, &s[Index], Len, TotalLen, Record)) {
+      RetBuffer[UsedSize++] = Index;
+    }
+  }
+
+  trieFree (Root);
+  free (Record);
+  *returnSize = UsedSize;
+  return RetBuffer;
+
+}
+
+#endif
+//
+// Example 1:
+//
+// Input: s = "barfoothefoobarman", words = ["foo","bar"]
+// Output: [0,9]
+// Explanation: Substrings starting at index 0 and 9 are "barfoo" and "foobar" respectively.
+// The output order does not matter, returning [9,0] is fine too.
+// Example 2:
+//
+// Input: s = "wordgoodgoodgoodbestword", words = ["word","good","best","word"]
+// Output: []
+// Example 3:
+//
+// Input: s = "barfoofoobarthefoobarman", words = ["bar","foo","the"]
+// Output: [6,9,12]
+//
 main (
   void
   )
