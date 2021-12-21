@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 int WinnerHelper (int *nums, int Left, int Right, int **Record) {
   int ChooseLeft;
   int ChooseRight;
@@ -81,6 +82,55 @@ bool PredictTheWinner(int* nums, int numsSize){
   free (Record);
   return Win;
 }
+#endif
+#if 1
+//
+// You are given an integer array nums. Two players are playing a game with this array: player 1 and player 2.
+//
+// Player 1 and player 2 take turns, with player 1 starting first. Both players start the game with a score of 0.
+// At each turn, the player takes one of the numbers from either end of the array (i.e., nums[0] or
+// nums[nums.length - 1]) which reduces the size of the array by 1. The player adds the chosen number to their score.
+// The game ends when there are no more elements in the array.
+//
+// Return true if Player 1 can win the game. If the scores of both players are equal, then player 1 is still the
+// winner, and you should also return true. You may assume that both players are playing optimally.
+//
+// Runtime: 0 ms
+// Memory Usage: 6.1 MB
+//
+bool PredictTheWinner(int* nums, int numsSize){
+  int  **Dp;
+  int  Row;
+  int  Col;
+  int  Len;
+  bool Win;
+
+  //
+  // DP for loop solution from leetcode. need study it.
+  // https://leetcode.com/problems/predict-the-winner/discuss/96828/JAVA-9-lines-DP-solution-easy-to-understand-with-improvement-to-O(N)-space-complexity.
+  //
+  Dp = malloc (numsSize * sizeof (int *));
+  for (Row = 0; Row < numsSize; Row++) {
+    Dp[Row] = calloc (numsSize, sizeof (int));
+    Dp[Row][Row] = nums[Row];
+  }
+  for (Len = 1; Len < numsSize; Len++) {
+    for (Row = 0; Row < numsSize - Len; Row++) {
+      Col = Row + Len;
+      Dp[Row][Col] = nums[Row] - Dp[Row + 1][Col];
+      if (Dp[Row][Col] < nums[Col] - Dp[Row][Col - 1]) {
+        Dp[Row][Col] = nums[Col] - Dp[Row][Col - 1];
+      }
+    }
+  }
+  Win = Dp[0][numsSize - 1] >= 0;
+  for (Row = 0; Row < numsSize; Row++) {
+    free (Dp[Row]);
+  }
+  free (Dp);
+  return Win;
+}
+#endif
 //
 // Example 1:
 //
