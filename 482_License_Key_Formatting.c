@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 #define SWAP(x, y) \
     char tmp = x;\
     x = y;\
@@ -23,7 +24,7 @@
 //
 // Return the reformatted license key.
 //
-// Runtime: 9 ms
+// Runtime: 4 ms
 // Memory Usage: 6.5 MB
 //
 char * licenseKeyFormatting(char * s, int k){
@@ -35,6 +36,9 @@ char * licenseKeyFormatting(char * s, int k){
   int    Right;
   int    Index;
 
+  //
+  // Enhance the algorithm to remove unnecessary revert string.
+  //
   Len = strlen (s);
   ReturnStr = malloc (Len * 2 + 1);
 
@@ -73,6 +77,67 @@ char * licenseKeyFormatting(char * s, int k){
 
   return ReturnStr;
 }
+#endif
+#if 1
+//
+// You are given a license key represented as a string s that consists of
+// only alphanumeric characters and dashes. The string is separated into n + 1
+// groups by n dashes. You are also given an integer k.
+//
+// We want to reformat the string s such that each group contains exactly k characters,
+// except for the first group, which could be shorter than k but still must contain at least
+// one character. Furthermore, there must be a dash inserted between two groups, and you
+// should convert all lowercase letters to uppercase.
+//
+// Return the reformatted license key.
+//
+// Runtime: 9 ms
+// Memory Usage: 6.5 MB
+//
+char * licenseKeyFormatting(char * s, int k){
+  char   *ReturnStr;
+  int    Chars;
+  int    Count;
+  int    Offset;
+  char   *Str;
+
+  Str = s;
+  Chars = 0;
+  while (*Str != 0) {
+    if (*Str != '-') {
+      Chars++;
+    }
+    Str++;
+  }
+
+  Count = Chars % k == 0 ? k : Chars % k;
+  ReturnStr = malloc (Chars + Chars / k + 2);
+  Offset = 0;
+  Str = s;
+  while (*Str != 0) {
+    if (*Str != '-') {
+      if (*Str >= 'a' && *Str <= 'z') {
+        ReturnStr[Offset] = *Str - 0x020;
+      } else {
+        ReturnStr[Offset] = *Str;
+      }
+      Offset++;
+      Count--;
+      if (Count == 0) {
+        Count = k;
+        ReturnStr[Offset++] = '-';
+      }
+    }
+    Str++;
+  }
+  if (Offset == 0) {
+    ReturnStr[0] = 0;
+    return  ReturnStr;
+  }
+  ReturnStr[Offset - 1] = 0;
+  return ReturnStr;
+}
+#endif
 //
 // Example 1:
 //
