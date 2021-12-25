@@ -55,10 +55,11 @@ int longestConsecutive(int* nums, int numsSize){
   // Runtime: 884 ms
   //
   int         Index;
-  HASH_DATA   *Data;
   int         Max;
   int         Count;
   int         Value;
+  HASH_DATA   *Data;
+  HASH_DATA   *Temp;
 
   if (numsSize <= 1) {
     return  numsSize;
@@ -81,6 +82,10 @@ int longestConsecutive(int* nums, int numsSize){
         Max = Count;
       }
     }
+  }
+  HASH_ITER(hh, t, Data, Temp) {
+    HASH_DEL(t, Data);
+    free(Data);
   }
   return Max;
 }
