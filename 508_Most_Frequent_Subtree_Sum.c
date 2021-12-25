@@ -8,6 +8,19 @@
 #include <math.h>
 #include "uthash.h"
 
+
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
 struct TreeNode {
     int val;
     struct TreeNode *left;
@@ -42,6 +55,9 @@ struct TreeNode* insert(struct TreeNode* node, int val)
     return node;
 }
 
+
+
+#if 0
 typedef struct {
   int            Id;
   int            Count;
@@ -126,18 +142,104 @@ int* findFrequentTreeSum(struct TreeNode* root, int* returnSize){
   *returnSize = UsedSize;
   return ReturnBffer;
 }
+#endif
 
-void
-PrintArray (int *matrix, int Size) {
+#if 1
 
-  int Row;
+int          mRecord[10000];
+int          mUsedSize;
 
-  printf ("\n");
-  for (Row = 0; Row < Size; Row++) {
-    printf ("  %3d", matrix[Row]);
+int Dfs (struct TreeNode* root) {
+  int  Value;
+  int  Freq;
+  int  FreqLeft;
+  int  FreqRight;
+
+  if (root == NULL) {
+    return 0;
   }
-  printf ("\n");
+  Value = Dfs (root->left) + Dfs (root->right) + root->val;
+  mRecord[mUsedSize++] = Value;
+  return Value;
 }
+
+int cmp(const void *a, const void *b)
+{
+ return *(int *)a - *(int *)b;
+}
+//
+// Given the root of a binary tree, return the most frequent subtree sum. If there is a
+//   tie, return all the values with the highest frequency in any order.
+//
+// The subtree sum of a node is defined as the sum of all the node values formed by the
+// subtree rooted at that node (including the node itself).
+//
+// Runtime: 8 ms
+// Memory Usage: 9.4 MB
+//
+int* findFrequentTreeSum(struct TreeNode* root, int* returnSize){
+  int         MaxFreq;
+  int         CurFreq;
+  int         Index;
+  int         BaseSize;
+  int         UsedSize;
+  int         *ReturnBffer;
+
+  mUsedSize = 0;
+  Dfs (root);
+
+  qsort (mRecord, mUsedSize, sizeof (int), cmp);
+
+  MaxFreq = 1;
+  CurFreq = 1;
+  for (Index = 1; Index < mUsedSize; Index++) {
+    if (mRecord[Index] == mRecord[Index - 1]) {
+      CurFreq++;
+      if (CurFreq > MaxFreq) {
+        MaxFreq = CurFreq;
+      }
+    } else {
+      CurFreq = 1;
+    }
+  }
+
+  if (MaxFreq == 1) {
+   ReturnBffer = malloc (mUsedSize * sizeof (int));
+   memcpy (ReturnBffer, mRecord, mUsedSize * sizeof (int));
+   *returnSize = mUsedSize;
+   return ReturnBffer;
+  }
+
+  UsedSize = 0;
+  BaseSize = 4;
+  CurFreq  = 1;
+  ReturnBffer = malloc (BaseSize * sizeof (int));
+  for (Index = 1; Index < mUsedSize; Index++) {
+    if (mRecord[Index] == mRecord[Index - 1]) {
+      CurFreq++;
+    } else {
+      if (CurFreq == MaxFreq) {
+        if (BaseSize == UsedSize) {
+          BaseSize *= 2;
+          ReturnBffer = realloc (ReturnBffer, BaseSize * sizeof (int));
+        }
+        ReturnBffer[UsedSize++] = mRecord[Index - 1];
+      }
+      CurFreq = 1;
+    }
+  }
+  if (CurFreq == MaxFreq) {
+    if (BaseSize == UsedSize) {
+      BaseSize *= 2;
+      ReturnBffer = realloc (ReturnBffer, BaseSize * sizeof (int));
+    }
+    ReturnBffer[UsedSize++] = mRecord[Index - 1];
+  }
+  *returnSize = UsedSize;
+  return ReturnBffer;
+}
+#endif
+
 
 //
 // Example 1:
