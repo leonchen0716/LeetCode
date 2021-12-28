@@ -26,7 +26,15 @@ void AddValue (int Value) {
   }
 }
 
+void FreeHash (void) {
+  HASH_DATA   *Data;
+  HASH_DATA   *Temp;
 
+  HASH_ITER(hh, t, Data, Temp) {
+    HASH_DEL(t, Data);
+    free(Data);
+  }
+}
 
 //
 //
@@ -60,8 +68,6 @@ int longestConsecutive(int* nums, int numsSize){
   int         Max;
   int         Count;
   int         Value;
-  HASH_DATA   *Data;
-  HASH_DATA   *Temp;
 
   if (numsSize <= 1) {
     return  numsSize;
@@ -85,10 +91,7 @@ int longestConsecutive(int* nums, int numsSize){
       }
     }
   }
-  HASH_ITER(hh, t, Data, Temp) {
-    HASH_DEL(t, Data);
-    free(Data);
-  }
+  FreeHash ();
   return Max;
 }
 
