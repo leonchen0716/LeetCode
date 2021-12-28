@@ -8,6 +8,7 @@
 #include <math.h>
 #include "uthash.h"
 
+#if 0
 typedef struct {
   int            Id;
   int            Index;
@@ -52,6 +53,10 @@ int findMaxLength(int* nums, int numsSize){
   int         Res;
   HASH_DATA   *Data;
 
+  //
+  // For this problem, using hash table is a bit overskill. We can use
+  // array to implement the map relationship. Rewrite the code by using array
+  //
   t = NULL;
   Sum = 0;
   Res = 0;
@@ -74,7 +79,49 @@ int findMaxLength(int* nums, int numsSize){
   FreeHash ();
   return Res;
 }
+#endif
 
+#if 1
+//
+// Given a binary array nums, return the maximum length of a contiguous subarray
+// with an equal number of 0 and 1.
+//
+// Runtime: 84 ms
+// Memory Usage: 16.4 MB
+//
+int findMaxLength(int* nums, int numsSize){
+  int         Index;
+  int         Sum;
+  int         Res;
+  int         *Record;
+  int         TotalSize;
+
+  //
+  // For this problem, using hash table is a bit overskill. We can use
+  // array to implement the map relationship. Rewrite the code by using array
+  //
+  TotalSize = numsSize * 2 + 1;
+  Record = malloc (TotalSize * sizeof (int));
+  for (Index = 0; Index < TotalSize; Index++) {
+    Record[Index] = INT_MIN;
+  }
+  Record[numsSize] = -1;
+  Sum = 0;
+  Res = 0;
+  for (Index = 0; Index < numsSize; Index++) {
+    nums[Index] == 0 ? Sum-- : Sum++;
+    if (Record[Sum + numsSize] != INT_MIN) {
+      if (Res < Index - Record[Sum + numsSize]) {
+        Res = Index - Record[Sum + numsSize];
+      }
+    } else {
+      Record [Sum + numsSize] = Index;
+    }
+  }
+  free (Record);
+  return Res;
+}
+#endif
 //
 // Example 1:
 //
