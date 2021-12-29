@@ -69,11 +69,17 @@ void BoardDfs (char **Board, int RowSize, int ColSize, int Row, int Col) {
 // If an empty square 'E' with at least one adjacent mine is revealed, then change it to a digit ('1' to '8') representing the number of adjacent mines.
 // Return the board when no more squares will be revealed.
 //
+// Runtime: 48 ms
+// Memory Usage: 11.6 MB
+//
 char** updateBoard(char** board, int boardSize, int* boardColSize, int* click, int clickSize, int* returnSize, int** returnColumnSizes){
   int Row;
   int Col;
   int Index;
 
+  //
+  // Using DFS to resovle this problem.
+  //
   *returnSize = boardSize;
   *returnColumnSizes = malloc (boardSize * sizeof (int));
   for (Index = 0; Index < boardSize; Index++) {
