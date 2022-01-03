@@ -24,6 +24,8 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
 }
 
+#if 0
+
 typedef struct {
   int  X;
   int  Y;
@@ -97,6 +99,77 @@ int** updateMatrix(int** mat, int matSize, int* matColSize, int* returnSize, int
     Head++;
   }
   free (Queue);
+  return mat;
+}
+#endif
+
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+//
+// Given an m x n binary matrix mat, return the distance of the nearest 0 for each cell.
+//
+// The distance between two adjacent cells is 1.
+//
+// Runtime: 176 ms
+// Memory Usage: 24.2 MB
+//
+int** updateMatrix(int** mat, int matSize, int* matColSize, int* returnSize, int** returnColumnSizes){
+  int    Index;
+  int    Row;
+  int    Col;
+  int    Left;
+  int    Up;
+  int    Down;
+  int    Right;
+  //
+  // Seems have DP soluton, need study how to implement it.
+  // Yse, DP solution is better.
+  // Idea is scanning from top and left and then scanning from
+  // bottom and right.
+  //
+  //
+  *returnSize = matSize;
+  *returnColumnSizes = malloc (matSize * sizeof (int));
+  for (Index = 0; Index < matSize; Index++) {
+    (*returnColumnSizes)[Index] = matColSize[Index];
+  }
+  for (Row = 0; Row < matSize; Row++) {
+    for (Col = 0; Col < matColSize[0]; Col++) {
+      if (mat[Row][Col] != 0) {
+        Left = Row - 1;
+        Up   = Col - 1;
+        mat[Row][Col] = matSize * matColSize[0];
+
+        if (Left >= 0) {
+          if (mat[Row][Col] > mat[Left][Col] + 1) {
+            mat[Row][Col] = mat[Left][Col] + 1;
+          }
+        }
+        if (Up >= 0) {
+          if (mat[Row][Col] > mat[Row][Up] + 1) {
+            mat[Row][Col] = mat[Row][Up] + 1;
+          }
+        }
+      }
+    }
+  }
+  for (Row = matSize - 1; Row >= 0; Row--) {
+    for (Col = matColSize[0] - 1; Col >= 0; Col--) {
+      if (mat[Row][Col] != 0) {
+        Right  = Row + 1;
+        Down   = Col + 1;
+        if (Right < matSize) {
+          if (mat[Row][Col] > mat[Right][Col] + 1) {
+            mat[Row][Col] = mat[Right][Col] + 1;
+          }
+        }
+        if (Down < matColSize[0]) {
+          if (mat[Row][Col] > mat[Row][Down] + 1) {
+            mat[Row][Col] = mat[Row][Down] + 1;
+          };
+        }
+      }
+    }
+  }
   return mat;
 }
 //
