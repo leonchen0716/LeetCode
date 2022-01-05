@@ -3,6 +3,8 @@
 #include <stdlib.h>
 
 #define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+
+#if 0
 //
 // Using backtracking method will cause "Time Limit Exceeded".
 // Looks like we should use dynamic progrmaing method to provide
@@ -64,6 +66,59 @@ int minCut(char * s){
   }
   return MinDp[0];
 }
+#endif
+
+int minCut(char * s){
+  int  Min;
+  int  Len;
+  bool **PalDp;
+  int  *MinDp;
+  int  Index;
+  int  Start;
+  int  End;
+
+  if (s == NULL || s[0] == 0) {
+    return 0;
+  }
+  Len = strlen (s);
+  //
+  // First table to store the palindrome record.
+  //
+  PalDp = (bool **)malloc (Len * sizeof (bool *));
+  for (Index = 0; Index < Len; Index++) {
+    PalDp[Index] = (bool *)malloc (Len * sizeof (bool));
+    memset (PalDp[Index], 0, Len * sizeof (bool));
+  }
+  //
+  // Second table to store the Minimum cut value.
+  //
+  MinDp = (int *)malloc (Len * sizeof (int));
+
+  for (Start = Len - 1; Start >= 0; Start--) {
+    MinDp[Start] = Len - Start - 1;
+    for (End = Start; End < Len; End++) {
+      //
+      // The condition to check if it is palindrome.
+      // 1. The two characters are the same.
+      // 2. The distance between these two character is smaller than 2. (ex "a" or "aa") or
+      //    the less 1 is palindrome. (ex: c--aba--c, aba is palindrome (PalDp[Index + 1][IndexCol - 1]),
+      //    and c == c (s[Index] == s[IndexCol])
+      //
+      if (s[Start] == s[End] && (End - Start <= 1 || PalDp[Start + 1][End - 1])) {
+        PalDp[Start][End] = true;
+        //
+        // How to determine the minimum cut value.
+        // 1. initial the minimum cut as len - 1 (assume no palindrome in the string)
+        // 2. If we found a palindrome, the minimum cut can be the original one or
+        //    Previous mincut  + 1 (ex: "abaxxxxx" init 7 as minimum cut, we found aba is palindrome,
+        //    The minimum cut also could be the minCut of "xxxxx" + 1 (for "aba" )
+        //
+        MinDp[Start] = (End == Len - 1) ? 0 : MIN(MinDp[Start], MinDp[End + 1] + 1);
+      }
+    }
+  }
+  return MinDp[0];
+}
 
 //
 // sample code from leet code.
@@ -100,11 +155,11 @@ main (
   void
   )
 {
-//  printf ("The minCut(\"aab\") is %d\n", minCut("aab"));
-//  printf ("The minCut(\"a\") is %d\n", minCut("a"));
-//  printf ("The minCut(\"ab\") is %d\n", minCut("ab"));
-//  printf ("The minCut(\"aa\") is %d\n", minCut("aa"));
-//  printf ("The minCut(\"aaa\") is %d\n", minCut("aaa"));
+  printf ("The minCut(\"aab\") is %d\n", minCut("aab"));
+  printf ("The minCut(\"a\") is %d\n", minCut("a"));
+  printf ("The minCut(\"ab\") is %d\n", minCut("ab"));
+  printf ("The minCut(\"aa\") is %d\n", minCut("aa"));
+  printf ("The minCut(\"aaa\") is %d\n", minCut("aaa"));
     printf ("The minCut(\"aaacbaa\") is %d\n", minCut("aaacbaa"));
     printf ("The minCut2(\"aaacbaa\") is %d\n", minCut2("aaacbaa"));
 }
