@@ -170,6 +170,7 @@ main (
   int   Nums2[] = {3, 2, 1};
   int   Nums3[] = {1, 1, 5, 5};
   int   Nums4[] = {1, 3, 2};
+  int   Nums5[] = {0, 1, 2, 5, 3, 3, 0};
   int   NumSize;
   int   Index;
 
