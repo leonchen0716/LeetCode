@@ -37,12 +37,15 @@ char * reverseWords(char * s){
   int Start;
   int End;
 
-  Start = 0;
   End = 0;
+  while (s[End] == ' ') {
+    End++;
+  }
+  Start = End;
   while (s[End] != 0) {
-    if (s[End] == ' ' && Start != End) {
+    if (s[End] == ' ') {
       Reverse (&s[Start], End - Start);
-      while (s[End] == ' ' && s[End] != 0) {
+      while (s[End] == ' ') {
         End++;
       }
       if (s[End] == 0) {
