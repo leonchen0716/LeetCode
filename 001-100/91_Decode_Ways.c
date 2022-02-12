@@ -64,4 +64,6 @@ main (
   )
 {
   printf ("numDecodings is %d\n", numDecodings("27"));
+  printf ("numDecodings is %d\n", numDecodings("12209"));  // 2
+  printf ("numDecodings is %d\n", numDecodings("12309"));  // 0
 }
