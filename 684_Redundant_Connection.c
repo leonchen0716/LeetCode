@@ -22,7 +22,12 @@ PrintArray (int *matrix, int Size) {
 }
 int Find (int  *Record, int Value) {
 
-  return Record[Value] == 0 ? Value : Find (Record, Record[Value]);
+//  return Record[Value] == 0 ? Value : Find (Record, Record[Value]);
+  while (Record[Value] != 0) {
+    Value = Record[Value];
+  }
+  return Value;
+
 }
 
 //
@@ -37,8 +42,13 @@ int Find (int  *Record, int Value) {
 // Return an edge that can be removed so that the resulting graph is a tree of n nodes.
 // If there are multiple answers, return the answer that occurs last in the input.
 //
+// Recursion version:
 // Runtime: 20 ms
 // Memory Usage: 6.2 MB
+//
+// Loop version:
+// Runtime: 10 ms
+// Memory Usage: 6 MB
 //
 int* findRedundantConnection(int** edges, int edgesSize, int* edgesColSize, int* returnSize){
   int  *Record;
