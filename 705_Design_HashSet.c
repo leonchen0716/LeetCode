@@ -9,6 +9,7 @@
 #include <limits.h>
 #include "uthash.h"
 
+#if 0
 typedef struct {
   int   *MyData;
   int   Size;
@@ -120,10 +121,111 @@ void myHashSetFree(MyHashSet* obj) {
   free (obj->MyData);
   free (obj);
 }
+
+
 //
 // Runtime: 181 ms
 // Memory Usage: 28.4 MB
 //
+
+#endif
+
+typedef struct list  LIST;
+
+struct list {
+  LIST  *Next;
+  int   Data;
+};
+
+typedef struct {
+  LIST   **MyData;
+  int   Size;
+} MyHashSet;
+
+
+MyHashSet* myHashSetCreate() {
+  MyHashSet   *Obj;
+  int         Index;
+
+  Obj = malloc (sizeof (MyHashSet));
+  Obj->Size = 1999;
+  Obj->MyData = calloc (Obj->Size, sizeof (LIST *));
+  return Obj;
+}
+
+void myHashSetAdd(MyHashSet* obj, int key) {
+  int  Index;
+  LIST *List;
+
+  Index = key % obj->Size;
+
+  List = obj->MyData[Index];
+  while (List != NULL) {
+    if (List->Data == key) {
+      return;
+    }
+    List = List->Next;
+  }
+  List = malloc (sizeof (LIST));
+  List->Data = key;
+  List->Next = obj->MyData[Index];
+  obj->MyData[Index] = List;
+
+}
+
+void myHashSetRemove(MyHashSet* obj, int key) {
+  int  Index;
+  LIST *List;
+  LIST *Prev;
+
+  Index = key % obj->Size;
+  if (obj->MyData[Index] == NULL) {
+    return;
+  }
+  List = obj->MyData[Index];
+  Prev  = List;
+  if (List->Data == key) {
+    obj->MyData[Index] = List->Next;
+    free (List);
+    return;
+  }
+  List = List->Next;
+
+  while (List != NULL) {
+    if (List->Data == key) {
+      Prev->Next = List->Next;
+      free (List);
+      return;
+    }
+    Prev = List;
+    List = List->Next;
+  }
+
+
+}
+
+bool myHashSetContains(MyHashSet* obj, int key) {
+  int  Index;
+  LIST *List;
+
+
+  Index = key % obj->Size;
+  List = obj->MyData[Index];
+  while (List != NULL) {
+    if (List->Data == key) {
+      return true;
+    }
+    List = List->Next;
+  }
+  return false;
+}
+
+void myHashSetFree(MyHashSet* obj) {
+
+}
+//
+// Runtime: 107 ms
+// Memory Usage: 27.2 MB
 //
 // Example 1:
 //
