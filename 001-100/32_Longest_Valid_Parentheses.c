@@ -37,6 +37,7 @@
 
 #define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
 
+#if 0
 //
 // copy from leetcode and it is 4ms solution.
 // O(n^2) to O(n). try to using VC to track code.....
@@ -83,6 +84,47 @@ int longestValidParentheses(char * s){
         }
     }
     return ret;
+}
+#endif
+//
+//  Runtime : 4 ms
+//  Memory  :6.4 MB
+//
+int longestValidParentheses(char * s){
+    int   Result;
+    int   Length;
+    int   *Stack;
+    int   Top;
+    int   Index;
+
+    Length = strlen (s);
+    Result = 0;
+    if (Length == 0) {
+        return Result;
+    }
+
+    Stack = (int *)malloc(sizeof(int) * (Length + 1));
+    Top   = 0;
+
+    Stack[Top++] = -1;
+    for (Index = 0; Index < Length; Index++) {
+      if (s[Index] == '(') {
+        Stack[Top++] = Index;
+      } else {
+        Top--;
+        if(Top == 0) {
+          //
+          // ')' number is larger than '(', reset the start Index
+          //
+          Stack[Top++] = Index;
+        } else {
+          if (Index - Stack[Top - 1] > Result) {
+            Result = Index - Stack[Top - 1];
+          }
+        }
+      }
+    }
+    return Result;
 }
 
 void
