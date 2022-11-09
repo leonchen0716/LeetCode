@@ -126,17 +126,17 @@ void ReverseNums (int* nums, int numsSize) {
 // Solution 3, Remove the unnecessary logic.
 //
 void nextPermutation(int* nums, int numsSize){
-  int Index;
-  int Index1;
+  int Start;
+  int End;
 
   if (nums == NULL || numsSize == 1) {
     return;
   }
   //
-  // From End to find first item Index is larger than Item Index - 1
+  // From End to find first item Start is larger than Item Start - 1
   //
-  for (Index = numsSize - 1; Index > 0; Index--) {
-    if (nums[Index] > nums[Index - 1]) {
+  for (Start = numsSize - 1; Start > 0; Start--) {
+    if (nums[Start] > nums[Start - 1]) {
       break;
     }
   }
@@ -144,18 +144,18 @@ void nextPermutation(int* nums, int numsSize){
   //
   // If find any nextPermutation
   //
-  if (Index != 0) {
+  if (Start != 0) {
     //
-    // Find the latest max vlaue and latest max Index in [Index - (numsSize - 1)]
+    // Find the latest max vlaue and latest max Start in [Start - (numsSize - 1)]
     //
-    for (Index1 = Index + 1; Index1 < numsSize; Index1++) {
-      if (nums[Index1] <= nums[Index - 1]) {
+    for (End = Start + 1; End < numsSize; End++) {
+      if (nums[End] <= nums[Start - 1]) {
         break;
       }
     }
 
-    SWAP (nums[Index1 - 1], nums[Index - 1]);
-    ReverseNums (&nums[Index], numsSize - Index);
+    SWAP (nums[End - 1], nums[Start - 1]);
+    ReverseNums (&nums[Start], numsSize - Start);
     return;
   }
   ReverseNums (nums, numsSize);
@@ -168,7 +168,7 @@ main (
 {
   int   Nums1[] = {1, 2, 3};
   int   Nums2[] = {3, 2, 1};
-  int   Nums3[] = {1, 1, 5, 5};
+  int   Nums3[] = {1, 1, 6, 5};
   int   Nums4[] = {1, 3, 2};
   int   Nums5[] = {0, 1, 2, 5, 3, 3, 0};
   int   NumSize;
