@@ -24,6 +24,10 @@ void InsertNode (struct ListNode* Head, struct ListNode* Node) {
    Head->next = Node;
 }
 
+//
+// Rutime 0 ms      : beat 100%
+// Memory 7.04MB    : Beats 5.62%
+//
 struct ListNode* mergeTwoLists_sample (struct ListNode* l1, struct ListNode* l2){
   struct ListNode dummyHead;
   dummyHead.next = NULL;
@@ -49,7 +53,10 @@ struct ListNode* mergeTwoLists_sample (struct ListNode* l1, struct ListNode* l2)
   }
   return dummyHead.next;
 }
-
+//
+//   Runtime 4 ms      : Beats 51.10%
+//   Memory 6.3 MB     : Beats 62.38%
+//
 struct ListNode* mergeTwoLists(struct ListNode* l1, struct ListNode* l2){
    struct ListNode   *Head;
    struct ListNode   *Other;
