@@ -11,7 +11,7 @@ long long dp[32] = {0};
 // 2. For -2147483648, it cannot cast to 2147483648. The int range is -2147483648 to
 //    2147483647. Use long long to store the int value to prevent from this issue.
 //
-int divide(int dividend, int divisor){
+int divide2(int dividend, int divisor){
   bool         Positive;
   int          Index;
   int          MaxIndex;
@@ -56,8 +56,16 @@ int divide(int dividend, int divisor){
   }
   return Positive ? Result : -Result;
 }
-
-
+//
+//  Runtime
+//  Details
+//  0ms
+//  Beats 100.00%of users with C
+//  Memory
+//  Details
+//  6.10MB
+//  Beats 58.91%of users with C
+//
 int divide(int dividend, int divisor){
   unsigned long DividendLong;
   unsigned long DivisorLong;
@@ -69,7 +77,7 @@ int divide(int dividend, int divisor){
   DividendLong = dividend < 0 ? -(unsigned long)dividend : (unsigned long)dividend;
   DivisorLong  = divisor < 0 ? -(unsigned long)divisor : (unsigned long)divisor;
   for (Index = 31; Index >= 0; Index--) {
-    if (DivisorLong << Index < DividendLong) {
+    if (DivisorLong << Index > DividendLong) {
       continue;
     }
     DividendLong -= (DivisorLong << Index);
@@ -84,6 +92,7 @@ int divide(int dividend, int divisor){
   }
   return Positive ? Result : -Result;
 }
+
 
 main (
   void
