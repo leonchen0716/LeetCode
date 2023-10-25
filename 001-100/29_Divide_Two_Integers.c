@@ -57,6 +57,34 @@ int divide(int dividend, int divisor){
   return Positive ? Result : -Result;
 }
 
+
+int divide(int dividend, int divisor){
+  unsigned long DividendLong;
+  unsigned long DivisorLong;
+  unsigned long Result;
+  int Index;
+  bool Positive;
+
+  Result = 0;
+  DividendLong = dividend < 0 ? -(unsigned long)dividend : (unsigned long)dividend;
+  DivisorLong  = divisor < 0 ? -(unsigned long)divisor : (unsigned long)divisor;
+  for (Index = 31; Index >= 0; Index--) {
+    if (DivisorLong << Index < DividendLong) {
+      continue;
+    }
+    DividendLong -= (DivisorLong << Index);
+    Result |= (1U << Index);
+  }
+  Positive = true;
+  if ((dividend > 0 && divisor < 0) || (dividend < 0 && divisor > 0)) {
+    Positive = false;
+  }
+  if (Positive && Result > INT_MAX) {
+    Result--;
+  }
+  return Positive ? Result : -Result;
+}
+
 main (
   void
   )
