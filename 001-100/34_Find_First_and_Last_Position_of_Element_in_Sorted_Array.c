@@ -147,6 +147,7 @@ int FindLastIndex(int *nums, int target, int numsSize){
   return End;
 }
 
+#if 0
 // Solution from Leetcode:
 // Using two binary search to find first Index and last index and then range is what
 // we want. I like this solution.
@@ -163,6 +164,50 @@ int* searchRange(int* nums, int numsSize, int target, int* returnSize){
 
   ReturnBuffer[0] = FindFirstIndex (nums, target, numsSize);
   ReturnBuffer[1] = FindLastIndex (nums, target, numsSize);
+#endif
+//
+// Given an array of integers nums sorted in non-decreasing order, find the starting and ending position of a given target value.
+// If target is not found in the array, return [-1, -1].
+// You must write an algorithm with O(log n) runtime complexity.
+// Do some improvement in original solution.
+// 1. The pre-condition of the array is non-decreasing order so we can find last index in right part.
+// 2. If cannot find first index, it also cannot fidn last inexe
+// Runtime
+// Details
+// 10ms
+// Beats 6.48%of users with C
+// Memory
+// Details
+// 8.34MB
+// Beats 15.48%of users with C
+//
+// Performanc is worse than original solution. don't know why?
+//
+// Original Solution:
+//
+// Runtime
+// 4 ms
+// Beats
+// 88.21%
+// Memory
+// 8.1 MB
+// Beats
+// 36.85%
+//
+
+int* searchRange(int* nums, int numsSize, int target, int* returnSize){
+
+  int *ReturnBuffer;
+
+  ReturnBuffer = (int *)malloc(sizeof(int) * 2);
+  *returnSize = 2;
+
+  ReturnBuffer[0] = FindFirstIndex (nums, target, numsSize);
+  if (ReturnBuffer[0] == -1) {
+    ReturnBuffer[1] = -1;
+  } else {
+    ReturnBuffer[1] = FindLastIndex (nums + ReturnBuffer[0], target, numsSize - ReturnBuffer[0]) + ReturnBuffer[0];
+  }
   return ReturnBuffer;
 }
 
