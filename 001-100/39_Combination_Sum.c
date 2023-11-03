@@ -7,7 +7,7 @@ int cmp(const void *a, const void *b)
  return *(int *)a - *(int *)b;
 }
 
-void MyCombinationSum (int* candidates, int candidatesSize, int target,  int *Buffer, int UsedBufferItem,  int ***ReturnBuffer, int* returnSize, int** returnColumnSizes) {
+void MyCombinationSum (int* candidates, int candidatesSize, int target,  int *Buffer, int UsedBufferItem,  int CurrentIndex, int ***ReturnBuffer, int* returnSize, int** returnColumnSizes) {
   int Index;
 
   if (target < 0) {
@@ -23,14 +23,13 @@ void MyCombinationSum (int* candidates, int candidatesSize, int target,  int *Bu
     return;
   }
 
-  for (Index = 0; Index < candidatesSize; Index++) {
+  for (Index = CurrentIndex; Index < candidatesSize; Index++) {
     if (candidates[Index] > target) {
       return;
     }
-    if (UsedBufferItem == 0 || candidates[Index] >= Buffer[UsedBufferItem - 1]) {
-      Buffer[UsedBufferItem] = candidates[Index];
-      MyCombinationSum (candidates, candidatesSize, target - candidates[Index], Buffer, UsedBufferItem + 1, ReturnBuffer, returnSize, returnColumnSizes);
-    }
+    Buffer[UsedBufferItem] = candidates[Index];
+    MyCombinationSum (candidates, candidatesSize, target - candidates[Index], Buffer, UsedBufferItem + 1, Index, ReturnBuffer, returnSize, returnColumnSizes);
+
   }
 }
 
@@ -49,7 +48,7 @@ int** combinationSum(int* candidates, int candidatesSize, int target, int* retur
   ReturnBuffer = NULL;
   *returnSize = 0;
   *returnColumnSizes = NULL;
-  MyCombinationSum (candidates, candidatesSize, target, Buffer, 0, &ReturnBuffer, returnSize, returnColumnSizes);
+  MyCombinationSum (candidates, candidatesSize, target, Buffer, 0, 0, &ReturnBuffer, returnSize, returnColumnSizes);
   return ReturnBuffer;
 }
 
