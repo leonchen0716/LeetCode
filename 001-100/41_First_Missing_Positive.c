@@ -42,22 +42,29 @@ void swap(int *a,int *b){
 // 2. Put the value between 1 ~ numsSize to corresponing index + 1.
 // 3. The first data in the array which value is same with Index + 1 is value we want to find.
 //
+// Runtime
+// Details
+// 39ms
+// Beats 80.46%of users with C
+// Memory
+// Details
+// 11.52MB
+// Beats 80.13%of users with C
+//
 int firstMissingPositive(int* nums, int numsSize){
-  for(int i=0;i<numsSize;i++){
-    //
-    // continue to put the data to crrect index until the value isn't
-    // in the region or the data is correct.
-    //
-    while(nums[i]>=1 && nums[i]<=numsSize && nums[i]!=nums[nums[i]-1]){
-      swap(&nums[i],&nums[nums[i]-1]);
+  int  Index;
+
+  for (Index = 0; Index < numsSize; Index++) {
+    while (nums[Index] > 0 && nums[Index] <= numsSize && nums[Index] != nums[nums[Index] - 1]) {
+      swap (&nums[Index], &nums[nums[Index] - 1]);
     }
   }
-  for(int i=0;i<numsSize;i++){
-    if(nums[i]!=i+1){
-      return i+1;
+  for (Index = 0; Index < numsSize; Index++) {
+    if (nums[Index] != Index + 1) {
+      return Index + 1;
     }
   }
-  return numsSize+1;
+  return numsSize + 1;
 }
 
 void
@@ -69,7 +76,7 @@ main (
   int Buffer2[] = {3,4,-1,1};
   int Buffer3[] = {7,8,9,11,12};
 
-//  printf ("The first missing possitive is %d\n",  firstMissingPositive (Buffer1, sizeof (Buffer1) / sizeof (int)));
+  printf ("The first missing possitive is %d\n",  firstMissingPositive (Buffer1, sizeof (Buffer1) / sizeof (int)));
   printf ("The first missing possitive is %d\n",  firstMissingPositive (Buffer2, sizeof (Buffer2) / sizeof (int)));
-//  printf ("The first missing possitive is %d\n",  firstMissingPositive (Buffer3, sizeof (Buffer3) / sizeof (int)));
+  printf ("The first missing possitive is %d\n",  firstMissingPositive (Buffer3, sizeof (Buffer3) / sizeof (int)));
 }
