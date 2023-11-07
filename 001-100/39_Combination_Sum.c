@@ -32,7 +32,16 @@ void MyCombinationSum (int* candidates, int candidatesSize, int target,  int *Bu
 
   }
 }
-
+//
+// Runtime
+// Details
+// 13ms
+// Beats 50.69%of users with C
+// Memory
+// Details
+// 9.52MB
+// Beats 40.97%of users with C
+//
 /**
  * Return an array of arrays of size *returnSize.
  * The sizes of the arrays are returned as *returnColumnSizes array.
