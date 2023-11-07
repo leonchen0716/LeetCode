@@ -261,15 +261,23 @@ int* findSubstring(char * s, char ** words, int wordsSize, int* returnSize){
 #endif
 #if 1
 
+#define OFFSET_OF(TYPE, Field) ((int) &(((TYPE *)0)->Field))
+
 typedef struct  _Trie   TRIE;
 
 struct  _Trie {
   bool  EndofWord;
   int   Size;
+  int   LastUses;
   int   *Buffer;
   TRIE  *trie[26];
 };
 
+typedef struct {
+  int   **FoundIndex;
+  int   Size;
+  int   LastUses;
+} FOUND_INDEX;
 
 TRIE* trieCreate() {
   TRIE     *trie;
@@ -279,7 +287,7 @@ TRIE* trieCreate() {
 
 }
 
-void trieInsert(TRIE* obj, char * word, int Index) {
+void trieInsert(TRIE* obj, char * word, int Index, int WordSize) {
 
   while (*word != 0) {
     if (obj->trie[*word - 'a'] == NULL) {
@@ -289,22 +297,23 @@ void trieInsert(TRIE* obj, char * word, int Index) {
     word++;
   }
   if (obj->Size == 0) {
-    obj->Buffer = malloc (sizeof (int));
+    obj->Buffer = malloc (sizeof (int) * WordSize);
     obj->Buffer[0] = Index;
     obj->Size = 1;
   } else {
-    obj->Buffer = realloc(obj->Buffer, (obj->Size + 1) * sizeof (int));
+//    obj->Buffer = realloc(obj->Buffer, (obj->Size + 1) * sizeof (int));
     obj->Buffer[obj->Size] = Index;
     obj->Size++;
   }
   obj->EndofWord = true;
 }
 
-bool TrieFind (TRIE* obj, char *Str, int Len, int TotalLen, bool *Record) {
+
+bool TrieFind (TRIE* obj, char *Str, int Len, int TotalLen, bool *Record, FOUND_INDEX *FoundIndex) {
   int  Index;
   TRIE  * Trie;
-  int  RIndex;
   int  Count;
+  int  *LastUses;
 
   Index = 0;
   while (Index < TotalLen) {
@@ -316,15 +325,17 @@ bool TrieFind (TRIE* obj, char *Str, int Len, int TotalLen, bool *Record) {
       }
       Count++;
       if (Count == Len && Trie->trie[Str[Index] - 'a']->EndofWord) {
-        for (RIndex = 0; RIndex < Trie->trie[Str[Index] - 'a']->Size; RIndex++) {
-          if (!Record[Trie->trie[Str[Index] - 'a']->Buffer[RIndex]]) {
-            Record[Trie->trie[Str[Index] - 'a']->Buffer[RIndex]] = true;
-            break;
-          }
+
+        LastUses = (int *)((char *)Trie->trie[Str[Index] - 'a'] + OFFSET_OF (TRIE, LastUses));
+        if (*LastUses == 0) {
+          FoundIndex->FoundIndex[FoundIndex->LastUses] = LastUses;
+          FoundIndex->LastUses++;
         }
-        if (RIndex == Trie->trie[Str[Index] - 'a']->Size) {
+        if (Trie->trie[Str[Index] - 'a']->Size == *LastUses) {
           return false;
         } else {
+          Record[Trie->trie[Str[Index] - 'a']->Buffer[*LastUses]] = true;
+          (*LastUses)++;
           Index++;
           break;
         }
@@ -349,6 +360,17 @@ void trieFree(TRIE* obj) {
   }
   free (obj);
 }
+
+void
+ClearLastUses (FOUND_INDEX *FoundIndex) {
+  int Index;
+
+  for (Index = 0; Index < FoundIndex->LastUses; Index++) {
+    *FoundIndex->FoundIndex[Index] = 0;
+  }
+  FoundIndex->LastUses = 0;
+}
+
 //
 // You are given a string s and an array of strings words of the same length. Return all
 // starting indices of substring(s) in s that is a concatenation of each word in words exactly
@@ -359,16 +381,30 @@ void trieFree(TRIE* obj) {
 // Runtime: 232 ms
 // Memory Usage: 83.2 MB
 //
+// Enhance code on 2023/10/26
+// The original code will cause TLE caused by new test cases.
+// If there same word in words array will cause this problem. Add an other record to reduce
+// unnecessry serach.
+//
+// Runtime
+// Details
+// 353ms
+// Beats 56.25%of users with C
+// Memory
+// Details
+// 23.28MB
+// Beats 6.25%of users with C
+//
 int* findSubstring(char * s, char ** words, int wordsSize, int* returnSize){
-  TRIE  *Root;
-  int   Len;
-  int   EndofSearch;
-  int   TotalLen;
-  bool  *Record;
-  int   UsedSize;
-  int   *RetBuffer;
-  int   Index;
-
+  TRIE          *Root;
+  int           Len;
+  int           EndofSearch;
+  int           TotalLen;
+  bool          *Record;
+  int           UsedSize;
+  int           *RetBuffer;
+  int           Index;
+  FOUND_INDEX   FoundIndex;
 
   //
   // using trie to rewrite again.
@@ -376,23 +412,27 @@ int* findSubstring(char * s, char ** words, int wordsSize, int* returnSize){
   Root = trieCreate ();
   Len = strlen (words[0]);
   for (Index = 0; Index < wordsSize; Index++) {
-    trieInsert (Root, words[Index], Index);
+    trieInsert (Root, words[Index], Index, wordsSize);
   }
 
   Record = malloc (wordsSize * sizeof (bool));
+  FoundIndex.FoundIndex = malloc (wordsSize * sizeof (int *));
+  FoundIndex.Size     = wordsSize;
+  FoundIndex.LastUses = 0;
   TotalLen = Len * wordsSize;
   EndofSearch = strlen (s) - TotalLen;
   RetBuffer = malloc ((EndofSearch + 1) * sizeof (int));
   UsedSize = 0;
   for (Index = 0; Index <= EndofSearch; Index++) {
     memset (Record, 0, wordsSize * sizeof (bool));
-    if (TrieFind (Root, &s[Index], Len, TotalLen, Record)) {
+    ClearLastUses (&FoundIndex);
+    if (TrieFind (Root, &s[Index], Len, TotalLen, Record, &FoundIndex)) {
       RetBuffer[UsedSize++] = Index;
     }
   }
 
-  trieFree (Root);
-  free (Record);
+//  trieFree (Root);
+//  free (Record);
   *returnSize = UsedSize;
   return RetBuffer;
 
