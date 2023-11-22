@@ -276,7 +276,32 @@ int maxProfit(int* prices, int pricesSize){
   Profit1  = INT_MIN;
   Buy2     = INT_MAX;
   Profit2  = INT_MIN;
-
+  //
+  //           Buy          Sell          Buy        Sell
+  //  state 0  -->  State 1 ---> State 2 ---> State3 ---> State 4
+  //  |   |         |   |        |   |        |   |
+  //  |___|         |___|        |___|        |___|
+  //  Reset         Reset        Reset        Reset
+  //
+  //  We begin at state 0, where we can either rest (i.e. do nothing) or buy stock at a given price.
+  //
+  //  If we choose to rest, we remain in state 0
+  //  If we buy, we spend some money (price of the stock on that day) and go to state 1
+  //  From state 1, we can once again choose to do nothing or we can sell our stock.
+  //
+  //  If we choose to rest, we remain in state 1
+  //  If we sell, we earn some money (price of the stock on that day) and go to state 2
+  //  This completes one transaction for us. Remember, we can only do atmost 2 transactions.
+  //
+  //  From state 2, we can choose to do nothing or buy more stock.
+  //
+  //  If we choose to rest, we remain in state 2
+  //  If we buy, we go to state 3
+  //  From state 3, we can once again choose to do nothing or we can sell our stock for the last time.
+  //
+  //  If we choose to rest, we remain in state 3
+  //  If we sell, we have utilized our allowed transactions and reach the final state 4
+  //
   for (Index = 0; Index < pricesSize; Index++) {
     Buy1    = MIN (Buy1, prices[Index]);
     Profit1 = MAX (Profit1, prices[Index] - Buy1);
