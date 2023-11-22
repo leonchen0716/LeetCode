@@ -69,6 +69,7 @@ PrintArray (int *matrix, int Size) {
 // Runtime: 4 ms
 // Memory Usage: 6.7 MB
 //
+#if 0
 int maxProfit(int k, int* prices, int pricesSize){
   int **Dp;
   int Index;
@@ -100,7 +101,7 @@ int maxProfit(int k, int* prices, int pricesSize){
     }
   }
 
-  PrintTwoDimensionalArray (Dp, k + 1, pricesSize);
+//  PrintTwoDimensionalArray (Dp, k + 1, pricesSize);
 
   return Dp[k][pricesSize - 1];
 
@@ -135,7 +136,95 @@ int maxProfit(int k, int* prices, int pricesSize){
     return (result);
 #endif
 }
+#endif
 
+
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+//
+// You are given an integer array prices where prices[i] is the price of a given stock on
+// the ith day, and an integer k.
+//
+// Find the maximum profit you can achieve. You may complete at most k transactions.
+//
+// Note: You may not engage in multiple transactions simultaneously (i.e., you must sell
+// the stock before you buy again).
+//
+// Input: k = 2, prices = [2,4,1]
+// Output: 2
+// Explanation: Buy on day 1 (price = 2) and sell on day 2 (price = 4), profit = 4-2 = 2.
+//
+// Input: k = 2, prices = [3,2,6,5,0,3]
+// Output: 7
+// Explanation: Buy on day 2 (price = 2) and sell on day 3 (price = 6), profit = 6-2 = 4.
+// Then buy on day 5 (price = 0) and sell on day 6 (price = 3), profit = 3-0 = 3.
+//
+// Runtime
+// Details
+// 0ms
+// Beats 100.00%of users with C
+// Memory
+// Details
+// 6.55MB
+// Beats 80.95%of users with C
+//
+// refer to https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/solutions/2555676/python-simple-dp-o-nk-uses-the-idea-of-reinvesting/
+#if 1
+int maxProfit(int k, int* prices, int pricesSize){
+
+  //
+  //           Buy          Sell          Buy        Sell
+  //  state 0  -->  State 1 ---> State 2 ---> State3 ---> State 4 ....
+  //  |   |         |   |        |   |        |   |       |   |
+  //  |___|         |___|        |___|        |___|       |___|
+  //  Reset         Reset        Reset        Reset       Reset
+  //
+  //  We begin at state 0, where we can either rest (i.e. do nothing) or buy stock at a given price.
+  //
+  //  If we choose to rest, we remain in state 0
+  //  If we buy, we spend some money (price of the stock on that day) and go to state 1
+  //  From state 1, we can once again choose to do nothing or we can sell our stock.
+  //
+  //  If we choose to rest, we remain in state 1
+  //  If we sell, we earn some money (price of the stock on that day) and go to state 2
+  //  This completes one transaction for us. Remember, we can only do atmost 2 transactions.
+  //
+  //  From state 2, we can choose to do nothing or buy more stock.
+  //
+  //  If we choose to rest, we remain in state 2
+  //  If we buy, we go to state 3
+  //  From state 3, we can once again choose to do nothing or we can sell our stock for the last time.
+  //
+  //  If we choose to rest, we remain in state 3
+  //  If we sell, we have utilized our allowed transactions and reach the final state 4
+  //  ...
+  //
+  int  *Buy;
+  int  *Profit;
+  int  Index;
+  int  PIndex;
+
+  if (pricesSize == 0 || k == 0) {
+    return 0;
+  }
+
+  Buy       = (int *)malloc ((k + 1) * sizeof (int));
+  Profit    = (int *)malloc ((k + 1) * sizeof (int));
+  Profit[0] = 0;
+  for (Index = 1; Index < k + 1; Index++) {
+    Buy   [Index] = INT_MAX;
+    Profit[Index] = INT_MIN;
+  }
+
+  for (PIndex = 0; PIndex < pricesSize; PIndex++) {
+    for (Index = 1; Index < k + 1; Index++) {
+      Buy[Index]     = MIN (Buy[Index], prices[PIndex] - Profit[Index - 1]);
+      Profit[Index]  = MAX (Profit[Index], prices[PIndex] - Buy[Index]);
+    }
+  }
+  return Profit[k];
+}
+#endif
 
 int
 main (
@@ -158,7 +247,7 @@ main (
   printf ("The MaxProfit is %d\n", maxProfit (2, prices2, sizeof(prices2)/ sizeof(int)));
   printf ("The MaxProfit is %d\n", maxProfit (2, prices3, sizeof(prices3)/ sizeof(int)));
   printf ("The MaxProfit is %d\n", maxProfit (2, prices4, sizeof(prices4)/ sizeof(int)));
-  printf ("The MaxProfit is %d\n", maxProfit (2, prices5, sizeof(prices6)/ sizeof(int)));
+  printf ("The MaxProfit is %d\n", maxProfit (2, prices5, sizeof(prices5)/ sizeof(int)));
   printf ("The MaxProfit is %d\n", maxProfit (2, prices6, sizeof(prices6)/ sizeof(int)));
 
 }
