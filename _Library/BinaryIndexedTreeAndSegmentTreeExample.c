@@ -120,6 +120,10 @@ void InitItem (NumArray *Array, int Index, int Value) {
   Index++;
   while (Index <= Array->Size) {
     Array->Nums[Index] += Value;
+    //
+    // a Trick to extract the lowest set bit of Index;
+    // Index & -Index == Index & (~Index + 1)
+    //
     Index += (Index & -Index);
   }
 }
