@@ -29,6 +29,7 @@
 // Memory Usage: 6.2 MB
 //
 int maxProfit(int* prices, int pricesSize){
+#if 0
   int   Index;
   int   Buy;
   int   Sell;
@@ -55,8 +56,6 @@ int maxProfit(int* prices, int pricesSize){
   // Rest <--> Reset
   // Add picture from https://zxi.mytechroad.com/blog/dynamic-programming/leetcode-309-best-time-to-buy-and-sell-stock-with-cooldown/
   // to explain this solution.
-  //
-
   for (Index = 0; Index < pricesSize; Index++) {
     PreSell = Sell;
 
@@ -72,8 +71,46 @@ int maxProfit(int* prices, int pricesSize){
 //    Rest = MAX (Rest, PreSell);
   }
   return MAX (Rest, Sell);
+#endif
+#if 1
+  //
+  //                Reset
+  //   |<----------------------------------|
+  //   |       Buy          Sell           |
+  //    Rest -------> Hold -------> Sold---|
+  //   |   |          |   |
+  //   |___|          |___|
+  //   Rest           Rest
+  //
+  //
+  //  Rest[i]  = max(Rest[i - 1], Sold[i - 1]);
+  //	Hold[i]  = max(Hold[i - 1], Rest[i - 1] - prices[i]);
+  //	Sold[i]  = Hold[i - 1] + prices[i];
+  //
+  //  Reorder the order to Sold -> Hold -> Reset
+  //  PreSold = Sold;
+  //  Sold = Hold + price[i];
+  //  Hold = max (Hold, Sold - price[i]);
+  //  Rest = max (Rest, PreSold);
+  //
+  int  Rest;
+  int  Hold;
+  int  Sold;
+  int  PreSold;
+  int  Index;
 
+  Sold  = 0;
+  Hold  = INT_MIN;
+  Rest  = 0;
 
+  for (Index = 0; Index < pricesSize; Index++) {
+    PreSold = Sold;
+    Sold = Hold + prices[Index];
+    Hold = MAX(Hold, Rest - prices[Index]);
+    Rest = MAX(Rest, PreSold);
+  }
+  return MAX(Sold, Rest);
+#endif
 }
 
 int
