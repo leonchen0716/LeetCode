@@ -74,34 +74,29 @@ void TrackHelp (int* column, int* slash, int* backSlash,
                 
    int Index;
    int y;
-   int x;            
-    if(i >= N) {
-       ReturnBuffer[*returnSize] = (char **)calloc (N, sizeof (char *));
-       for (Index = 0; Index < N; Index++) {
-         ReturnBuffer[*returnSize][Index] = (char *)calloc (N + 1, sizeof (char));
-         memset (ReturnBuffer[*returnSize][Index], '.' , N);
+   int x;
+   int j;
+
+   if(i >= N) {
+     ReturnBuffer[*returnSize] = (char **)calloc (N, sizeof (char *));
+     for (x = 0; x < N; x++) {
+       ReturnBuffer[*returnSize][x] = (char *)calloc (N + 1, sizeof (char));
+       for (y = 0; y < N; y++) {
+         ReturnBuffer[*returnSize][x][y] = queens[x] == y ? 'Q' : '.';
        }
-      for(y = 0; y < N; y++) {
-        for(x = 0; x < N; x++) {
-          if (queens[y] == x) {
-            ReturnBuffer[*returnSize][y][x] = 'Q';
-          }
-        }
-      }
-      returnColumnSizes[*returnSize] = N;
-      (*returnSize)++;
-    }
-    else {
-        int j;
-        for(j = 0; j < N; j++) {
-            if(isVisitable(i, j, column, N, slash, backSlash)) {
-                queens[i] = j;
-                column[j] = slash[i + j] = backSlash[i - j + N] = 1;
-                TrackHelp (column, slash, backSlash, queens, i + 1, N, returnSize, returnColumnSizes, ReturnBuffer);
-                column[j] = slash[i + j] = backSlash[i - j + N] = 0;
-            }
-        }
-    }
+     }
+     returnColumnSizes[*returnSize] = N;
+     (*returnSize)++;
+   } else {
+     for(j = 0; j < N; j++) {
+       if(isVisitable(i, j, column, N, slash, backSlash)) {
+         queens[i] = j;
+         column[j] = slash[i + j] = backSlash[i - j + N] = 1;
+         TrackHelp (column, slash, backSlash, queens, i + 1, N, returnSize, returnColumnSizes, ReturnBuffer);
+         column[j] = slash[i + j] = backSlash[i - j + N] = 0;
+       }
+     }
+   }
 }
 
 
@@ -110,6 +105,16 @@ void TrackHelp (int* column, int* slash, int* backSlash,
  * The sizes of the arrays are returned as *returnColumnSizes array.
  * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
  */
+//
+// Runtime
+// Details
+// 3ms
+// Beats 93.18%of users with C
+// Memory
+// Details
+// 7.84MB
+// Beats 63.64%of users with C
+//
 char *** solveNQueens(int n, int* returnSize, int** returnColumnSizes){
   int  *Col;
   int  *Queens;
@@ -127,10 +132,10 @@ char *** solveNQueens(int n, int* returnSize, int** returnColumnSizes){
   *returnSize = 0;
 
   TrackHelp (Col, Slash, BackSlash, Queens, 0, n, returnSize, *returnColumnSizes, ReturnBuffer);
-  free (Col);
-  free (Queens);
-  free (Slash);
-  free (BackSlash);
+//  free (Col);
+//  free (Queens);
+//  free (Slash);
+//  free (BackSlash);
   return ReturnBuffer;
 }
 
@@ -141,13 +146,13 @@ char *** solveNQueens(int n, int* returnSize, int** returnColumnSizes){
 //
 int main(void) {
   int  Index;
-  int  Col;   
+  int  Col;
   int  ReturnSize;
   int  *ReturnColumnSizes;
-  char ***ReturnBuffer;  
-  
-  
-  
+  char ***ReturnBuffer;
+
+
+
   ReturnBuffer = solveNQueens (4, &ReturnSize, &ReturnColumnSizes);
 
   printf ("The return size is %d:\n", ReturnSize);
@@ -157,6 +162,6 @@ int main(void) {
       printf ("  %s\n", ReturnBuffer[Index][Col]);
     }
     printf ("\n");
-  }    
+  }
 }
 
