@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#if 0
 int cmp(const int **a, const int **b)
 {
  return (*a)[0] -(*b)[0];
@@ -62,6 +63,73 @@ int** merge(int** intervals, int intervalsSize, int* intervalsColSize, int* retu
   //
   Returnbuffer[*returnSize] = (int *)calloc (2, sizeof (int));
   Returnbuffer[*returnSize][0] = intervals[Index - OverlapCount][0];
+  Returnbuffer[*returnSize][1] = MaxValue;
+  (*returnColumnSizes)[*returnSize] = 2;
+  (*returnSize)++;
+
+  return Returnbuffer;
+}
+#endif
+
+int cmp(const int **a, const int **b)
+{
+ return (*a)[0] -(*b)[0];
+}
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+// Input: intervals = [[1,3],[2,6],[8,10],[15,18]]
+// Output: [[1,6],[8,10],[15,18]]
+// Explanation: Since intervals [1,3] and [2,6] overlaps, merge them into [1,6].
+//
+// Input: intervals = [[1,4],[4,5]]
+// Output: [[1,5]]
+// Explanation: Intervals [1,4] and [4,5] are considered overlapping.
+int** merge(int** intervals, int intervalsSize, int* intervalsColSize, int* returnSize, int** returnColumnSizes){
+
+  int **Returnbuffer;
+  int Start;
+  int Index;
+  int MaxValue;
+
+  qsort(intervals, intervalsSize, sizeof(int *), cmp);
+  *returnSize = 0;
+  *returnColumnSizes = (int *)calloc (intervalsSize, sizeof (int));
+  Returnbuffer       = (int **)calloc (intervalsSize, sizeof (int *));
+
+  Start = 0;
+  MaxValue = intervals[Start][1];
+  for (Index = 1; Index < intervalsSize; Index++) {
+    //
+    // overlap if previous end is large than or equal to start of current.
+    //
+    if (MaxValue >= intervals[Index][0]) {
+      //
+      // Record the max value to handle a region is a sub region of other region.
+      // ex: [1, 4] and [2, 3]. [2,3 is a sub region of [1, 4]
+      //
+      if (MaxValue < intervals[Index][1]) {
+        MaxValue = intervals[Index][1];
+      }
+    } else {
+      Returnbuffer[*returnSize] = (int *)calloc (2, sizeof (int));
+      Returnbuffer[*returnSize][0] = intervals[Start][0];
+      Returnbuffer[*returnSize][1] = MaxValue;
+      (*returnColumnSizes)[*returnSize] = 2;
+      (*returnSize)++;
+      Start = Index;
+      MaxValue = intervals[Start][1];
+    }
+  }
+  //
+  // since we from 1 to handle previous case, we need handle last case
+  // here.
+  //
+  Returnbuffer[*returnSize] = (int *)calloc (2, sizeof (int));
+  Returnbuffer[*returnSize][0] = intervals[Start][0];
   Returnbuffer[*returnSize][1] = MaxValue;
   (*returnColumnSizes)[*returnSize] = 2;
   (*returnSize)++;
