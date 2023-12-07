@@ -3,7 +3,7 @@
 #include <stdbool.h>
 
 
-
+#if 0
 //
 // 1. Handle NULL input special case.
 // 2. Handle the insert to start or end case.
@@ -220,7 +220,79 @@ int** insert(int** intervals, int intervalsSize, int* intervalsColSize, int* new
   }
   return Returnbuffer;
 }
+#endif
 
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+//
+// Input: intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]
+// Output: [[1,2],[3,10],[12,16]]
+// Explanation: Because the new interval [4,8] overlaps with [3,5],[6,7],[8,10].
+//
+//
+// Runtime
+// Details
+// 18ms
+// Beats 20.00%of users with C
+// Memory
+// Details
+// 9.33MB
+// Beats 16.25%of users with C
+//
+int** insert(int** intervals, int intervalsSize, int* intervalsColSize, int* newInterval, int newIntervalSize, int* returnSize, int** returnColumnSizes){
+  int Index;
+  int **Returnbuffer;
+  int Result;
+
+  *returnColumnSizes = (int *)calloc (intervalsSize + 1, sizeof (int));
+  Returnbuffer       = (int **)calloc (intervalsSize + 1, sizeof (int *));
+  for (Index = 0; Index < intervalsSize + 1; Index++) {
+    Returnbuffer[Index] = (int *)calloc (2, sizeof (int));
+    (*returnColumnSizes)[Index] = 2;
+  }
+
+  Result = 0;
+  //
+  // 3 steps:
+  // 1. Put all of the intervals before new interval to buffer directly.
+  // 2. Insert new interval and merge these intervals if overlapped.
+  // 3. Put all of the intervals after new interval to buffer directly.
+  //
+
+  //
+  // Step 1: Put all of the intervals before new interval to buffer directly.
+  //
+  for (Index = 0; Index < intervalsSize && intervals[Index][1] < newInterval[0]; Index++, Result++) {
+    Returnbuffer[Result][0] = intervals[Index][0];
+    Returnbuffer[Result][1] = intervals[Index][1];
+  }
+
+  //
+  // Step 2. Insert new interval and merge these intervals if overlapped.
+  //
+  for ( ;Index < intervalsSize && intervals[Index][0] <= newInterval[1]; Index++ ) {
+    newInterval[0] = MIN (newInterval[0], intervals[Index][0]);
+    newInterval[1] = MAX (newInterval[1], intervals[Index][1]);
+  }
+  Returnbuffer[Result][0] = newInterval[0];
+  Returnbuffer[Result][1] = newInterval[1];
+  Result++;
+
+  //
+  // Step 3. Put all of the intervals after new interval to buffer directly.
+  //
+  for (; Index < intervalsSize; Index++, Result++) {
+    Returnbuffer[Result][0] = intervals[Index][0];
+    Returnbuffer[Result][1] = intervals[Index][1];
+  }
+  *returnSize = Result;
+  return Returnbuffer;
+}
 
 main (
   void
