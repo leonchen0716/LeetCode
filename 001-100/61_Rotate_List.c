@@ -23,7 +23,16 @@ void InsertNode (struct ListNode* Head, struct ListNode* Node) {
    }
    Head->next = Node;
 }
-
+//
+// Runtime
+// Details
+// 2ms
+// Beats 74.98%of users with C
+// Memory
+// Details
+// 6.88MB
+// Beats 65.54%of users with C
+//
 struct ListNode* rotateRight(struct ListNode* head, int k){
   int              Deepth;
   struct ListNode  *Node;
@@ -31,7 +40,7 @@ struct ListNode* rotateRight(struct ListNode* head, int k){
   int              NthFromStart;
   int              RotateTime;
   struct ListNode  dummyHead;
-
+  struct ListNode  *EndNode;
   //
   // Handle the special case...
   //
@@ -42,6 +51,7 @@ struct ListNode* rotateRight(struct ListNode* head, int k){
   // calculate list deepth first.
   //
   for (Deepth = 1, Node = head; Node->next != NULL; Node = Node->next, Deepth++);
+  EndNode = Node;
   RotateTime = k % Deepth;
   if (RotateTime == 0) {
     return head;
@@ -52,10 +62,7 @@ struct ListNode* rotateRight(struct ListNode* head, int k){
       NextNode = Node->next;
       dummyHead.next = NextNode;
       Node->next = NULL;
-      while (NextNode->next != NULL) {
-        NextNode = NextNode->next;
-      }
-      NextNode->next = head;
+      EndNode->next = head;
       break;
     }
   }
