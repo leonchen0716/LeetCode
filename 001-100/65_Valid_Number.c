@@ -2,7 +2,7 @@
 #include <stdLib.h>
 #include <stdbool.h>
 
-
+#if 0
 #define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
 
 #define START_STATE                     0
@@ -146,8 +146,101 @@ bool isNumber(char * s){
   return true;
 
 }
+#endif
+#if 1
+#define DOT_EXPONENTIAL_STATE
+//
+// A valid number can be split up into these components (in order):
+//
+// A decimal number or an integer.
+// (Optional) An 'e' or 'E', followed by an integer.
+// A decimal number can be split up into these components (in order):
+//
+// (Optional) A sign character (either '+' or '-').
+// One of the following formats:
+// One or more digits, followed by a dot '.'.
+// One or more digits, followed by a dot '.', followed by one or more digits.
+// A dot '.', followed by one or more digits.
+// An integer can be split up into these components (in order):
+//
+// (Optional) A sign character (either '+' or '-').
+// One or more digits.
+// For example, all the following are valid numbers: ["2", "0089", "-0.1", "+3.14", "4.", "-.9", "2e10", "-90E3", "3e+7", "+6e-1", "53.5e93", "-123.456e789"],
+// while the following are not valid numbers: ["abc", "1a", "1e", "e3", "99e2.5", "--6", "-+3", "95a54e53"].
+//
+//
+// untime
+// etails
+// ms
+// eats 100.00%of users with C
+// emory
+// etails
+// .12MB
+// eats 97.47%of users with C
+//
+bool isNumber(char * s){
+  int   Index;
+  bool  NumberSeen;
+  bool  Eseen;
+  bool  DotSeen;
 
+ //
+ // 1. Digits (1,2,...,9,0)
+ // 2. dot (.)
+ // 3. Sign ( +/-)
+ // 4. exponentail (e/E)
+ // 5. Other (failed case).
+ //
+  NumberSeen = false;
+  Eseen      = false;
+  DotSeen    = false;
+  for (Index = 0; s[Index] !='\0'; Index++) {
+    if (s[Index] <= '9' && s[Index] >= '0') {
+      NumberSeen = true;
+    } else if (s[Index] == 'e' || s[Index] == 'E') {
+      //
+      // (1) E must be found after a integer (. or digitals).
+      // (2) E cannot appear more than once.
+      // condition:
+      // Number must found at least once.
+      // E cannot be seen over once.
+      // the previous character cannot be Sign ( +/-)
+      //
+      if (!NumberSeen || Eseen || (Index != 0 && (s[Index - 1] == '+' || s[Index - 1] == '-'))) {
+        return false;
+      }
+      Eseen = true;
+      //
+      // e at end of string is invalid ex: "1e" so set NumberSeen to false to handle this case.
+      //
+      NumberSeen = false;
+    } else if (s[Index] == '.') {
+      //
+      // (1) Dot cannot appears two times.
+      // (2) Dot cannot appears after E and E only can apear once.
+      //  If add these two conditions. the dot must after digits or sign.
+      //
+      if (DotSeen || Eseen) {
+        return false;
+      }
+      DotSeen = true;
+    } else if (s[Index] == '+' || s[Index] == '-') {
+      //
+      // Sign ( +/-) can be
+      // 1. at start of string.
+      // 2. after exponentail (e/E)
+      //
+      if (Index != 0 && (s[Index - 1] != 'e' && s[Index -1] != 'E')) {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  }
+  return NumberSeen;
 
+}
+#endif
 int
 main (
   void
