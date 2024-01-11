@@ -17,7 +17,7 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
   printf ("\n");
 
 }
-
+#if 0
 //
 // Write an efficient algorithm that searches for a value in an m x n matrix. This matrix has the following properties:
 //
@@ -60,7 +60,57 @@ bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
   }
   return false;
 }
+#endif
+//
+// Write an efficient algorithm that searches for a value in an m x n matrix. This matrix has the following properties:
+//
+// Integers in each row are sorted from left to right.
+// The first integer of each row is greater than the last integer of the previous row.
+//
+// ex:
+//
+//  1  3  5  7
+//  10 11 16 20
+//  23 30 34 60
+//
+//  Runtime
+//  0
+//  ms
+//  Beats
+//  100.00%
+//  of users with C
+//  Memory
+//  6.96
+//  MB
+//  Beats
+//  48.15%
+//  of users with C
+//
+bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
+  int Start;
+  int Left;
+  int Right;
+  int Mid;
+  int MidValue;
 
+  //
+  // covert 2D array to 1D and use binary search to find target.
+  //
+  Left = 0;
+  Right = matrixSize * *matrixColSize - 1;
+  while(Left <= Right) {
+    Mid = (Left + Right) / 2;
+    MidValue = matrix[Mid / *matrixColSize][Mid % *matrixColSize];
+    if(MidValue == target) {
+      return true;
+    } else if (MidValue < target) {
+      Left = Mid + 1;
+    } else {
+      Right = Mid - 1;
+    }
+  }
+  return false;
+}
 
 void
 main (
