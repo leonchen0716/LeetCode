@@ -80,19 +80,34 @@ bool isMatch(char *s , char *p) {
   // 	  	 #####a(i)
   //    	 ###a*(j)
   //      2.1 if p.charAt(j - 1) is counted as empty, then M[i][j] = M[i][j - 2]
-  //      2.2 if counted as one, then M[i][j] = M[i - 1][j - 2]
-  //      2.3 if counted as multiple, then M[i][j] = M[i - 1][j]
+  //      2.2 if counted as one, then M[i][j] = M[i - 1][j - 2] <--- needn't check this.
+  //      2.3 if counted as multiple, then M[i][j] = M[i - 1][j] (multiple is 1 to n) so if M[i - 1][j - 2] is true, M[i - 1][j] must be true.
   //
   // recap:
   // M[i][j] = M[i - 1][j - 1]
   // M[i][j] = M[i - 1][j - 1]
   // M[i][j] = M[i][j - 2]
   // M[i][j] = M[i][j - 2]
-  // M[i][j] = M[i - 1][j - 2]
+  // M[i][j] = M[i - 1][j - 2] <--- This condition can be removed.
   // M[i][j] = M[i - 1][j]
   // Observation: from above, we can see to get M[i][j], we need to know previous elements in M, i.e. we need to compute them first.
   // which determines i goes from 1 to m - 1, j goes from 1 to n + 1
   //
+
+  //
+  //  Clarify the '*' pattern case. Multiple case (1 to n) must include single case.
+  //  You can find Row 2 col 3 is true (single case) and the both single case ([1,1]) and multiple case ([1,3]) is true.
+  //  Therefore, we only need check multiple case for this.
+  //
+  //       0    1    2    3    4
+  //            a    b    *    c
+  //   0   1    0    0    0    0
+  //   1 a 0    1    0    1    0
+  //   2 b 0    0    1    1    0
+  //   3 b 0    0    0    1    0
+  //   4 c 0    0    0    0    1
+  //
+
   for (Row = 1; Row <= LenS; Row++) {
     for (Col = 1; Col <= LenP; Col++) {
       CurS = s[Row - 1];
@@ -104,7 +119,7 @@ bool isMatch(char *s , char *p) {
         if (PreP != CurS && PreP != '.') {
           Dp[Row][Col] =  Dp[Row][Col - 2];
         } else {
-          Dp[Row][Col] =  Dp[Row][Col - 2] || Dp[Row - 1][Col - 2] || Dp[Row - 1][Col];
+          Dp[Row][Col] =  Dp[Row][Col - 2] || Dp[Row - 1][Col];
         }
       }
     }
