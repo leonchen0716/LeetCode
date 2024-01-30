@@ -31,7 +31,7 @@ PrintCharIndex (bool *Available, int *CharIndex) {
   printf ("\n");
 }
 
-
+#if 0
 #define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
 
 int cmp(const void *a, const void *b)
@@ -138,6 +138,91 @@ char * minWindow(char * s, char * t){
 //  PrintAvailalble (Available);
 //  PrintCharIndex (Available, CharIndex);
 
+  return ReturnStr;
+}
+#endif
+
+//
+// Given two strings s and t of lengths m and n respectively, return the minimum window substring
+// of s such that every character in t (including duplicates) is included in the window. If there
+// is no such substring, return the empty string "".
+//
+// The testcases will be generated such that the answer is unique.
+//
+// A substring is a contiguous sequence of characters within the string.
+//
+// Input: s = "ADOBECODEBANC", t = "ABC"
+// Output: "BANC"
+// Explanation: The minimum window substring "BANC" includes 'A', 'B', and 'C' from string t.
+//
+// Runtime
+// 6
+// ms
+// Beats
+// 52.79%
+// of users with C
+// Memory
+// 6.36
+// MB
+// Beats
+// 92.39%
+// of users with C
+//
+char * minWindow(char * s, char * t){
+  int  CharTable[128] = {0};
+  int  Lent;
+  int  Index;
+  int  Left;
+  int  Right;
+  int  StartIndex;
+  int  Count;
+  int  Min;
+  char *ReturnStr;
+
+  Min = INT_MAX;
+  //
+  // Fill characters count to characters table.
+  //
+  Lent = strlen (t);
+  for (Index = 0; Index < Lent; Index++) {
+    CharTable[t[Index]]++;
+  }
+
+  Count = 0;
+  Left  = 0;
+  for (Right = 0; s[Right] != 0; Right++) {
+    //
+    // decrease character count and add count if the character in table.
+    //
+    CharTable[s[Right]]--;
+    if (CharTable[s[Right]] >= 0) {
+      Count++;
+    }
+
+    //
+    // Once all of the characters in table is found, try to find the minimum length.
+    //
+    while (Count == Lent) {
+      CharTable[s[Left]]++;
+      if (CharTable[s[Left]] > 0) {
+        if (Right - Left + 1 < Min) {
+          Min = Right - Left + 1;
+          StartIndex = Left;
+        }
+        Count--;
+      }
+      Left++;
+    }
+  }
+  //
+  // Generate sub string
+  //
+  if (Min == INT_MAX) {
+    ReturnStr = calloc (1, sizeof (char));
+  } else {
+    ReturnStr = calloc (1, Min + 1);
+    memcpy (ReturnStr, &s[StartIndex], Min);
+  }
   return ReturnStr;
 }
 
