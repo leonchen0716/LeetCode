@@ -62,7 +62,15 @@ int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes)
   //  2.  [[],[1],[2],[1,2]]
   //  3.  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
   //  ....
+  //  Obeserve the rule :
+  //  For item 2 to item 3
+  //  (Item 5) [3]       = []     + [3]    <--- []     (Item 0) + [3] (new)
+  //  (Item 6) [1, 3]    = [1]    + [3]    <--- [1]    (Item 1) + [3] (new)
+  //  (Item 7) [2, 3]    = [2]    + [3]    <--- [2]    (Item 2) + [3] (new)
+  //  (Item 8) [1, 2, 3] = [1, 2] + [3]    <--- [1, 2] (Item 3) + [3] (new)
   //
+
+
 
   TotalSize = 1;
   for (Index = 0; Index < numsSize; Index++) {
