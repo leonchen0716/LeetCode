@@ -35,7 +35,7 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
   printf ("\n");
 
 }
-
+#if 0
 /**
  * Return an array of arrays of size *returnSize.
  * The sizes of the arrays are returned as *returnColumnSizes array.
@@ -100,6 +100,73 @@ int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes)
   }
 
   *returnSize = UsedCount;
+  return ReturnBuffer;
+}
+#endif
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+//
+// Given an integer array nums of unique elements, return all possible subsets (the power set).
+//
+// The solution set must not contain duplicate subsets. Return the solution in any order.
+//
+// Input: nums = [1,2,3]
+// Output: [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+//
+// Runtime 3 ms
+// Beats 92.80% of users with C
+// Memory 6.28 MB
+// Beats 87.20% of users with C
+//
+
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes){
+  int Index;
+  int Value;
+  int TotalSize;
+  int **ReturnBuffer;
+  int Count;
+  int Offset;
+
+  //
+  //  1.  [[],[1]]
+  //  2.  [[],[1],[2],[1,2]]
+  //  3.  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+  //  ....
+  //  Obeserve the rule :
+  //  0b   -> []       not bit is set
+  //  1b   -> [1]      bit 0 is set
+  //  10b  -> [2]      bit 1 is set
+  //  11b  -> [1, 2]   bit 0, 1 are set
+  //  100b -> [3]      bit2   is  set
+  //  101b -> [1, 3]   bit 0, 2 are set
+  //  ....
+  //
+  //
+
+  TotalSize = 1;
+  for (Index = 0; Index < numsSize; Index++) {
+    TotalSize *= 2;
+  }
+  ReturnBuffer       = (int **)calloc (TotalSize, sizeof (int *));
+  *returnColumnSizes = (int *)calloc (TotalSize, sizeof (int));
+  for (Index = 0; Index < TotalSize; Index++) {
+    ReturnBuffer[Index] = (int *)calloc (numsSize, sizeof (int));
+    Count = 0;
+    Offset = 0;
+    for (Value = Index; Value != 0; Value >>= 1) {
+      if (Value & 1 != 0) {
+        ReturnBuffer[Index][Count++] = nums[Offset];
+      }
+      Offset++;
+    }
+    (*returnColumnSizes)[Index] = Count;
+  }
+
+  *returnSize = TotalSize;
   return ReturnBuffer;
 }
 
