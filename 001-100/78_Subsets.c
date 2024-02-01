@@ -103,7 +103,7 @@ int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes)
   return ReturnBuffer;
 }
 #endif
-
+#if 1
 /**
  * Return an array of arrays of size *returnSize.
  * The sizes of the arrays are returned as *returnColumnSizes array.
@@ -169,8 +169,76 @@ int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes)
   *returnSize = TotalSize;
   return ReturnBuffer;
 }
+#endif
+
+#if 0
+void
+Helper (int* nums, int numsSize, int *TempBuffer, int Start, int UsedCnt, int Len, int **ReturnBuffer, int *returnSize, int *returnColumnSizes) {
+
+  int  Index;
+
+  if (Len == UsedCnt) {
+    ReturnBuffer[*returnSize] = (int *)calloc (Len, sizeof (int));
+    memcpy (ReturnBuffer[*returnSize], TempBuffer, Len * sizeof (int));
+    returnColumnSizes[*returnSize] = Len;
+    (*returnSize)++;
+    return;
+  }
+  for (Index = Start; Index < numsSize; Index++) {
+    TempBuffer[UsedCnt] = nums[Index];
+    Helper (nums, numsSize, TempBuffer, Index + 1, UsedCnt + 1, Len, ReturnBuffer, returnSize, returnColumnSizes);
+  }
+}
 
 
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+//
+// Given an integer array nums of unique elements, return all possible subsets (the power set).
+//
+// The solution set must not contain duplicate subsets. Return the solution in any order.
+//
+// Input: nums = [1,2,3]
+// Output: [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+//
+// Runtime 6 ms
+// Beats 53.49% of users with C
+// Memory 6.06 MB
+// Beats 94.57% of users with C
+//
+
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes){
+  int Index;
+  int TotalSize;
+  int **ReturnBuffer;
+  int *TempBuffer;
+  //
+  //  1.  [[],[1]]
+  //  2.  [[],[1],[2],[1,2]]
+  //  3.  [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+  //  ....
+  //  Try to use back tracking to implement this
+  //
+  //
+
+  TotalSize = 1;
+  for (Index = 0; Index < numsSize; Index++) {
+    TotalSize *= 2;
+  }
+  ReturnBuffer       = (int **)calloc (TotalSize, sizeof (int *));
+  *returnColumnSizes = (int *)calloc (TotalSize, sizeof (int));
+  TempBuffer         = (int *)calloc (numsSize, sizeof (int));
+  *returnSize        = 0;
+  for (Index = 0; Index <= numsSize; Index++) {
+     Helper (nums, numsSize, TempBuffer, 0, 0, Index, ReturnBuffer, returnSize, *returnColumnSizes);
+  }
+  return ReturnBuffer;
+}
+#endif
 void main(void) {
 
   int  Nums[3] = {1, 2, 3};
