@@ -100,7 +100,7 @@ bool ScrambleHelper(char * OrgS1, char * OrgS2, char * s1, char * s2,int OrgLen,
   int SIndex;
   char *Flag;
 
-  Flag = &Dp[(s1 - OrgS1) * (s2 - OrgS2) * OrgLen + Len];
+  Flag = &Dp[(s1 - OrgS1) * OrgLen * OrgLen + (s2 - OrgS2) * OrgLen + Len];
 
   //
   // Check the recorded result to prevent from redundant check.
