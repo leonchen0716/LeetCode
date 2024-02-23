@@ -40,21 +40,20 @@ PrintArray (int *matrix, int Size) {
                                   /**
  * Note: The returned array must be malloced, assume caller calls free().
  */
+//
+// Runtime 80ms
+// Beats 98.88% of users with C
+// Memory 19.37 MB
+// Beats 82.02% of users with C
+//
 int* grayCode(int n, int* returnSize){
-
-  int TotalCount;
   int Index;
   int *ReturnBuffer;
   int CurrentCount;
-  int Decrease;
-  int Increase;
+  int Offset;
 
-  TotalCount = 1;
-  for (Index = 0; Index < n; Index++) {
-    TotalCount *= 2;
-  }
-  ReturnBuffer = (int *)calloc (TotalCount, sizeof (int));
-  *returnSize = TotalCount;
+  ReturnBuffer = (int *)calloc (1 << n, sizeof (int));
+  *returnSize = 1 << n;
   if (n == 0) {
     return ReturnBuffer;
   }
@@ -62,15 +61,12 @@ int* grayCode(int n, int* returnSize){
   if (n == 1) {
     return ReturnBuffer;
   }
-
   CurrentCount = 2;
   for (Index = 1; Index < n; Index++) {
-     for (Decrease = CurrentCount - 1, Increase = CurrentCount
-         ; Decrease >= 0;
-         Decrease--, Increase++) {
-       ReturnBuffer[Increase] = CurrentCount + ReturnBuffer[Decrease];
-     }
-     CurrentCount *= 2;
+    for (Offset = 0; Offset < CurrentCount; Offset++) {
+      ReturnBuffer[CurrentCount + Offset] = CurrentCount + ReturnBuffer[CurrentCount - Offset - 1];
+    }
+    CurrentCount <<= 1;
   }
   return ReturnBuffer;
 }
@@ -86,6 +82,8 @@ main (
 
   ReturnBuffer = grayCode (3, &ReturnSize);
   PrintArray (ReturnBuffer, ReturnSize);
-
-
+  ReturnBuffer = grayCode (2, &ReturnSize);
+  PrintArray (ReturnBuffer, ReturnSize);
+  ReturnBuffer = grayCode (4, &ReturnSize);
+  PrintArray (ReturnBuffer, ReturnSize);
 }
