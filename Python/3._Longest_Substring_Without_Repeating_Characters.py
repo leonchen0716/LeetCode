@@ -38,6 +38,23 @@ class Solution:
             Record[Ch] = Index
         return max(MaxSubStrLen, SubStrLen)
 
+    # Runtime 54 ms
+    # Beats 68.24% of users with Python3
+    # Memory 16.71 MB
+    # Beats 48.86% of users with Python3
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        Record = [0] * 128
+        Left = 0
+        Right = 0
+        MaxLen = 0
+        for Right, Ch in enumerate(s):
+            if Record[ord(Ch)] >= 1:
+              while Record[ord(Ch)] >= 1:
+                  Record[ord(s[Left])] -= 1
+                  Left += 1
+            MaxLen = max (MaxLen, Right - Left + 1)
+            Record[ord(Ch)] += 1
+        return MaxLen
 '''
 Example 1:
 
@@ -62,3 +79,5 @@ if __name__ ==  '__main__':
   print (S.lengthOfLongestSubstring ("abcabcbb"));
   print (S.lengthOfLongestSubstring ("bbbbb"));
   print (S.lengthOfLongestSubstring ("pwwkew"));
+  print (S.lengthOfLongestSubstring (" "));
+  print (S.lengthOfLongestSubstring (""));
