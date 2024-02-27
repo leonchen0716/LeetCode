@@ -43,6 +43,10 @@ class Solution:
     # Memory 16.71 MB
     # Beats 48.86% of users with Python3
     def lengthOfLongestSubstring(self, s: str) -> int:
+        #
+        # Cannot change ot use bytes to improve memory consumption because
+        # bytes doesn't support item assignmet it is a read-only array.
+        #
         Record = [0] * 128
         Left = 0
         Right = 0
