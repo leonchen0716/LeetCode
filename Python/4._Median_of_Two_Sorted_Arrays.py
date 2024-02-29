@@ -19,31 +19,29 @@ class Solution:
     Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays.
     The overall run time complexity should be O(log (m+n)).
     '''
-    #    Runtime 88 ms
-    #    Beats 30.07% of users with Python3
-    #    Memory 16.99 MB
+    # Runtime 69 ms
+    # Beats 97.01% of users with Python3
+    # Memory 17.03 MB
+    # Beats 39.95% of users with Python3
     def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:
         if len (nums1) > len (nums2):
-            return self.findMedianSortedArrays (nums2, nums1)
-
-        Len1 = len (nums1)
-        Len2 = len (nums2)
+            nums1, nums2 = nums2, nums1
         Low = 0
-        High = Len1
+        High = len (nums1)
         while Low <= High:
             Partition1 = (Low + High) // 2
-            Partition2 = (Len1 + Len2 + 1) // 2 - Partition1
+            Partition2 = (len (nums1) + len (nums2) + 1) // 2 - Partition1
             MaxLeft1   = nums1[Partition1 - 1] if Partition1 > 0 else -1000001
-            MinRight1  = nums1[Partition1] if Partition1 < Len1  else 1000001
+            MinRight1  = nums1[Partition1] if Partition1 < len (nums1)  else 1000001
             MaxLeft2   = nums2[Partition2 - 1] if Partition2 > 0 else -1000001
-            MinRight2  = nums2[Partition2] if Partition2 < Len2  else 1000001
+            MinRight2  = nums2[Partition2] if Partition2 < len (nums2)  else 1000001
             if MinRight1 < MaxLeft2:
                Low = Partition1 + 1
             elif MinRight2 < MaxLeft1:
                High = Partition1 -1
             else:
                break
-        if (Len1 + Len2) % 2 == 1:
+        if (len (nums1) + len (nums2)) % 2 == 1:
             return max (MaxLeft1, MaxLeft2)
         return (max (MaxLeft1, MaxLeft2) + min (MinRight1, MinRight2)) / 2
 #    Runtime 87 ms
