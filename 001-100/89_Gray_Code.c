@@ -53,21 +53,14 @@ int* grayCode(int n, int* returnSize){
   int Offset;
 
   ReturnBuffer = (int *)calloc (1 << n, sizeof (int));
-  *returnSize = 1 << n;
-  if (n == 0) {
-    return ReturnBuffer;
-  }
-  ReturnBuffer[1] = 1;
-  if (n == 1) {
-    return ReturnBuffer;
-  }
-  CurrentCount = 2;
-  for (Index = 1; Index < n; Index++) {
+  CurrentCount = 1;
+  for (Index = 0; Index < n; Index++) {
     for (Offset = 0; Offset < CurrentCount; Offset++) {
       ReturnBuffer[CurrentCount + Offset] = CurrentCount + ReturnBuffer[CurrentCount - Offset - 1];
     }
     CurrentCount <<= 1;
   }
+  *returnSize = 1 << n;
   return ReturnBuffer;
 }
 
