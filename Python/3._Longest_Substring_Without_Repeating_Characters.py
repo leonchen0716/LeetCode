@@ -1,5 +1,6 @@
 from typing import List
 from typing import Optional
+from array import array
 
 # Definition for singly-linked list.
 
@@ -48,6 +49,7 @@ class Solution:
         # bytes doesn't support item assignmet it is a read-only array.
         #
         Record = [0] * 128
+#        Record = array ('b', [0] * 128) # can use array to reduce memory cosumption.
         Left = 0
         Right = 0
         MaxLen = 0
