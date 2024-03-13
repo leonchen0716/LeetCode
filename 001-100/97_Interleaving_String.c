@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#if 0
 int memo[101][101];
 bool InterleaveHelper(char * s1, char * s2, char * s3, char * Orgs1, char * Orgs2){
   bool Ret;
@@ -64,6 +65,59 @@ bool isInterleave (char * s1, char * s2, char * s3){
   }
 
   return InterleaveHelper (s1, s2, s3, s1, s2);
+}
+#endif
+
+
+bool memo[101][101];
+//
+// Given strings s1, s2, and s3, find whether s3 is formed by an interleaving of s1 and s2.
+//
+// An interleaving of two strings s and t is a configuration where s and t are divided into n and m
+// substrings
+//  respectively, such that:
+//
+// s = s1 + s2 + ... + sn
+// t = t1 + t2 + ... + tm
+// |n - m| <= 1
+// The interleaving is s1 + t1 + s2 + t2 + s3 + t3 + ... or t1 + s1 + t2 + s2 + t3 + s3 + ...
+// Note: a + b is the concatenation of strings a and b.
+//
+//
+// As expected, using brute force will cause "Time Limit Exceeded".
+// Adding dynamic programing method to record the result and it
+// can reduce unnecessary invocation.
+//
+// Runtime 3 ms
+// Beats 53.06% of users with C
+// Memory 5.36 MB
+// Beats 97.28% of users with C
+//
+bool isInterleave (char * s1, char * s2, char * s3){
+  int  Row;
+  int  Col;
+  int  Len1 = strlen (s1);
+  int  Len2 = strlen (s2);
+  int  Len3 = strlen (s3);
+
+  if (Len1 + Len2 != Len3) {
+    return false;
+  }
+  memo[0][0] = true;
+
+  for (Col = 1; Col <= Len1; Col++) {
+    memo[0][Col] = (s1[Col - 1] == s3[Col - 1] && memo[0][Col - 1]);
+  }
+  for (Row = 1; Row <= Len2; Row++) {
+    memo[Row][0] = (s2[Row - 1] == s3[Row - 1] && memo[Row - 1][0]);
+  }
+  for (Row = 1; Row <= Len2; Row++) {
+    for (Col = 1; Col <= Len1; Col++) {
+      memo[Row][Col] = (s2[Row - 1] == s3[Row + Col- 1] && memo[Row - 1][Col]) ||
+                       (s1[Col - 1] == s3[Row + Col- 1] && memo[Row][Col - 1]) ;
+    }
+  }
+  return memo[Len2][Len1];
 }
 
 
