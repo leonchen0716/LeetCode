@@ -110,10 +110,10 @@ void UpdateSwapNode(struct TreeNode *Node)
 //
 // Coule we have a way to only store the two pointers which want to swap?
 // <1> 3 -> 2 is descending so we remeber the 3 is the first one to be swap.
-// <2> 2 is the last one descending so we remember the 3 is the second one to be swap.
+// <2> 2 is the last one descending so we remember the 2 is the second one to be swap.
 //
 //
-// [8, 2, 7, 1, 3, 7, 6, 9, NULL, NULL, NULL, NULL, NULL, NULL, 4]
+// [8, 2, 7, 1, 3, 6, 9, NULL, NULL, NULL, NULL, NULL, NULL, 4]
 //  to array is
 // [1, 2, 3, 8, 6, 7, 4, 9]. need swap 4 and 8 to recover it to [1, 2, 3, 4, 6, 7, 8, 9]
 //
