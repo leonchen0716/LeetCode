@@ -96,6 +96,7 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 bool IsValidBSTHelper(struct TreeNode *Node, long long  Min, long long Max)
 {
     if (Node == NULL) {
@@ -153,6 +154,47 @@ bool isValidBST(struct TreeNode* root){
 //    return false;
 //  }
 //  return true;
+}
+#endif
+
+
+bool IsValidBSTHelper(struct TreeNode *Node, struct TreeNode *MinNode, struct TreeNode *MaxNode)
+{
+    if (Node == NULL) {
+      return true;
+    }
+    if ((MinNode != NULL && Node->val <= MinNode->val) ||
+        (MaxNode != NULL && Node->val >= MaxNode->val)) {
+      return false;
+    }
+
+    if (!IsValidBSTHelper(Node->left, MinNode, Node)) {
+      return false;
+    }
+    if (!IsValidBSTHelper(Node->right, Node, MaxNode)) {
+      return false;
+    }
+    return true;
+}
+//
+// Given the root of a binary tree, determine if it is a valid binary search tree (BST).
+//
+// A valid BST is defined as follows:
+//
+// The left subtree of a node contains only nodes with keys less than the node's key.
+// The right subtree of a node contains only nodes with keys greater than the node's key.
+// Both the left and right subtrees must also be binary search trees.
+//
+// Runtime 3ms
+// Beats 89.45% of users with C
+// Memory 8.78 MB
+// Beats 37.82% of users with C
+//
+bool isValidBST(struct TreeNode* root){
+  //
+  // Using NULL to prevent from using long long for INT_MAX and INT_MIN
+  //
+  return IsValidBSTHelper (root, NULL, NULL);
 }
 
 int
