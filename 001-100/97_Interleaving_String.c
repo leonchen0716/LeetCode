@@ -67,6 +67,20 @@ bool isInterleave (char * s1, char * s2, char * s3){
   return InterleaveHelper (s1, s2, s3, s1, s2);
 }
 #endif
+//   S1     S2       S3
+//  "ab"  "cba"   "acbab"
+//  
+//  Dp array to describe this  
+//  Row  len of S2 + 1   Col  len of S1 + 1  
+//                  S3[0] == S1[0]
+//  1  x  x  x       1  x  x  x      1  0  0  0
+//  x  x  x  x  ->   1  x  x  x  ->  1  x  x  x ->
+//  x  x  x  x       0  x  x  x      0  x  x  x
+//
+//                  
+//  1  0  0  0       1  x  x  x      1  0  0  0
+//  1  x  x  x  ->   1  x  x  x  ->  1  x  x  x 
+//  0  x  x  x       0  x  x  x      0  x  x  x
 
 
 bool memo[101][101];
