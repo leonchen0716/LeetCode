@@ -67,21 +67,33 @@ bool isInterleave (char * s1, char * s2, char * s3){
   return InterleaveHelper (s1, s2, s3, s1, s2);
 }
 #endif
-//   S1     S2       S3
-//  "ab"  "cba"   "acbab"
-//  
-//  Dp array to describe this  
-//  Row  len of S2 + 1   Col  len of S1 + 1  
-//                  S3[0] == S1[0]
-//  1  x  x  x       1  x  x  x      1  0  0  0
-//  x  x  x  x  ->   1  x  x  x  ->  1  x  x  x ->
-//  x  x  x  x       0  x  x  x      0  x  x  x
 //
-//                  
-//  1  0  0  0       1  x  x  x      1  0  0  0
-//  1  x  x  x  ->   1  x  x  x  ->  1  x  x  x 
-//  0  x  x  x       0  x  x  x      0  x  x  x
-
+//  Usign example below with a picture to describe DP algorithm
+//   S1     S2       S3
+//  "cba"  "ab"   "acbab"
+//
+//  Dp array to describe this
+//  Row  len of S2 + 1 and  Col len of S1 + 1 and [0][0] to 1 to indicate
+//  S1 = "", S2 = "", S3 = "" case.
+//
+//  Set [0][0] to 1     init col 0           init Row 0
+//                      S3[0] == S2[0]
+//  1  x  x  x          1  x  x  x           1  0  0  0
+//  x  x  x  x  ----->  1  x  x  x  ------>  1  x  x  x     ---->
+//  x  x  x  x          0  x  x  x           0  x  x  x
+//
+//  [1][0] == 1 &&      [1][1] == 1 &&       [1][2] == 1 &&
+//  S3[1] == S1[0]      S3[2] == S1[1]       S3[3] == S1[2]
+//  1  0  0  0          1  0  0  0           1  0  0  0
+//  1  1  x  x  ----->  1  1  1  x  ------>  1  1  1  1     ---->
+//  0  x  x  x          0  x  x  x           0  x  x  x
+//
+//  [1][1] == 1 &&      S3[3] != S1[2] &&    [1][3] == 1 &&
+//  S3[2] == S2[1]      S3[3] != S2[1]       S3[4] == S2[1]
+//  1  0  0  0          1  0  0  0           1  0  0  0
+//  1  1  1  1  ----->  1  1  1  1  ------>  1  1  1  1
+//  0  1  x  x          0  1  0  x           0  1  0  1
+//
 
 bool memo[101][101];
 //

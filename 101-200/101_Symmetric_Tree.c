@@ -66,18 +66,14 @@ void PrintInorder (struct TreeNode *root) {
 }
 
 
-
-
 bool IsMirror (struct TreeNode *left, struct TreeNode *right) {
 
   if (left == NULL && right == NULL)  {
     return true;
   }
 
-  if ((left == NULL && right != NULL) ||
-      (left != NULL && right == NULL) ||
-      left->val != right->val) {
-     return false;
+  if (left == NULL || right == NULL || left->val != right->val) {
+    return false;
   }
 
   if (!IsMirror (left->left, right->right)) {
@@ -100,13 +96,8 @@ bool IsMirror (struct TreeNode *left, struct TreeNode *right) {
 //Output: false
 //
 bool isSymmetric(struct TreeNode* root){
-  if (root == NULL || (root->left == NULL && root->right == NULL)) {
+  if (root == NULL) {
     return true;
-  }
-
-  if ((root->left == NULL && root->right != NULL) ||
-      (root->left != NULL && root->right == NULL)) {
-    return false;
   }
   return IsMirror (root->left, root->right);
 }
