@@ -77,11 +77,15 @@ void Shorten(char *s,char * t)
 // 2. Can simplify the double-dimensional array to array because we only need use [i - 1][j - 1] case.
 //    We can store it before entering for loop. (The method isn't suitable here)
 //
+// Runtime 2 ms
+// Beats 100.00% of users with C
+// Memory 6.21 MB
+// Beats 94.90% of users with C
 //
 int numDistinct(char * s, char * t){
   int  SourceLen;
   int  TestLen;
-  long long  **Dp;
+  unsigned int  **Dp;
   int  Index;
   int  Row;
   int  Col;
@@ -104,17 +108,17 @@ int numDistinct(char * s, char * t){
     return 0;
   }
   if (strcmp (s, t) == 0) {
-    printf ("return from two string is identical\n");
+//    printf ("return from two string is identical\n");
     return 1;
   }
   if (strcmp (s, t) != 0 && SourceLen == TestLen) {
-    printf ("return from two string len is the same to contain is the same\n");
+//    printf ("return from two string len is the same to contain is the same\n");
     return 0;
   }
 //  printf ("The SourceLen is %d and TestLen is %d", SourceLen, TestLen);
-  Dp = (long long **)malloc ((SourceLen + 1) * sizeof (long long *));
+  Dp = (unsigned int **)malloc ((SourceLen + 1) * sizeof (unsigned int *));
   for (Index = 0; Index < SourceLen + 1; Index++) {
-    Dp[Index] = calloc (TestLen + 1, sizeof (long long));
+    Dp[Index] = calloc (TestLen + 1, sizeof (unsigned int));
     Dp[Index][0] = 1;
   }
   for (Row = 1; Row <= SourceLen; Row++) {
