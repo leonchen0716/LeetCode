@@ -37,7 +37,7 @@ PrintDoulbePointer (int ** matrix, int matrixSize, int *returnColumnSizes) {
 // 4 1 8 3
 // The minimum path sum from top to bottom is 2 + 3 + 5 + 1 = 11 (underlined above).
 //
-
+#if 1
 int minimumTotal(int** triangle, int triangleSize, int* triangleColSize){
   int     *Buffer;
   int     Col;
@@ -58,6 +58,63 @@ int minimumTotal(int** triangle, int triangleSize, int* triangleColSize){
   free (Buffer);
   return Result;
 }
+#endif
+
+void
+
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+#if 0
+int minimumTotal(int** triangle, int triangleSize, int* triangleColSize){
+  int     *Buffer;
+  int     Col;
+  int     Row;
+  int     Result;
+  int     MinValue;
+
+  if (triangleSize == 0) {
+    return 0;
+  }
+  //
+  // Using DP and from Row 0 to Row N.
+  // 1. Get Min value for every item and need handle conrner case.
+  //    In case 0, only get 0 and in Case Row, only get Col - 1.
+  // 2. Col need from High to low to prevernt from destroy data in Buffer.
+  // 3. Get the Minimum value in Buffer.
+  //
+  // Compare with from Row N to Row 0 solution, the idea of this solution is
+  // more intuitive but the solution is more complicated.
+  //
+  Buffer = (void *)malloc (triangleSize * sizeof(int));
+  Buffer[0] =  triangle[0][0];
+  for (Row = 1; Row < triangleSize; Row++) {
+    for (Col = Row; Col >= 0; Col--) {
+      if (Col == 0) {
+        MinValue = Buffer[Col];
+      } else if (Col == Row) {
+        MinValue = Buffer[Col - 1];
+      } else {
+        MinValue = MIN (Buffer[Col - 1], Buffer[Col]);
+      }
+      Buffer[Col] = triangle[Row][Col] + MinValue;
+    }
+  }
+  for (Col = 1; Col < triangleSize; Col++) {
+    Result = MIN (Result, Buffer[Col]);
+  }
+  free (Buffer);
+  return Result;
+}
+#endif
 int
 main (
   void
