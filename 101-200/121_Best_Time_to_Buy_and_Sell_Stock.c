@@ -57,6 +57,7 @@ int maxProfit(int* prices, int pricesSize){
 //    }
 //  }
 //  return Max;
+#if 0
   int Min;
   int MaxProfit;
   int Index;
@@ -71,7 +72,21 @@ int maxProfit(int* prices, int pricesSize){
     }
   }
   return MaxProfit;
+#endif
+  int Min;
+  int MaxProfit;
+  int Index;
 
+  Min = INT_MAX;
+  MaxProfit = 0;
+  for (Index = 0; Index < pricesSize; Index++) {
+    if (Min > prices[Index]) {
+      Min = prices[Index];
+    } else if (prices[Index] - Min > MaxProfit) {
+      MaxProfit = prices[Index] - Min;
+    }
+  }
+  return MaxProfit;
 }
 int
 main (
