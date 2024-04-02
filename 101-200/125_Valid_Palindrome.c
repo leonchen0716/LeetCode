@@ -16,6 +16,7 @@ char UpperCase (char C) {
   }
   return C;
 }
+#if 0
 //
 // Given a string s, determine if it is a palindrome, considering only
 // alphanumeric characters and ignoring cases.
@@ -69,6 +70,42 @@ bool isPalindrome(char * s){
       break;
     }
     if (UpperCase (s[Start]) != UpperCase (s[End])) {
+      return false;
+    }
+  }
+  return true;
+}
+#endif
+//
+// Runtime 2 ms
+// Beats 64.94% of users with C
+// Memory 6.31 MB
+// Beats 36.93% of users with C
+//
+bool isPalindrome(char * s){
+  int Start;
+  int End;
+  int Index;
+
+  if (s == NULL) {
+    return 0;
+  }
+  //
+  // Remove invalid character first.
+  //
+  End = 0;
+  for (Index = 0; s[Index] != 0; Index++) {
+    if (IsValidChar (s[Index])) {
+      s[End++] = UpperCase (s[Index]);
+    }
+  }
+  //
+  // Check the udpated string is whether a Palindrome
+  //
+  Start = 0;
+  End--;
+  for (Start = 0; End > Start; End--, Start++) {
+    if (s[Start] != s[End]) {
       return false;
     }
   }
