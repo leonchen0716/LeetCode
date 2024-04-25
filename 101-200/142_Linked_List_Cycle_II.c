@@ -90,11 +90,16 @@ struct ListNode * detectCycle(struct ListNode *head) {
   // The Slow will be X + n * Y + (n - 1) * Z
   // The Fast will be 2 * X + (2 * n * Y) + 2 * (n - 1) * Z = X + m * Y + (m - 1) * Z
   // so X = (m - (2 * n)) * Y + (m - (2 * n) + 1) * Z
+  //
+  // When fast and normal at same pointer, the X is A * Y + (A + 1) * Z. <- let m - (2 *n) == A
+  // If a Start from head move X times and Normal also continue move X times, Start will
+  // runt to "Found" pointer and Normal will run A loop (Y + Z) + Z so it will also at
+  // Found pointer.
   // Therefore, this method can work.
   //
-  //                    same
-  //   Start  X       Y  |  Z
-  //    |----------|-----*----|
+  //             Found  Same
+  //   Start  X    |  Y  |  Z
+  //    |----------*-----*----|
   //               |          |
   //               |----------|
   //
