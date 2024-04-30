@@ -37,6 +37,8 @@ struct ListNode * NewNode (int Val) {
   return NewNode;
 }
 
+
+#if 0
 struct ListNode* insertionSortList(struct ListNode* head){
   struct ListNode Dummy1;
   struct ListNode Dummy2;
@@ -46,6 +48,10 @@ struct ListNode* insertionSortList(struct ListNode* head){
   struct ListNode *Prev;
   struct ListNode *NewLast;
 
+  //
+  // This is not inserstion sort, this is selection sort.
+  // Need rewrite solution to fit the problem requirement.
+  //
   if (head == NULL || head->next == NULL) {
     return head;
   }
@@ -94,6 +100,64 @@ struct ListNode* insertionSortList(struct ListNode* head){
       NewLast->next = Min;
       Min->next = NULL;
       NewLast = Min;
+    }
+  }
+  return Dummy2.next;
+}
+#endif
+
+//
+// Given the head of a singly linked list, sort the list using insertion sort, and return the sorted list's head.
+//
+// The steps of the insertion sort algorithm:
+//
+// 1. Insertion sort iterates, consuming one input element each repetition and growing a sorted output list.
+// 2. At each iteration, insertion sort removes one element from the input data, finds the location it belongs
+//    within the sorted list and inserts it there.
+// 3. It repeats until no input elements remain.
+//
+// The following is a graphical example of the insertion sort algorithm. The partially sorted list (black) initially
+// contains only the first element in the list. One element (red) is removed from the input data and inserted in-place
+// into the sorted list with each iteration.
+//
+// Runtime 34 ms
+// Beats 22.92% of users with C
+// Memory 6.41 MB
+// Beats 64.48% of users with C
+//
+struct ListNode* insertionSortList(struct ListNode* head){
+  struct ListNode Dummy1;
+  struct ListNode Dummy2;
+  struct ListNode *Node;
+  struct ListNode *Temp;
+
+  if (head == NULL || head->next == NULL) {
+    return head;
+  }
+  //
+  // Not only the perfromance issue. the original solution doesn't fit problem reqirement.
+  // The requirement is using insertion sort but it uses selection sort.
+  // Using inserstion method rewrite the solution again.
+  //
+  Dummy1.next = head;
+  Dummy2.next = NULL;
+
+  while (Dummy1.next != NULL) {
+    Node =  Dummy1.next;
+    Dummy1.next = Dummy1.next->next;
+    if (Dummy2.next == NULL) {
+      Node->next = NULL;
+      Dummy2.next = Node;
+    } else {
+      Temp = &Dummy2;
+      while (Temp != NULL) {
+        if (Temp->next == NULL || Temp->next->val >= Node->val) {
+          Node->next = Temp->next;
+          Temp->next = Node;
+          break;
+        }
+        Temp = Temp->next;
+      }
     }
   }
   return Dummy2.next;
