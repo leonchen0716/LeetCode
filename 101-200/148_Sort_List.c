@@ -63,15 +63,38 @@ struct ListNode* mergeTwoLists (struct ListNode* l1, struct ListNode* l2){
   return dummyHead.next;
 }
 
-
-
-
+//
+// Given the head of a linked list, return the list after sorting it in ascending order.
+// Example 1:
+// Input: head = [4,2,1,3]
+// Output: [1,2,3,4]
+//
+// Example 2:
+// Input: head = [-1,5,3,4,0]
+// Output: [-1,0,3,4,5]
+//
+// Example 3:
+// Input: head = []
+// Output: []
+//
+// Runtime 47 ms
+// Beats 99.87% of users with C
+// Memory 13.25 MB
+// Beats 100.00% of users with C
+//
 struct ListNode* sortList(struct ListNode* head){
-   struct ListNode  *Fast;
-   struct ListNode  *Slow;
-   struct ListNode  *Left;
-   struct ListNode  *Right;
+  struct ListNode  *Fast;
+  struct ListNode  *Slow;
+  struct ListNode  *Left;
+  struct ListNode  *Right;
 
+  //
+  // The idea is using merge sort algorithm to sort list.
+  // (1). Using fast and slow rate to partition list to Left and Right part.
+  // (2). Merge Left and Right List by calling mergeTwoLists (). The function returns
+  //      merged and sorted list.
+  // (3). This divide and conquer algorithm.
+  //
 
   if (head == NULL || head->next == NULL) {
     return head;
