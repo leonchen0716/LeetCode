@@ -23,6 +23,13 @@
 int trailingZeroes(int n){
   int  Count;
   Count = 0;
+  //
+  //  first we add n/5.
+  //  Wait, we are missing 5X5, 2X5X5..., so we add n/25 (why not count as two 5's for each ,
+  //  because one is already counted in n/5).
+  //  Wait, we are missing 5X5X5, 2X5X5X5..., so we add n/125.
+  //  Thus, count = n/5 + n/25 + n/125 + ... + 0
+  //
   while (n != 0) {
     Count += (n /= 5);
   }
