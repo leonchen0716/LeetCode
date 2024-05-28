@@ -185,6 +185,7 @@
 //  }
 //}
 
+
 #define MAX_KEY  10000
 
 typedef struct _CACHE_ENTRY CACHE_ENTRY;
@@ -207,11 +208,11 @@ struct _LRUCache {
 
 
 
-void AddNode (LRUCache *Obj, CACHE_ENTRY * Entry, int Value, int Key){
+void AddNode (LRUCache *Obj, int Value, int Key){
   CACHE_ENTRY    *Entry;
 
 	Obj->Size++;
-//  Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
+  Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
 	Entry->Val  = Value;
 	Entry->Key  = Key;
 	Entry->Prev = Obj->Tail;
@@ -235,11 +236,9 @@ void DeleteNode (LRUCache *Obj, CACHE_ENTRY *Entry){
 		Obj->Tail = Entry->Prev;
 		Obj->Tail->Next = NULL;
 	}
-//	free (Entry);
+	free (Entry);
 	return;
 }
-
-
 
 
 // 1 <= capacity <= 3000
@@ -261,33 +260,27 @@ LRUCache* lRUCacheCreate(int capacity) {
 
 
 int lRUCacheGet(LRUCache* obj, int key) {
-  int         Value;
-  CACHE_ENTRY *Entry
+  int   Value;
+
   if (obj->Map[key] == NULL) {
     return -1;
   }
   Value = obj->Map[key]->Val;
-  Entry = DeleteNode (obj, obj->Map[key]);
-  AddNode (obj, Entry, Value, key);
+  DeleteNode (obj, obj->Map[key]);
+  AddNode (obj, Value, key);
   obj->Map[key]= obj->Tail;
   return Value;
 }
 
 void lRUCachePut(LRUCache* obj, int key, int value) {
-  CACHE_ENTRY *Entry
-
   if (obj->Map[key] == NULL && obj->Size == obj->MaxSize) {
-    Entry = DeleteNode (obj, obj->Head->Next);
-    AddNode(obj, Entry, value, key);
-    return;
+    DeleteNode (obj, obj->Head->Next);
   }
 
   if (obj->Map[key] != NULL) {
-    Entry = DeleteNode(obj, obj->Map[key]);
-  } else {
-    Entry = (CACHE_ENTRY *)malloc (sizeof(CACHE_ENTRY));
+    DeleteNode(obj, obj->Map[key]);
   }
-  AddNode(obj, Entry, value, key);
+  AddNode(obj, value, key);
 }
 
 void lRUCacheFree(LRUCache* obj) {

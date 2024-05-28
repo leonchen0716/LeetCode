@@ -26,6 +26,16 @@
 // uses memory size is larger than first solution.
 //
 int majorityElement(int* nums, int numsSize){
+
+//
+//  This is  Boyer-Moore Majority Vote Algorithm
+//  http://www.cs.utexas.edu/~moore/best-ideas/mjrty/
+//  majority element is the element that appears more than n / 2.so we
+//  can group the array to two categories. one is X and another one is not X.
+//  if X is majority element
+//
+
+
 #if 0
   int Found;
   int Count;

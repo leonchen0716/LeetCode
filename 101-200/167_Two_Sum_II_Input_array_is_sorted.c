@@ -28,6 +28,7 @@
 // Memory Usage: 6.8 MB (malloc) or 7MB (calloc)
 //
 int* twoSum(int* numbers, int numbersSize, int target, int* returnSize){
+
   int  *ReturnBuffer;
   int  Right;
   int  Left;
@@ -51,7 +52,47 @@ int* twoSum(int* numbers, int numbersSize, int target, int* returnSize){
   }
   return ReturnBuffer;
 }
+//
+// Rethink the problem, I went in the wrong direction.
+// The first two sum problem (not sorted), we use hash to do this so it is O(n) Time complexity.
+// Now, this problem is find two sum is sorted array, the performance should be better than problem 1.
+// I have no idea for this and only can use binary search for this. However, the time complexity of
+// binary search method is O (n* log n), the time complexity is worse tha problem 1. Check the original
+// solution again, I finally found this solution should use two pointer method to do this. If so, the
+// performance is better than problem 1 (is also O (n) time complexity but needn't calculate hash value.
+//
+#if 0
+int* twoSum(int* numbers, int numbersSize, int target, int* returnSize){
+  int   *ReturnBuffer;
+  int   Left;
+  int   Right;
+  int   Index;
+  int   Value;
+  int   Mid;
 
+  *returnSize = 2;
+  ReturnBuffer = (int *)malloc (2 * sizeof (int));
+  for (Index = 0; Index < numbersSize; Index++) {
+     Value = target - numbers[Index];
+     Left = Index + 1;
+     Right = numbersSize - 1;
+     while (Left <= Right) {
+       Mid =  (Left + Right) / 2;
+       if (numbers[Mid] == Value) {
+         ReturnBuffer[0] = Index ;
+         ReturnBuffer[1] = Mid;
+         return ReturnBuffer;
+       }
+       if (numbers[Mid] > Value) {
+         Right = Mid - 1;
+       } else {
+         Left = Mid + 1;
+       }
+     }
+  }
+  return NULL;
+}
+#endif
 void
 main (
   void

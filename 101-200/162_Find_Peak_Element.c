@@ -20,6 +20,7 @@
 // Explanation: Your function can return either index number 1 where the peak element is 2, or index number 5 where the peak element is 6.
 //
 int findPeakElement(int* nums, int numsSize){
+#if 0
   //
   // peak element is an element that is strictly greater than its neighbors.
   // 1. If at index 0, Index 0 > Index 1
@@ -47,6 +48,23 @@ int findPeakElement(int* nums, int numsSize){
     }
   }
   return Left;
+#endif
+  int   Left;
+  int   Right;
+  int   Mid;
+
+  Left = 0;
+  Right = numsSize - 1;
+  while (Left <  Right) {
+    Mid = (Left + Right) / 2;
+    if (nums[Mid] >  nums[Mid + 1]) {
+      Right = Mid;
+    } else {
+      Left = Mid + 1;
+    }
+  }
+  return Left;
+
 }
 
 

@@ -90,7 +90,7 @@ int maxProfit(int* prices, int pricesSize){
   //  Reorder the order to Sold -> Hold -> Reset
   //  PreSold = Sold;
   //  Sold = Hold + price[i];
-  //  Hold = max (Hold, Sold - price[i]);
+  //  Hold = max (Hold, Rest - price[i]);
   //  Rest = max (Rest, PreSold);
   //
   int  Rest;

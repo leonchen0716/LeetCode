@@ -56,7 +56,7 @@ int FindRemainder (int Count) {
 char * fractionToDecimal(int numerator, int denominator){
   int         Count;
   long long   Divisor;
-  long long   Divenden;
+  long long   Dividend;
   long long   Result;
   long long   Remainder;
   int         Index;
@@ -76,26 +76,29 @@ char * fractionToDecimal(int numerator, int denominator){
   StrCount     = 0;
   Count        = 0;
   Divisor  = numerator;
-  Divenden = denominator;
+  Dividend = denominator;
 
   StartIndex = 0;
-  if (Divisor > 0 && Divenden < 0 || Divisor < 0 && Divenden > 0) {
+  if (Divisor > 0 && Dividend < 0 || Divisor < 0 && Dividend > 0) {
     String[StrCount++] = '-';
     StartIndex = 1;
   }
   if (Divisor < 0) {
      Divisor = -Divisor;
   }
-  if (Divenden < 0) {
-     Divenden = -Divenden;
+  if (Dividend < 0) {
+     Dividend = -Dividend;
   }
-  Result = Divisor / Divenden;
+  Result = Divisor / Dividend;
   if (Result != 0) {
     while (Result != 0) {
       Remainder = Result % 10;
       String[StrCount++] = (char)(Remainder + '0');
       Result /= 10;
     }
+    //
+    // reverse the string to correct the answer in string.
+    //
     for (Index = StartIndex; Index < (StrCount + StartIndex) / 2; Index ++) {
       SWAP (String[Index], String[StrCount - Index - 1 + StartIndex]);
     }
@@ -103,7 +106,7 @@ char * fractionToDecimal(int numerator, int denominator){
     String[StrCount++] = '0';
   }
 
-  Remainder = Divisor % Divenden;
+  Remainder = Divisor % Dividend;
   if (Remainder == 0) {
     String[StrCount] = 0;
 
@@ -120,10 +123,15 @@ char * fractionToDecimal(int numerator, int denominator){
       break;
     }
     Divisor = Remainder * 10;
-    Result = Divisor / Divenden;
+    Result = Divisor / Dividend;
     String[StrCount++] = (char)(Result + '0');
-    Remainder = Divisor % Divenden;
+    Remainder = Divisor % Dividend;
   }
+  //
+  // If remainder is not 0, the fractional part is repeating so using parentheses
+  // to enclose the repeating part. ex: 23.345454545.... -> 23.3(45)
+  // flow to upate value in string. 23.345 -> 23.345x) -> 23.3455) -> 23.3445) -> 23.3(45)
+  //
   if (Remainder != 0) {
     CycleCount = Count - FoundIndex - 1;
     CycleIndex = DecimalIndex + FoundIndex;
