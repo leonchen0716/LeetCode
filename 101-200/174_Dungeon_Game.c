@@ -71,6 +71,19 @@ int calculateMinimumHP(int** dungeon, int dungeonSize, int* dungeonColSize){
   // If last place is power-up, the life should still 1. (Note: the life must be larager or equal 1).
   // Because we reverse the road so we only can use up and left. (orignal is down and right).
   //
+  //
+  // What is definition of the field in DP ?
+  // The field is the health value before the action by the dungeon is actived.
+  // explain: we start from Dp[RowSize - 1][ColSize - 1]. If dungeon[RowSize - 1][ColSize - 1] is
+  //          0 or postive value, then the value in Dp[RowSize - 1][ColSize - 1] is 1 can make the
+  //          health is larger or equal to 1. if the dungeon[RowSize - 1][ColSize - 1] is negative
+  //          value, the Dp[RowSize - 1][ColSize - 1] is 1 - dungeon[RowSize - 1][ColSize - 1].
+  // ex: dungeon[RowSize - 1][ColSize - 1] is 0,  Dp[RowSize - 1][ColSize - 1] is 1
+  //     dungeon[RowSize - 1][ColSize - 1] is 3,  Dp[RowSize - 1][ColSize - 1] is 1
+  //     dungeon[RowSize - 1][ColSize - 1] is -3, Dp[RowSize - 1][ColSize - 1] is 4
+  //     so "Dp[RowSize - 1][ColSize - 1] = MAX (1, 1 - dungeon[RowSize - 1][ColSize - 1]);"
+  //
+  //
   RowSize = dungeonSize;
   ColSize = dungeonColSize[0];
   Dp = (int **)malloc (RowSize * sizeof (int *));
