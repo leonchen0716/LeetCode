@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#if 0
 //
 // 'A' is 0x41, 'C' is 0x43, 'G' is 0x47, 'T' is 0x54
 // After coverting. 'A' is 0, 'C' is 1, 'G' is 3 and 'T' is 2.
@@ -14,6 +15,80 @@
 // 0x100000 / 4
 //
 char mRecord[0x40000];
+#endif
+#if 1
+//
+//0x100000 / 4 = 0x40000
+//
+char m_record[0x40000];
+
+int GetMap (char c)
+{
+  int   Value;
+
+  Value = 3;
+  switch (c){
+
+  case 'A':
+    Value = 0;
+    break;
+  case 'C':
+    Value = 1;
+    break;
+  case 'G':
+    Value = 2;
+    break;
+  }
+  return Value;
+}
+
+void SetValue (int dna, int val){
+   m_record[dna / 4] |= (val << ((dna % 4) * 2));
+}
+
+int GetValue (int dna) {
+   int  val;
+   val = m_record[dna / 4] >> ((dna % 4) * 2);
+   return val & 3;
+}
+
+char ** findRepeatedDnaSequences(char * s, int* returnSize) {
+  int  len;
+  int  i;
+  int  num;
+  char  **buffer;
+  int  count;
+
+  *returnSize = 0;
+  len = strlen (s);
+  if (len < 11) {
+    return NULL;
+  }
+  memset (m_record, 0, sizeof(m_record));
+  num = 0;
+  for (i = 0; i < 10; i++) {
+    num = (num << 2) | GetMap (s[i]);
+  }
+  buffer = (char **)malloc ((len - 10) * sizeof (char *));
+  count = 0;
+  SetValue (num, 1);
+  for (; i < len; i++) {
+    num = ((num << 2) | GetMap (s[i])) & 0xFFFFF;
+    if (GetValue (num) == 0) {
+      SetValue (num, 1);
+    } else if (GetValue (num) == 1) {
+      SetValue (num, 2);
+      buffer[count] = malloc (11);
+      memcpy (buffer[count], s + i - 9, 10);
+      buffer[count][10] = 0;
+      count++;
+    }
+  }
+  *returnSize = count;
+  return buffer;
+}
+#endif
+#if 0
 //
 // The DNA sequence is composed of a series of nucleotides abbreviated as 'A', 'C', 'G', and 'T'.
 //
@@ -29,12 +104,12 @@ char mRecord[0x40000];
 // Input: s = "AAAAAAAAAAAAA"
 // Output: ["AAAAAAAAAA"]
 //
-char ** findRepeatedDnaSequences(char * s, int* returnSize){
+char ** findRepeatedDnaSequences(char * s, int* returnSize) {
   //
   // 1. Every character must be 'A', 'C', 'G' or 'T', we can use 2 bits to show it.
   // 2 .Every sutbsring is 10-letter long so we can use 2 * 10 = 20 bits contain the value for this string.
   // 3. the value will be from 0 - 0xFFFFF (0x100000 - 1). we only need check the substring appears whether
-  //    more than once. we can use 2 bits to store it (for 0, 1, 3)
+  //    more than once. Because we need store 0, 1 and 2 (large than 1) we can use 2 bits to store it.
   //
   int   Len;
   char  **Ret;
@@ -73,6 +148,8 @@ char ** findRepeatedDnaSequences(char * s, int* returnSize){
   }
   return Ret;
 }
+#endif
+
 
 void PrintStrings (char **RetBuffer, int ReturnSize) {
   int   Index;
@@ -91,6 +168,7 @@ main (
 {
   char *Str1 = "AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT";
   char *Str2 = "AAAAAAAAAAAAA";
+  char *Str3 = "AAAAAAAAAAAA";
   int  ReturnSize;
   char **RetBuffer;
 
@@ -99,6 +177,8 @@ main (
   PrintStrings (RetBuffer, ReturnSize);
 
   RetBuffer = findRepeatedDnaSequences (Str2, &ReturnSize);
+  PrintStrings (RetBuffer, ReturnSize);
+  RetBuffer = findRepeatedDnaSequences (Str3, &ReturnSize);
   PrintStrings (RetBuffer, ReturnSize);
   return 0;
 }
