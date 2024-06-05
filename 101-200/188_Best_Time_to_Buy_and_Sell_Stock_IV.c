@@ -41,7 +41,7 @@ PrintArray (int *matrix, int Size) {
 
   printf ("\n");
   for (Row = 0; Row < Size; Row++) {
-    printf ("  %3d", matrix[Row]);
+    printf ("  %10d", matrix[Row]);
   }
   printf ("\n");
 }
@@ -199,7 +199,7 @@ int maxProfit(int k, int* prices, int pricesSize){
   //  If we sell, we have utilized our allowed transactions and reach the final state 4
   //  ...
   //
-  int  *Buy;
+  int  *Cost;
   int  *Profit;
   int  Index;
   int  PIndex;
@@ -208,18 +208,35 @@ int maxProfit(int k, int* prices, int pricesSize){
     return 0;
   }
 
-  Buy       = (int *)malloc ((k + 1) * sizeof (int));
+  //
+  // Cost   is minimum cost   in the ith transaction.
+  // Profit is maximum profit in the ith transaction.
+  // Uisng {2, 10, 5, 15, 3, 12} and maximum 2 trancations as an example.
+  // Day 1. price is 2,  Cost {2,  2},  Profit {0,  0}   <-- initail cost[i] = 0 and profit[i] = 0
+  // Day 2. price is 10, Cost {2,  2},  Profit {8,  8}   <-- A high price found, Max porfit is 10 - 2 = 8
+  // Day 3. price is 5,  Cost {2, -3},  Profit {8,  8}   <-- Price form high to low (10 to 5), Min Cost[1] become -3 (Min (2, 5 - 8))
+  // Day 4. price is 15, Cost {2, -3},  Profit {13, 18}  <-- A high price found, Profit[0] increase by this high price Prfit[1] increases by high price and low cost.
+  // Day 5. price is 3 , Cost {2, -10}, Profit {13, 18}  <-- Price form high to low (15 to 3), Min Cost[1] become -10 (Min (-3, 3 - 13))
+  // Day 6. price is 12 ,Cost {2, -10}, Profit {13, 22}  <-- A high price found, Prfit[1] increases by high price and low cost.
+  // price from high to low may update Cost[i] and Price from low to high may update Profit[i].
+  // In this way, every new price is added, we can update the min cost and max profit in every transaction.
+  // Note: The cost depends on prevoius transcation profit and price. prevoius transcation Profit increase and price decrease will cause cose decrease.
+  //       The profit depends on price and cost. price increase and cost decrease wiill cause profit increase.
+  //
+  //
+
+  Cost      = (int *)malloc ((k + 1) * sizeof (int));
   Profit    = (int *)malloc ((k + 1) * sizeof (int));
   Profit[0] = 0;
   for (Index = 1; Index < k + 1; Index++) {
-    Buy   [Index] = INT_MAX;
+    Cost  [Index] = INT_MAX;
     Profit[Index] = INT_MIN;
   }
 
   for (PIndex = 0; PIndex < pricesSize; PIndex++) {
     for (Index = 1; Index < k + 1; Index++) {
-      Buy[Index]     = MIN (Buy[Index], prices[PIndex] - Profit[Index - 1]);
-      Profit[Index]  = MAX (Profit[Index], prices[PIndex] - Buy[Index]);
+      Cost[Index]    = MIN (Cost[Index], prices[PIndex]   - Profit[Index - 1]);
+      Profit[Index]  = MAX (Profit[Index], prices[PIndex] - Cost[Index]);
     }
   }
   return Profit[k];
@@ -238,9 +255,11 @@ main (
   int  prices4[5] = {7,6,4,3,1};
   int  prices5[1] = {1};
   int  prices6[2] = {1,2};
+  int  prices7[6] = {2, 10, 5, 15, 3, 12};
   int  Size = 10;
   int  MaxProfit;
 
+  printf ("The MaxProfit is %d\n", maxProfit (2, prices7, sizeof(prices7)/ sizeof(int)));
   PrintArray (prices1, sizeof(prices1)/ sizeof(int));
   printf ("The MaxProfit is %d\n", maxProfit (2, prices1, sizeof(prices1)/ sizeof(int)));
   printf ("The MaxProfit is %d\n", maxProfit (3, prices1, sizeof(prices1)/ sizeof(int)));
