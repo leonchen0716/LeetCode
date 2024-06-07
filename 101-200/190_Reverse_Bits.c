@@ -25,6 +25,7 @@
 // Memory Usage: 5.4 MB
 //
 uint32_t reverseBits(uint32_t n) {
+#if 0
   uint32_t  Result;
   int       Index;
 
@@ -34,7 +35,7 @@ uint32_t reverseBits(uint32_t n) {
     Result |= ((n >> Index) & 1);
   }
   return Result;
-
+#endif
 #if 0
   //
   // Runtime: 5 ms
@@ -51,7 +52,25 @@ uint32_t reverseBits(uint32_t n) {
   }
   return Result;
 #endif
+  //
+  //  Runtime 0 ms
+  //  Beats 100.00% of users with C
+  //  Memory 5.35 MB
+  //  Beats 40.83% of users with C
+  //
+  int  Result;
+  int  Index;
+
+  Result = 0;
+
+  for (Index = 0; Index < 32; Index++) {
+    Result |= ((n >> Index) & 1) << (31 - Index);
+  }
+  return Result;
+
 }
+
+
 void PrintUintWithBinaryFormat (uint32_t Num) {
   int Index;
 
