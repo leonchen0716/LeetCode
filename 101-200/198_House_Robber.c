@@ -28,6 +28,7 @@
 // Memory Usage: 6.1 MB
 //
 int rob(int* nums, int numsSize){
+#if 0
   int  *Dp;
   int  Result;
   int  Index;
@@ -47,6 +48,22 @@ int rob(int* nums, int numsSize){
   Result = Dp[numsSize - 1];
   free (Dp);
   return Result;
+#endif
+  //
+  // Practice on 2024/06/13
+  //
+  int    *Dp;
+  int    Index;
+
+  //
+  // Reserve 2 extra elements to store the value which can be used for original
+  // Index 0 and Index 1.
+  //
+  Dp = (int *)calloc (numsSize + 2, sizeof (int));
+  for (Index = 2; Index < numsSize + 2; Index++) {
+    Dp[Index] = MAX (Dp[Index - 1], nums[Index - 2] + Dp[Index - 2]);
+  }
+  return Dp[numsSize + 1];
 }
 
 

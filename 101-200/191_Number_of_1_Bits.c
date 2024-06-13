@@ -28,6 +28,7 @@
 // Explanation: The input binary string 11111111111111111111111111111101 has a total of thirty one '1' bits.
 //
 int hammingWeight(uint32_t n) {
+#if 0
   int  Result;
   int  Index;
 
@@ -36,6 +37,18 @@ int hammingWeight(uint32_t n) {
     if ((n >> Index) & 1) {
       Result++;
     }
+  }
+  return Result;
+#endif
+  //
+  // Practice on 2024/06/13
+  //
+  int  Result;
+  int  Index;
+
+  Result = 0;
+  for (Index = 0; Index < 32; Index++) {
+    Result +=  ((n >> Index) & 1);
   }
   return Result;
 }
