@@ -10,7 +10,7 @@ struct TreeNode {
     struct TreeNode *right;
 };
 
-
+#if 0
 #define SWAP_T(x, y) \
     struct TreeNode **tmp_t = x;\
     x = y;\
@@ -76,6 +76,57 @@ int* rightSideView(struct TreeNode* root, int* returnSize){
   }
   free (Queue1);
   free (Queue2);
+  return Buffer;
+}
+#endif
+
+int PreOrder (struct TreeNode* root, int *Buffer, int Depth) {
+  int  LeftDepth;
+  int  RightDepth;
+
+  if (root == NULL) {
+    return 0;
+  }
+  Buffer[Depth] = root->val;
+  LeftDepth  = PreOrder (root->left,  Buffer, Depth + 1);
+  RightDepth = PreOrder (root->right, Buffer, Depth + 1);
+
+  return LeftDepth > RightDepth ? LeftDepth + 1 : RightDepth + 1;
+}
+//
+// Given the root of a binary tree, imagine yourself standing on the right
+// side of it, return the values of the nodes you can see ordered from top
+// to bottom.
+//
+// Input: root = [1,2,3,null,5,null,4]
+// Output: [1,3,4]
+//
+// Input: root = [1,null,3]
+// Output: [1,3]
+//
+// Input: root = []
+// Output: []
+//
+// Runtime: 0 ms
+// Beats: 100.00%
+// Memory: 6.20 MB
+// Beats: 24.00%
+//
+
+int* rightSideView(struct TreeNode* root, int* returnSize) {
+  //
+  // Using pre-order tree traversal to do this.
+  // the right sight value in every depth must be the last item can be found.
+  // Therefore, we just need update the found value to Buffer[Depth] and the
+  // Buffer[MaxDepth] is the answer.
+  //
+  int  *Buffer;
+  int  Depth;
+
+  Buffer = malloc (100 * sizeof (int));
+
+  Depth = 0;
+  *returnSize = PreOrder (root, Buffer, Depth);
   return Buffer;
 }
 
