@@ -24,6 +24,7 @@
 // Memory Usage: 6 MB
 //
 bool isIsomorphic(char * s, char * t){
+#if 0
   char RecordS[256] = {0};
   char RecordT[256] = {0};
 
@@ -32,6 +33,24 @@ bool isIsomorphic(char * s, char * t){
       RecordS[*s] = *t;
       RecordT[*t] = *s;
     } else if (RecordS[*s] != *t || RecordT[*t] != *s) {
+      return false;
+    }
+    s++;
+    t++;
+  }
+  return true;
+#endif
+  char MapS[128] = {0};
+  char MapT[128] = {0};
+
+  if (t == NULL || s == NULL) {
+    return false;
+  }
+  while (s != NULL && t != NULL && *s != 0 && *t != 0) {
+    if (MapS[*s] == 0 && MapT[*t] == 0) {
+      MapS[*s] = *t;
+      MapT[*t] = *s;
+    } else if (MapS[*s] != *t || MapT[*t] != *s) {
       return false;
     }
     s++;
