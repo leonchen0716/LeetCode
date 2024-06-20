@@ -38,6 +38,7 @@ struct ListNode * NewNode (int Val) {
   return NewNode;
 }
 
+#if 0
 //
 // Given the head of a singly linked list, reverse the list, and return the reversed list.
 //
@@ -71,6 +72,40 @@ struct ListNode* reverseList(struct ListNode* head){
     Node = NewHead;
   }
   return NewHead;
+}
+#endif
+//
+// Given the head of a singly linked list, reverse the list, and return the reversed list.
+//
+// Input: head = [1,2,3,4,5]
+// Output: [5,4,3,2,1]
+//
+// Input: head = [1,2]
+// Output: [2,1]
+//
+// Input: head = [1,2]
+// Output: [2,1]
+//
+// Runtime: 4 ms
+// Memory Usage: 6.3 MB
+//
+struct ListNode* reverseList(struct ListNode* head){
+  struct ListNode  DummyList;
+  struct ListNode  *Node;
+  struct ListNode  *Next;
+
+  if (head == NULL) {
+    return NULL;
+  }
+  DummyList.next = NULL;
+  Node = head;
+  while (Node != NULL) {
+    Next = Node->next;
+    Node->next = DummyList.next;
+    DummyList.next = Node;
+    Node = Next;
+  }
+  return DummyList.next;
 }
 
 
