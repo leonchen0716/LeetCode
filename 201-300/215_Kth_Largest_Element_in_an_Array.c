@@ -99,6 +99,130 @@ int Partition4 (int* Nums, int Left, int Right) {
   return Left;
 }
 
+int Partition5 (int* Nums, int Left, int Right) {
+  int Pivot;
+  int Start;
+
+  Pivot = Nums[Left];
+  Start = Left;
+  Left++;
+
+  while (true) {
+     while (Left <= Right && Nums[Left] <= Pivot) {
+      Left++;
+    }
+    while (Left <= Right && Nums[Right] >= Pivot) {
+      Right--;
+    }
+    if (Left > Right) {
+      break;
+    }
+    SWAP (Nums[Left], Nums[Right]);
+  }
+    SWAP (Nums[Start], Nums[Right]);
+    return Right;
+
+}
+
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+//
+//
+// In 3 Way QuickSort, an array arr[l..r] is divided in 3 parts:
+// a) arr[l..i] elements less than pivot.
+// b) arr[i+1..j-1] elements equal to pivot.
+// c) arr[j..r] elements greater than pivot.
+//
+void Partition6 (int* Nums, int Left, int Right, int *MidStart, int *MinEnd) {
+  int Pivot;
+  int Start;
+  int End;
+  int LPivot;
+  int RPivot;
+  int Index;
+  int ArrayStart;
+  int ArraySize;
+
+  ArrayStart = Left;
+  ArraySize  = Right - Left + 1;
+
+//  printf ("ArrayStart is %d and ArraySize is %d\n", ArrayStart, ArraySize);
+
+
+  Pivot = Nums[Left];
+  Start = Left;
+  End   = Right;
+  Left++;
+  LPivot = Left;
+  RPivot = Right;
+
+//  PrintArray (Nums + ArrayStart, ArraySize);
+  while (true) {
+    while (Left <= Right && Nums[Left] < Pivot) {
+      Left++;
+    }
+    while (Left < Right && Nums[Right] > Pivot) {
+      Right--;
+    }
+    if (Left >= Right) {
+      break;
+    }
+//    PrintArray (Nums + ArrayStart, ArraySize);
+//    printf ("Swap Index %d and %d \n", Left, Right);
+//    PrintArray (Nums + ArrayStart, ArraySize);
+    SWAP (Nums[Left], Nums[Right]);
+    //
+    // move value same with Pivot to left side.
+    //
+    if (Nums[Left] == Pivot) {
+       SWAP (Nums[Left], Nums[LPivot]);
+       LPivot++;
+       Left++;
+    }
+    //
+    // move value same with Pivot to Right side.
+    //
+    if (Nums[Right] == Pivot) {
+       SWAP (Nums[Right], Nums[RPivot]);
+       RPivot--;
+       if (Left < Right) {
+         Right--;
+       }
+    }
+  }
+//  PrintArray (Nums + ArrayStart, ArraySize);
+//  printf ("Left is %d, LPivot is %d, Right is %d and RPivot is %d\n", Left, LPivot, Right, RPivot);
+  //
+  // Move items which value is same with Pivot value from left side to the middle of array.
+  //
+  Left--;
+  for (Index = Start; Index < LPivot; Index++) {
+//    printf ("(Left) Swap Index %d and %d\n", Index, Left);
+    SWAP (Nums[Index], Nums[Left]);
+    Left--;
+  }
+  //
+  // Move items which value is same with Pivot value from right side to the middle of array.
+  //
+  for (Index = End; Index > RPivot; Index--) {
+//    printf ("(Right) Swap Index %d and %d\n", Index, Right);
+    SWAP (Nums[Index], Nums[Right]);
+    Right++;
+  }
+  *MidStart = Left + 1;
+  *MinEnd   = Right - 1;
+//  printf ("MidStart is %d and MinEnd is %d\n", *MidStart, *MinEnd);
+//  PrintArray (Nums + ArrayStart, ArraySize);
+}
 
 void randomize ( int *arr, int n )
 {
@@ -145,6 +269,7 @@ int findKthLargest(int* nums, int numsSize, int k){
 
   return nums[numsSize - k];
 #endif
+#if 0
 
   //
   // Runtime: 53 ms
@@ -172,7 +297,7 @@ int findKthLargest(int* nums, int numsSize, int k){
   Left = 0;
   Right = numsSize - 1;
   while(Left < Right) {
-    Current = Partition5 (nums, Left, Right);
+    Current = Partition4 (nums, Left, Right);
     if(Current < Pos) {
       Left = Current + 1;
     } else if (Current > Pos){
@@ -182,6 +307,39 @@ int findKthLargest(int* nums, int numsSize, int k){
     }
   }
   return nums[Pos];
+#endif
+  //
+  //  Runtime 86 ms
+  //  Beats 53.71%
+  //
+  //  Memory 11.80 MB
+  //  Beats 66.24%
+  //
+  int  Pos;
+  int  MidStart;
+  int  MidEnd;
+  int  Left;
+  int  Right;
+
+  //
+  // Using 3-way partition to resovle duplicated items problem.
+  //
+  Pos = numsSize - k;
+  Left = 0;
+  Right = numsSize - 1;
+  while(Left < Right) {
+//    printf ("Using Left %d and Right %d calls Partition ()\n", Left, Right);
+    Partition6 (nums, Left, Right, &MidStart, &MidEnd);
+    if(MidStart > Pos) {
+      Right = MidStart - 1;
+    } else if (MidEnd < Pos){
+      Left = MidEnd + 1;
+    } else {
+      break;
+    }
+  }
+  return nums[Pos];
+
 }
 
 //
@@ -221,8 +379,9 @@ main (
 {
  int num1s[6] = {3,2,1,5,6,4};
  int num2s[9] = {3,2,3,1,2,4,5,5,6};
-
+ int num3s[9] = {3,3,3,3,3,3,3,3,3};
 
   printf ("the 2th largest number is %d\n", findKthLargest (num1s, 6, 2));
   printf ("The 4th largest number is %d\n", findKthLargest (num2s, 9, 4));
+  printf ("The first largest number is %d\n", findKthLargest (num3s, 9, 1));
 }
