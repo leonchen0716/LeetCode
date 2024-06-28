@@ -2,6 +2,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include "uthash.h"
+#if 0
 int cmp(const void *a, const void *b)
 {
  return *(int *)a - *(int *)b;
@@ -44,6 +46,58 @@ bool containsDuplicate(int* nums, int numsSize){
   }
   return false;
 }
+#endif
+typedef struct {
+  int            Id;
+  UT_hash_handle hh;
+} HASH_DATA;
+
+HASH_DATA   *t;
+
+HASH_DATA *FindValue (int Value) {
+    HASH_DATA     *Data;
+    HASH_FIND_INT(t, &Value, Data);
+    return Data;
+}
+
+
+void AddValue (int Value) {
+     HASH_DATA *Data = (HASH_DATA *)malloc (sizeof(HASH_DATA));
+     Data->Id = Value;
+     HASH_ADD_INT(t, Id, Data);
+}
+
+//
+// Given an integer array nums, return true if any value appears at least twice
+// in the array, and return false if every element is distinct.
+//
+// Input: nums = [1,2,3,1]
+// Output: true
+//
+// Input: nums = [1,2,3,4]
+// Output: false
+//
+// Input: nums = [1,1,1,3,3,4,3,2,4,2]
+// Output: true
+//
+// Runtime: 33 ms
+// Memory Usage: 8.4 MB
+//
+bool containsDuplicate(int* nums, int numsSize){
+  int         Index;
+
+
+  t = NULL;
+  for (Index = 0; Index < numsSize; Index++) {
+    if (FindValue (nums[Index]) != NULL) {
+      return true;
+    }
+    AddValue (nums[Index]);
+  }
+  return false;
+}
+
+
 
 int
 main (
