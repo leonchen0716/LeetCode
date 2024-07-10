@@ -82,12 +82,12 @@ bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
   qsort(SortedNums, numsSize, sizeof(DATA), cmp);
   Found = false;
   for (Index = 0; Index < numsSize - 1; Index++) {
-    if (SortedNums[Index].Value == SortedNums[Index + 1].Value) {
-      if (SortedNums[Index + 1].Index - SortedNums[Index].Index <= k) {
-        Found = true;
-        break;
-      }
-    } else if (SortedNums[Index + 1].Value - SortedNums[Index].Value <= tLong) {
+//    if (SortedNums[Index].Value == SortedNums[Index + 1].Value) {
+//      if (SortedNums[Index + 1].Index - SortedNums[Index].Index <= k) {
+//        Found = true;
+//        break;
+//      }
+    if (SortedNums[Index + 1].Value - SortedNums[Index].Value <= tLong) {
       for (StartIndex = Index; StartIndex < numsSize - 1 && SortedNums[StartIndex + 1].Value - SortedNums[Index].Value <= tLong; StartIndex++) {
         //
         // NOTE: not only need check teh adjacent member, also need check all of the members which difference is smaller than
@@ -123,6 +123,8 @@ main (
   int  num4s[6] = {9,1,12,25,18,73};
   int  num5s[2] = {-2147483648,2147483647};
   int  num6s[4] = {1,3,6,2};
+  int  num7s[8] = {3, 111,4,222,333,444, 555, 3};
+
 
   printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num1s, 4, 3, 0)); // true
   printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num2s, 4, 1, 2)); // true
@@ -130,6 +132,7 @@ main (
   printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num4s, 6, 1, 4)); // false
   printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num5s, 2, 1, 1)); // false
   printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num6s, 4, 1, 2)); // true
+  printf ("Contain duplciate? %d\n", containsNearbyAlmostDuplicate (num7s, 8, 2, 3)); // true
   return 0;
 }
 
