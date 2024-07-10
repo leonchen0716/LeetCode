@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 int   mCount;
 int   **mBuffer;
 int   mBufferCount;
@@ -91,6 +92,59 @@ int** combinationSum3(int k, int n, int* returnSize, int** returnColumnSizes){
   *returnSize = mCount;
   return mBuffer;
 }
+#endif
+
+//
+// The max value is C 9 4 = 9! / (5! * 4*) = (6 * 7 * 8 * 9) / (1 * 2 * 3 * 4) = 2 * 7 * 9 = 126
+//
+#define MAX_ITEMS     126
+
+void UpdateBuffer (int k, int n, int Start, int *Record, int UsedRecord, int **Buffer, int *Count) {
+  int  Index;
+
+  if (UsedRecord == k && n == 0) {
+    Buffer[*Count] = malloc (k * sizeof (int));
+    memcpy (Buffer[*Count], Record, sizeof (int) * k);
+    (*Count)++;
+    return;
+  }
+  if (UsedRecord == k) {
+    return;
+  }
+  for (Index = Start; Index <= 9; Index++) {
+    Record[UsedRecord] = Index;
+    UpdateBuffer (k, n - Index, Index + 1, Record, UsedRecord + 1, Buffer, Count);
+  }
+}
+
+//
+// Find all valid combinations of k numbers that sum up to n such that the following conditions are true:
+//
+// Only numbers 1 through 9 are used.
+// Each number is used at most once.
+// Return a list of all possible valid combinations. The list must not contain the same combination twice,
+// and the combinations may be returned in any order.
+//
+// Runtime: 0 ms
+// Memory Usage: 5.77 MB
+//
+int** combinationSum3(int k, int n, int* returnSize, int** returnColumnSizes){
+  int  Index;
+  int  **Buffer;
+  int  Count;
+  int  Record[10];
+
+  Buffer = (int **)malloc (MAX_ITEMS * sizeof (int *));
+  Count  = 0;
+  UpdateBuffer (k, n, 1, Record, 0, Buffer, &Count);
+  *returnSize = Count;
+  *returnColumnSizes = malloc (Count * sizeof (int));
+  for (Index = 0; Index < Count; Index++) {
+    (*returnColumnSizes)[Index] = k;
+  }
+
+  return Buffer;
+}
 
 PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
@@ -119,9 +173,15 @@ main (
 
 
   ReturnBuffer = combinationSum3 (3, 7, &ReturnSize, &ReturnCol);
+  printf ("The result of 3 items and total value is 7\n");
   PrintTwoDimensionalArray (ReturnBuffer, ReturnSize, 3);
   ReturnBuffer = combinationSum3 (3, 9, &ReturnSize, &ReturnCol);
+  printf ("The result of 3 items and total value is 9\n");
   PrintTwoDimensionalArray (ReturnBuffer, ReturnSize, 3);
   ReturnBuffer = combinationSum3 (4, 1, &ReturnSize, &ReturnCol);
+  printf ("The result of 4 items and total value is 1\n");
   PrintTwoDimensionalArray (ReturnBuffer, ReturnSize, 4);
+  ReturnBuffer = combinationSum3 (9, 45, &ReturnSize, &ReturnCol);
+  printf ("The result of 9 items and total value is 45 \n");
+  PrintTwoDimensionalArray (ReturnBuffer, ReturnSize, 9);
 }

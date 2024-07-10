@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include "uthash.h"
 
 #if 0
 // Runtime: 195 ms
@@ -90,7 +91,7 @@ bool containsNearbyDuplicate(int* nums, int numsSize,  int k){
 #endif
 
 
-
+#if 0
 typedef struct {
   int  Value;
   int  Index;
@@ -170,6 +171,78 @@ bool containsNearbyDuplicate(int* nums, int numsSize,  int k){
   free (SortedNums);
   return Found;
 }
+#endif
+
+typedef struct {
+  int            Id;
+  int            Index;
+  UT_hash_handle hh;
+} HASH_DATA;
+
+HASH_DATA    *t;
+
+HASH_DATA *FindValue (int Value) {
+    HASH_DATA     *Data;
+    HASH_FIND_INT(t, &Value, Data);
+    return Data;
+}
+
+
+void AddValue (int Value, int Index) {
+     HASH_DATA *Data = (HASH_DATA *)malloc (sizeof(HASH_DATA));
+     Data->Id    = Value;
+     Data->Index = Index;
+     HASH_ADD_INT(t, Id, Data);
+}
+
+//void FreeHash (void) {
+//  HASH_DATA   *Data;
+//  HASH_DATA   *Temp;
+//
+//  HASH_ITER(hh, t, Data, Temp) {
+//    HASH_DEL(t, Data);
+//    free(Data);
+//  }
+//}
+
+//
+// Given an integer array nums and an integer k, return true if there are two distinct indices
+// i and j in the array such that nums[i] == nums[j] and abs(i - j) <= k.
+//
+// Input: nums = [1,2,3,1], k = 3
+// Output: true
+//
+// Input: nums = [1,0,1,1], k = 1
+// Output: true
+//
+// Input: nums = [1,2,3,1,2,3], k = 2
+// Output: false
+//
+// Runtime 118 ms
+// Beats   62.37%
+// Memory  43.01 MB
+// Beats   17.21%
+//
+bool containsNearbyDuplicate(int* nums, int numsSize,  int k){
+  int          Index;
+  HASH_DATA    *HashData;
+
+  t = NULL;
+  for (Index = 0; Index < numsSize; Index++) {
+    HashData = FindValue (nums[Index]);
+    if (HashData != NULL) {
+      if (Index - HashData->Index <= k) {
+        return true;
+      }
+      HashData->Index = Index;
+      continue;
+    }
+    AddValue (nums[Index], Index);
+  }
+
+  return false;
+}
+
 
 int
 main (
