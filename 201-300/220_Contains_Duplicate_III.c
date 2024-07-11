@@ -182,22 +182,11 @@ bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
   int         Index;
   DATA        *SortedNums;
   int         *Bucket;
-  int         Count;
-  int         Diff;
   long long   tLong;
-  int         StartIndex;
   int         Start;
   int         End;
   int         PreIndex;
 
-
-  //
-  // Define an array has value and Index member and then using
-  // quick sort according to value. if value is same than according
-  // to Index. And then we can compare them. if finding same value,
-  // we can calculate teh distance according to the difference between
-  // Index;
-  //
   if (numsSize < 2) {
     return false;
   }
@@ -246,7 +235,9 @@ bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
   // Adjust siding windows to check.
   //
   while (End < numsSize && Start < numsSize) {
-//    printf ("Start is %d and End is %d\n", Start, End);
+    //
+    // check widows empty case first.
+    //
     if (Start > End) {
       End++;
       if (End < numsSize) {
@@ -254,35 +245,30 @@ bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
       }
       continue;
     }
-    if (SortedNums[End].Value - SortedNums[Start].Value > tLong) {
-      if (Start <= End && Start < numsSize) {
-         Bucket[SortedNums[Start].Index] = 0;
-         Start++;
-         continue;
-      }
-    } else {
-      if (End < numsSize - 1 && SortedNums[End + 1].Value - SortedNums[Start].Value <= tLong) {
-        End++;
-//        printf ("Enter else Start is %d and End is %d\n", Start, End);
-        Bucket[SortedNums[End].Index] = 1;
-        for (Index = 1; Index <= k; Index ++) {
-          if (SortedNums[End].Index + Index < numsSize && Bucket[SortedNums[End].Index + Index] == 1) {
-            return true;
-          }
-          if (SortedNums[End].Index - Index >= 0 && Bucket[SortedNums[End].Index - Index] == 1) {
-            return true;
-          }
+    //
+    // Check if we can add new item to bucket.
+    //
+    if (End < numsSize - 1 && SortedNums[End + 1].Value - SortedNums[Start].Value <= tLong) {
+      End++;
+      Bucket[SortedNums[End].Index] = 1;
+      for (Index = 1; Index <= k; Index ++) {
+        if (SortedNums[End].Index + Index < numsSize && Bucket[SortedNums[End].Index + Index] == 1) {
+          return true;
         }
-        continue;
+        if (SortedNums[End].Index - Index >= 0 && Bucket[SortedNums[End].Index - Index] == 1) {
+          return true;
+        }
       }
-    }
-    if (Start <= End) {
+
+    } else {
+      //
+      // If not empty and cannot add new item to windows. Try to remove item from window.
+      //
       if (Start < numsSize) {
         Bucket[SortedNums[Start].Index] = 0;
       }
       Start++;
     }
-
   }
   free (SortedNums);
   free (Bucket);
