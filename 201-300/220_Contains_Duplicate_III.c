@@ -181,11 +181,11 @@ int cmp(const void *a, const void *b)
 bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
   int         Index;
   DATA        *SortedNums;
-  int         *Bucket;
+  char         *Bucket;
   long long   tLong;
   int         Start;
   int         End;
-  int         PreIndex;
+//  int         PreIndex;
 
   if (numsSize < 2) {
     return false;
@@ -200,37 +200,39 @@ bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int k, int t){
     SortedNums[Index].Index = Index;
   }
   qsort(SortedNums, numsSize, sizeof(DATA), cmp);
-  Bucket = calloc (numsSize, sizeof (int));
+  Bucket = calloc (numsSize, sizeof (char));
 
-//  PrintArray (SortedNums, numsSize);
-//  printf ("Start init\n");
+  //
+  // Needn't initialize bucket because slding window can check the
+  // result whiling adding new item to bucket. Therefore, skip the
+  // initialize this code to simplify the code logic.
+  //
   //
   // Initial data to bocket and check data in bucket.
   //
+//  Bucket[SortedNums[0].Index] = 1;
+//  Start = 0;
+//  End = 0;
+//  while (End < numsSize - 1) {
+//    if (SortedNums[End + 1].Value - SortedNums[Start].Value > t) {
+//      break;
+//    }
+//    End++;
+//    Bucket[SortedNums[End].Index] = 1;
+//  }
+//  PreIndex = -1;
+//  for (Index = 0; Index < numsSize; Index++) {
+//    if (Bucket[Index] == 1) {
+//      if (PreIndex != -1 && Index - PreIndex <= k) {
+//        return true;
+//      }
+//      PreIndex = Index;
+//    }
+//  }
+
   Bucket[SortedNums[0].Index] = 1;
   Start = 0;
   End = 0;
-  while (End < numsSize - 1) {
-//    printf ("End is %d\n", End);
-    if (SortedNums[End + 1].Value - SortedNums[Start].Value > t) {
-      break;
-    }
-    End++;
-    Bucket[SortedNums[End].Index] = 1;
-  }
-//  PrintArray2 (Bucket, numsSize);
-  PreIndex = -1;
-  for (Index = 0; Index < numsSize; Index++) {
-    if (Bucket[Index] == 1) {
-      if (PreIndex != -1 && Index - PreIndex <= k) {
-//        printf ("PreIndex is %d and Index is %d\n", PreIndex, Index);
-//        printf ("return in init\n");
-        return true;
-      }
-      PreIndex = Index;
-    }
-  }
-//  printf ("After Init\n");
   //
   // Adjust siding windows to check.
   //
