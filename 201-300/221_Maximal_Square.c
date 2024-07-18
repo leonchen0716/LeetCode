@@ -19,7 +19,7 @@ PrintTwoDimensionalArray (char ** matrix, int matrixSize, int matrixColSize) {
 
 }
 
-
+#if 0
 IsSqaure (char** matrix, int matrixSize, int matrixColSize, int StartRow, int StartCol, int SquareSize) {
   int  Row;
   int  Col;
@@ -69,6 +69,76 @@ int maximalSquare(char** matrix, int matrixSize, int* matrixColSize){
     for (Col = 0; Col < matrixColSize[0]; Col++) {
       while (IsSqaure (matrix, matrixSize, matrixColSize[0], Row, Col, Max + 1)) {
         Max++;
+      }
+    }
+  }
+  return Max * Max;
+}
+#endif
+
+int MinValues (int a, int b, int c) {
+  int Min;
+
+  Min = a < b ? a : b;
+  return Min < c ? Min : c;
+}
+//
+// Given an m x n binary matrix filled with 0's and 1's, find the largest
+// square containing only 1's and return its area.
+//
+// Input: matrix = [["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]
+// Output: 4
+//
+// Input: matrix = [["0","1"],["1","0"]]
+// Output: 1
+//
+// Input: matrix = [["0"]]
+// Output: 0
+//
+// Revisit this problem. I check  my original solution and find it is very fast.
+// it only takes about 16 ms. But it seems a bit strange to me because I just use brute
+// force method to resolve this problem. I check other submissions and most of them uses
+// DP (Dynamic Programing) method. I don't believe brute force method will be faster than
+// DP method. Therefore, I submitted my original solution again and the result is 131 ms. It
+// it more reasonable. Now, I will sue DP method to implement solution for this problem
+// again.
+//
+// Runtime 52 ms
+// Beats 29.41%
+// Memory 15.00 MB
+// Beats 7.35%
+//
+int maximalSquare(char** matrix, int matrixSize, int* matrixColSize){
+  int   **Dp;
+  int   Row;
+  int   Col;
+  int   Max;
+  //
+  // Init DP table.
+  //
+  Dp = malloc (matrixSize * sizeof (int *));
+  for (Row = 0; Row < matrixSize; Row++) {
+    Dp[Row] = calloc (*matrixColSize, sizeof (int));
+  }
+  //
+  // Calculate Max square
+  //  Ex:
+  //  0  1    1   2     3   3
+  //  2  *1   1   *2    3   *4
+  //
+  Max = 0;
+  for (Row = 0; Row < matrixSize; Row++) {
+    for (Col = 0; Col < *matrixColSize; Col++) {
+      if (matrix[Row][Col] != '1') {
+        continue;
+      }
+      if (Row == 0 || Col == 0) {
+        Dp[Row][Col] = 1;
+      } else {
+        Dp[Row][Col] = MinValues (Dp[Row - 1][Col - 1], Dp[Row][Col - 1], Dp[Row - 1][Col]) + 1;
+      }
+      if (Max < Dp[Row][Col]) {
+        Max = Dp[Row][Col];
       }
     }
   }
