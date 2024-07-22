@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 int GetLen (int ax1, int ax2, int bx1, int bx2) {
 
   //
@@ -151,6 +152,31 @@ int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, i
   }
   return TotalArea - XLen * YLen;
 }
+#endif
+
+
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+
+int computeArea(int ax1, int ay1, int ax2, int ay2, int bx1, int by1, int bx2, int by2){
+  int  AreaA;
+  int  AreaB;
+  int  OverlapArea;
+  int  OverlapHight;
+  int  OverlapWidth;
+
+  AreaA = (ax2 - ax1) * (ay2 - ay1);
+  AreaB = (bx2 - bx1) * (by2 - by1);
+  OverlapWidth = MIN (ax2, bx2) - MAX (ax1, bx1);
+  OverlapHight = MIN (ay2, by2) - MAX (ay1, by1);
+  OverlapArea = 0;
+  if (OverlapWidth > 0 && OverlapHight > 0) {
+    OverlapArea = OverlapWidth * OverlapHight;
+  }
+  return AreaA + AreaB - OverlapArea;
+
+}
+
 
 int
 main (
