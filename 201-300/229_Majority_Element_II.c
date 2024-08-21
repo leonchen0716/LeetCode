@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#if 0
 //
 // Given an integer array of size n, find all elements that appear more than n/3 times.
 //
@@ -79,6 +80,88 @@ int* majorityElement(int* nums, int numsSize, int* returnSize){
   }
   return ReturnBuffer;
 }
+#endif
+
+//
+// Given an integer array of size n, find all elements that appear more than n/3 times.
+//
+// Input: nums = [3,2,3]
+// Output: [3]
+//
+// Input: nums = [1]
+// Output: [1]
+//
+// Input: nums = [1,2]
+// Output: [1,2]
+//
+// Runtime: 12 ms
+// Memory Usage: 7.6 MB
+//
+int* majorityElement(int* nums, int numsSize, int* returnSize){
+  int  *RetBuffer;
+  int  Cnt1;
+  int  Cnt2;
+  int  Num1;
+  int  Num2;
+  int  Index;
+  bool  NeedFound2;
+
+  RetBuffer = NULL;
+  *returnSize = 0;
+
+  if (numsSize == 0) {
+    return RetBuffer;
+  }
+  RetBuffer = (int *)malloc (2 * sizeof (int));
+
+  Cnt1 = -1;
+  Num1 = 0;
+  Cnt2 = -1;
+  Num2 = 0;
+
+  for (Index = 0; Index < numsSize; Index++) {
+    if (Cnt1 == -1) {
+      Cnt1 = 1;
+      Num1 = nums[Index];
+    } else if (Num1 == nums[Index]) {
+      Cnt1++;
+    } else if (Cnt2 == -1) {
+      Cnt2 = 1;
+      Num2 = nums[Index];
+    } else if (Num2 == nums[Index]) {
+      Cnt2++;
+    } else if (Cnt1 == 0) {
+      Cnt1 = 1;
+      Num1 = nums[Index];
+    } else if (Cnt2 == 0) {
+      Cnt2 = 1;
+      Num2 = nums[Index];
+    } else {
+      Cnt1--;
+      Cnt2--;
+    }
+  }
+  NeedFound2  = Cnt2 == -1 ? false : true;
+  Cnt1        = 0;
+  Cnt2        = 0;
+
+  for (Index = 0; Index < numsSize; Index++) {
+    if (Num1 == nums[Index]) {
+      Cnt1++;
+    }
+    if (NeedFound2 && Num2 == nums[Index]) {
+      Cnt2++;
+    }
+  }
+  if (Cnt1 * 3 > numsSize) {
+    RetBuffer[(*returnSize)++] = Num1;
+  }
+  if (Cnt2 * 3 > numsSize) {
+    RetBuffer[(*returnSize)++] = Num2;
+  }
+  return RetBuffer;
+}
+
 
 void
 PrintArray (int *matrix, int Size) {
@@ -102,6 +185,7 @@ main (
   int Nums2[1] = {1};
   int Nums3[2] = {1,2};
   int Nums4[2] = {2,2};
+  int Nums5[4] = {4,2,1,1};
 
   int ReturnSize;
   int *ReturBuffer;
@@ -114,7 +198,8 @@ main (
   PrintArray (ReturBuffer, ReturnSize);
   ReturBuffer = majorityElement (Nums4, 2, &ReturnSize);
   PrintArray (ReturBuffer, ReturnSize);
-
+  ReturBuffer = majorityElement (Nums5, 4, &ReturnSize);
+  PrintArray (ReturBuffer, ReturnSize);
   return 0;
 }
 
