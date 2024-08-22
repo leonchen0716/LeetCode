@@ -19,7 +19,7 @@ struct TreeNode* newNode(int val)
     node->right  = NULL;
     return(node);
 }
-
+#if 0
 int Ans;
 bool Found;
 void kthSmallestHelper(struct TreeNode* root, int k, int *Index){
@@ -62,7 +62,47 @@ int kthSmallest(struct TreeNode* root, int k){
 
   return Ans;
 }
+#endif
 
+int kthSmallestHelper(struct TreeNode* root, int *k){
+
+  int Val1;
+  int Val2;
+
+  if (root == NULL) {
+    return INT_MAX;
+  }
+  if (*k == 0) {
+    return root->val;
+  }
+  Val1 = kthSmallestHelper (root->left, k);
+  (*k)--;
+  if (*k == 0) {
+    return root->val;
+  }
+  Val2 = kthSmallestHelper (root->right, k);
+  return Val2 < Val1 ? Val2 : Val1;
+}
+
+//
+// Given the root of a binary search tree, and an integer k, return the kth smallest
+// value (1-indexed) of all the values of the nodes in the tree.
+//
+// Input: root = [3,1,4,null,2], k = 1
+// Output: 1
+//
+// Input: root = [5,3,6,2,4,null,null,1], k = 3
+// Output: 3
+//
+// Runtime: 8 ms
+// Memory Usage: 10.4 MB
+//
+int kthSmallest(struct TreeNode* root, int k){
+  //
+  // Using inorder troaversal and return as early as possible.
+  //
+  return kthSmallestHelper (root, &k);
+}
 int
 main (
   void
