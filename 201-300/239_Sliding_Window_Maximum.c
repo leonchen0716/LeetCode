@@ -19,7 +19,7 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
-
+#if 0
 typedef struct {
   long long   Value;
   int         Index;
@@ -183,8 +183,81 @@ int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize){
 //  // Also calculate the count to break the fill as early as possible.
 //  //
 }
+#endif
+//
+// You are given an array of integers nums, there is a sliding window of size k which is
+// moving from the very left of the array to the very right. You can only see the k numbers
+// in the window. Each time the sliding window moves right by one position.
+//
+// Return the max sliding window.
+//
+// Input: nums = [1,3,-1,-3,5,3,6,7], k = 3
+// Output: [3,3,5,5,6,7]
+// Explanation:
+// Window position                Max
+// ---------------               -----
+// [1  3  -1] -3  5  3  6  7       3
+//  1 [3  -1  -3] 5  3  6  7       3
+//  1  3 [-1  -3  5] 3  6  7       5
+//  1  3  -1 [-3  5  3] 6  7       5
+//  1  3  -1  -3 [5  3  6] 7       6
+//  1  3  -1  -3  5 [3  6  7]      7
+//
+// Input: nums = [1], k = 1
+// Output: [1]
+//
+// Input: nums = [1,-1], k = 1
+// Output: [1,-1]
+//
+// Input: nums = [9,11], k = 2
+// Output: [11]
+//
+// Input: nums = [4,-2], k = 2
+// Output: [4]
+//
+// Runtime: 1860 ms
+// Memory Usage: 88.9 MB
+//
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize){
+  int  Front;
+  int  Back;
+  int  Index;
+  int  *Result;
+  int  *Deque;
 
+  //
+  // Scan array from start to end and store the possible max value in deque.
+  // 1. If front is smaller than back and the index of front item is smaller than or equal (Index - k), remove it.
+  //    Because this item isn't in slide window.
+  // 2. If front is smaller than back, check the new added number is whether larger than the value
+  //    in Deque[Back - 1] index. If it is larger than nums[Deque[Back - 1]], remove it and continue to do this action
+  //    until it is not true.
+  // 3. Put the new value to Deque[Back]
+  // 4. Add nums[Deque[Front]] to result by "Result[Index - k + 1] = nums[Deque[Front]];"
+  //
 
+  Result = malloc ((numsSize - k + 1) * sizeof (int));
+  Deque  = malloc (numsSize * sizeof (int));
+  Front = 0;
+  Back = 0;
+  for (Index = 0; Index < numsSize; Index++) {
+    while (Front < Back && Deque[Front] <= Index - k) {
+      Front++;
+    }
+    while (Front < Back && nums[Deque[Back - 1]] <= nums[Index]) {
+      Back--;
+    }
+    Deque[Back++] = Index;
+    if (Index >= k - 1) {
+      Result[Index - k + 1] = nums[Deque[Front]];
+    }
+  }
+  *returnSize = numsSize - k + 1;
+  free (Deque);
+
+  return Result;
+
+}
 void
 main (
   void
