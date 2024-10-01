@@ -18,7 +18,7 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
   printf ("\n");
 
 }
-
+#if 0
 //
 // Write an efficient algorithm that searches for a target value in an m x n integer matrix. The matrix has the following properties:
 //
@@ -129,6 +129,54 @@ bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
   }
   return false;
 }
+#endif
+
+#if 1
+//
+// Write an efficient algorithm that searches for a target value in an m x n integer matrix. The matrix has the following properties:
+//
+// Integers in each row are sorted in ascending from left to right.
+// Integers in each column are sorted in ascending from top to bottom.
+//
+// Input: matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 5
+// Output: true
+//
+// Input: matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 20
+// Output: false
+//
+// Runtime: 80 ms
+// Memory Usage: 9.4 MB
+//
+// Runtime: 52 ms
+// Memory Usage: 9.1 MB
+//
+bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
+  int     Row;
+  int     Col;
+
+  //
+  // From upper-right matrix to find the value. (Row = 0, Col = matrixColSize[0] - 1)
+  // Row must < matrixSize and Col must >= 0
+  // If the target > Current[Row][Col], Row++.
+  // If the target > Current[Row][Col], Col--
+  // If the target == Current[Row][Col], return true.
+  // If target is not found, return false.
+  //
+  Row = 0;
+  Col = matrixColSize[0] - 1;
+  while (Row < matrixSize && Col >= 0) {
+    if (target > matrix[Row][Col]) {
+      Row++;
+    } else if (target < matrix[Row][Col]) {
+      Col--;
+    } else {
+      return true;
+    }
+  }
+  return false;
+
+}
+#endif
 
 int
 main (
@@ -156,8 +204,8 @@ main (
 
   PrintTwoDimensionalArray (Matrix1, 5, 5);
   ColSize = 5;
-  printf ("Is Found? %d\n", searchMatrix (Matrix1, 5, &ColSize, 5));
-  printf ("Is Found? %d\n", searchMatrix (Matrix1, 5, &ColSize, 20));
+  printf ("Try to find  5 in array? Is Found? %d\n", searchMatrix (Matrix1, 5, &ColSize, 5));
+  printf ("Try to find 20 in array? Is Found? %d\n", searchMatrix (Matrix1, 5, &ColSize, 20));
 
 }
 
