@@ -154,6 +154,7 @@ bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
   int     Row;
   int     Col;
 
+
   //
   // From upper-right matrix to find the value. (Row = 0, Col = matrixColSize[0] - 1)
   // Row must < matrixSize and Col must >= 0
@@ -174,7 +175,24 @@ bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target){
     }
   }
   return false;
-
+#if 0
+  //
+  // We can search from upper-right or lower-left to implement solution.
+  // Here is the lower-left version solutoin.
+  //
+  Row = matrixSize - 1;
+  Col = 0;
+  while (Row >= 0 && Col < matrixColSize[0]) {
+    if (target > matrix[Row][Col]) {
+      Col++;
+    } else if (target < matrix[Row][Col]) {
+      Row--;
+    } else {
+      return true;
+    }
+  }
+  return false;
+#endif
 }
 #endif
 
