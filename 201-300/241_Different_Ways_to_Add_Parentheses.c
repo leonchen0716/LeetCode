@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+
+
+#if 0
 int  GetWays (int  Operators) {
   int   Index;
   int   TotalWays;
@@ -81,7 +84,78 @@ int * DiffHelper (char * expression, int Operators, int* returnSize) {
 
   return Rets;
 }
+#endif
 
+#define MAX_NUM  4862
+
+int CalOperators (char *Str) {
+  int Count;
+
+  Count = 0;
+  while (*Str != '\0') {
+    if (*Str < '0' || *Str > '9') {
+      Count++;
+    }
+    Str++;
+  }
+  return Count;
+}
+
+int
+Compute (char Operatoer, int Val1, int Val2) {
+  if (Operatoer == '+') {
+    return Val1 + Val2;
+  }
+  if (Operatoer == '-') {
+    return Val1 - Val2;
+  }
+  if (Operatoer == '*') {
+    return Val1 * Val2;
+  }
+  return 0;
+}
+
+int * DiffHelper (char * expression, int Operators, int* returnSize) {
+  int   *Rets;
+  char   *Ptr;
+  char   Tmp;
+  int   *LeftRets;
+  int   *RightRets;
+  int   LeftRetSize;
+  int   RightRetSize;
+  int   CurrentOperators;
+  int   LeftIndex;
+  int   RightIndex;
+
+  if (Operators == 0) {
+    *returnSize = 1;
+    Rets = (int *)malloc (sizeof (int));
+    Rets[0] = atoi (expression);
+    return Rets;
+  }
+  *returnSize = 0;
+  Rets = malloc (MAX_NUM * sizeof (int));
+  CurrentOperators = 0;
+  for (Ptr = expression; *Ptr != '\0'; Ptr++) {
+    if (*Ptr >= '0' && *Ptr <= '9') {
+      continue;
+    }
+    Tmp = *Ptr;
+    *Ptr = '\0';
+    LeftRets  = DiffHelper (expression, CurrentOperators,                 &LeftRetSize );
+    RightRets = DiffHelper (Ptr + 1,    Operators - CurrentOperators - 1, &RightRetSize);
+    *Ptr = Tmp;
+    CurrentOperators++;
+    for (LeftIndex = 0; LeftIndex <  LeftRetSize; LeftIndex++) {
+      for (RightIndex = 0; RightIndex <  RightRetSize; RightIndex++) {
+        Rets[(*returnSize)++] = Compute (Tmp, LeftRets[LeftIndex], RightRets[RightIndex]);
+      }
+    }
+    free (LeftRets);
+    free (RightRets);
+  }
+  return Rets;
+}
 //
 // Given a string expression of numbers and operators, return all possible results
 // from computing all the different possible ways to group numbers and operators.
@@ -136,11 +210,11 @@ main (
   int ReturnSize;
   int *ReturnBuffer;
 
-  printf ("Ways is %d\n", GetWays (6));
-  printf ("Ways is %d\n", countWays (6));
+//  printf ("Ways is %d\n", GetWays (6));
+//  printf ("Ways is %d\n", GetWays (6));
 
-  printf ("Counts is %d\n", CalOperators ("2-1-1"));
-  printf ("Counts is %d\n", CalOperators ("2*3-4*5"));
+//  printf ("Counts is %d\n", CalOperators ("2-1-1"));
+//  printf ("Counts is %d\n", CalOperators ("2*3-4*5"));
 
   ReturnBuffer = diffWaysToCompute ("2-1-1", &ReturnSize);
   PrintArray (ReturnBuffer, ReturnSize);
