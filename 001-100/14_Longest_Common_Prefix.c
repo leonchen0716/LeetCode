@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#if 0
 char * longestCommonPrefix(char ** strs, int strsSize){
   int   Max;
   int   Index;
@@ -37,6 +38,36 @@ char * longestCommonPrefix(char ** strs, int strsSize){
 //  return Result;
 
 }
+#endif
+
+char * longestCommonPrefix(char ** strs, int strsSize){
+  int   Max;
+  int   Index;
+  int   Index2;
+  char  *FirstStr;
+  int   FirstStrLen;
+  bool  AllMatch;
+
+  FirstStr    = strs[0];
+  FirstStrLen = strlen (FirstStr);
+
+
+  for (Max = 0; Max < FirstStrLen; Max++) {
+    AllMatch = true;
+    for (Index = 1; Index < strsSize; Index++) {
+      if (FirstStr[Max] != strs[Index][Max]) {
+        AllMatch = false;
+        break;
+      }
+    }
+    if (!AllMatch) {
+      break;
+    }
+  }
+  FirstStr[Max] = 0;
+  return FirstStr;
+}
+
 main (
   void
   )
