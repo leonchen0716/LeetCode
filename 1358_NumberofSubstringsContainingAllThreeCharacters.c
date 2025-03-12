@@ -40,7 +40,7 @@ int numberOfSubstrings(char* s) {
   return TotalSubStings;
 }
 #endif
-#if 1
+#if 0
 //
 // Given a string s consisting only of characters a, b and c.
 // Return the number of substrings containing at least one occurrence of all these characters a, b and c.
@@ -62,7 +62,7 @@ int numberOfSubstrings(char* s) {
   //
   Len            = strlen (s);
   TotalSubStings = 0;
-  SubStrings         = 0;
+  SubStrings     = 0;
   for (Index = 0; Index < Len; Index++) {
     Chars[s[Index] - 'a']++;
     while (Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
@@ -73,6 +73,76 @@ int numberOfSubstrings(char* s) {
   return TotalSubStings;
 }
 #endif
+
+#if 1
+int MyMin (int a, int b, int c) {
+  int min;
+
+  min = a < b ? a : b;
+  return  min < c ? min : c;
+}
+
+//
+// Given a string s consisting only of characters a, b and c.
+// Return the number of substrings containing at least one occurrence of all these characters a, b and c.
+//
+// Runtime: 1 ms          beats: 100.00%
+// Memory Usage: 8.60 MB  beats: 87.50%
+//
+int numberOfSubstrings(char* s) {
+  int Len;
+  int Index;
+  int TotalSubStings;
+  int Chars[3] = {-1, -1, -1};
+
+  //
+  // Refere to the solution from
+  // https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/solutions/516977/java-c-python-easy-and-concise/?envType=daily-question&envId=2025-03-11
+  // The solution is better my original solution.
+  //
+  Len            = strlen (s);
+  TotalSubStings = 0;
+  for (Index = 0; Index < Len; Index++) {
+    Chars[s[Index] - 'a'] = Index;
+    TotalSubStings += (1 + MyMin (Chars[0], Chars[1], Chars[2]));
+  }
+  return TotalSubStings;
+}
+#endif
+#if 0
+//
+// Given a string s consisting only of characters a, b and c.
+// Return the number of substrings containing at least one occurrence of all these characters a, b and c.
+//
+// Runtime: 12 ms         beats: 25.00%
+// Memory Usage: 8.76 MB  beats: 12.50%
+//
+int numberOfSubstrings(char* s) {
+  int Len;
+  int Index;
+  int SubStrings;
+  int TotalSubStings;
+  int Chars[3] = {0};
+
+  //
+  // Refere to the solution from
+  // https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/solutions/516977/java-c-python-easy-and-concise/?envType=daily-question&envId=2025-03-11
+  // The solution is better my original solution.
+  //
+  Len            = strlen (s);
+  TotalSubStings = 0;
+  SubStrings     = 0;
+  for (Index = 0; Index < Len; Index++) {
+    Chars[s[Index] - 'a']++;
+    while (Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
+      Chars[s[SubStrings++] - 'a']--;
+    }
+    TotalSubStings += SubStrings;
+  }
+  return TotalSubStings;
+}
+#endif
+
 #if 0
 //
 // Given a string s consisting only of characters a, b and c.
