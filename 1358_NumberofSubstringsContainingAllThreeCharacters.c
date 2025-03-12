@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#if 0
 //
 // Given a string s consisting only of characters a, b and c.
 // Return the number of substrings containing at least one occurrence of all these characters a, b and c.
@@ -20,6 +21,9 @@ int numberOfSubstrings(char* s) {
   int TotalSubStings;
   int Value;
 
+  //
+  // Solution is implemented by myself.
+  //
   Len            = strlen (s);
   TotalSubStings = 0;
   for (Index = 0; Index + 3 <= Len; Index++) {
@@ -35,45 +39,82 @@ int numberOfSubstrings(char* s) {
   }
   return TotalSubStings;
 }
-
-
-////
-//// Given a string s consisting only of characters a, b and c.
-//// Return the number of substrings containing at least one occurrence of all these characters a, b and c.
-////
-////  TLE....
-////
-//int numberOfSubstrings(char* s) {
-//  int  Len;
-//  int  Index;
-//  int  CIndex;
-//  int  TotalSubStings;
-//  int  Chars[3] = {0};
+#endif
+#if 1
 //
-//  Len            = strlen (s);
-//  TotalSubStings = 0;
-//  CIndex         = 0;
-//  for (Index = 0; Index + 3 <= Len; ) {
-////    printf ("Index is %d\n", Index);
-//    for (; CIndex < Len; CIndex++) {
-//      Chars[s[CIndex] - 'a']++;
-////      printf ("CIndex is %d\n", CIndex);
-//      if (Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
-//        while (Index + 3 <= Len && Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
-////          printf ("Before - Chars[0] is %d, Chars[1] is %d, Chars[2] is %d\n", Chars[0], Chars[1], Chars[2]);
-//          Chars[s[Index++] - 'a']--;
-////          printf ("After  - Chars[0] is %d, Chars[1] is %d, Chars[2] is %d\n", Chars[0], Chars[1], Chars[2]);
-//          TotalSubStings += (Len - CIndex);
-////          printf ("TotalSubStings is %d\n", TotalSubStings);
-//        }
-//        CIndex++;
-//        break;
-//      }
-//    }
-//  }
-//  return TotalSubStings;
-//}
+// Given a string s consisting only of characters a, b and c.
+// Return the number of substrings containing at least one occurrence of all these characters a, b and c.
+//
+// Runtime: 12 ms         beats: 25.00%
+// Memory Usage: 8.76 MB  beats: 12.50%
+//
+int numberOfSubstrings(char* s) {
+  int Len;
+  int Index;
+  int SubStrings;
+  int TotalSubStings;
+  int Chars[3] = {0};
 
+  //
+  // Refere to the solution from
+  // https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/solutions/516977/java-c-python-easy-and-concise/?envType=daily-question&envId=2025-03-11
+  // The solution is better my original solution.
+  //
+  Len            = strlen (s);
+  TotalSubStings = 0;
+  SubStrings         = 0;
+  for (Index = 0; Index < Len; Index++) {
+    Chars[s[Index] - 'a']++;
+    while (Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
+      Chars[s[SubStrings++] - 'a']--;
+    }
+    TotalSubStings += SubStrings;
+  }
+  return TotalSubStings;
+}
+#endif
+#if 0
+//
+// Given a string s consisting only of characters a, b and c.
+// Return the number of substrings containing at least one occurrence of all these characters a, b and c.
+//
+//  TLE....
+//
+int numberOfSubstrings(char* s) {
+  int  Len;
+  int  Index;
+  int  CIndex;
+  int  TotalSubStings;
+  int  Chars[3] = {0};
+
+
+  //
+  // Solution is implemented by myself.
+  //
+  Len            = strlen (s);
+  TotalSubStings = 0;
+  CIndex         = 0;
+  for (Index = 0; Index + 3 <= Len; ) {
+//    printf ("Index is %d\n", Index);
+    for (; CIndex < Len; CIndex++) {
+      Chars[s[CIndex] - 'a']++;
+//      printf ("CIndex is %d\n", CIndex);
+      if (Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
+        while (Index + 3 <= Len && Chars[0] != 0 && Chars[1] != 0 && Chars[2] != 0) {
+//          printf ("Before - Chars[0] is %d, Chars[1] is %d, Chars[2] is %d\n", Chars[0], Chars[1], Chars[2]);
+          Chars[s[Index++] - 'a']--;
+//          printf ("After  - Chars[0] is %d, Chars[1] is %d, Chars[2] is %d\n", Chars[0], Chars[1], Chars[2]);
+          TotalSubStings += (Len - CIndex);
+//          printf ("TotalSubStings is %d\n", TotalSubStings);
+        }
+        CIndex++;
+        break;
+      }
+    }
+  }
+  return TotalSubStings;
+}
+#endif
 
 int
 main (
