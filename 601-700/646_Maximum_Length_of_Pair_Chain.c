@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <math.h>
-#include "uthash.h"
 
 PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
@@ -24,15 +23,9 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
 }
 
-int cmp2(const void *a, const void *b)
+int cmp(const void *a, const void *b)
 {
- int *A = *(int **)a;
- int *B = *(int **)b;
-
- if (A[1] != B[1]) {
-   return A[1] - B[1];
- }
- return A[0] - B[0];
+ return (*(int **)a)[1] - (*(int **)b)[1];
 }
 
 //
@@ -47,8 +40,8 @@ int cmp2(const void *a, const void *b)
 // You do not need to use up all the given intervals. You can select
 // pairs in any order.
 //
-// Runtime: 59 ms
-// Memory Usage: 8.8 MB
+// Runtime  0 ms     Beats 100.00%
+// Memory   12.23 MB Beats 54.55%
 //
 int findLongestChain(int** pairs, int pairsSize, int* pairsColSize){
   int  Count;
@@ -60,14 +53,15 @@ int findLongestChain(int** pairs, int pairsSize, int* pairsColSize){
   // and then using greedy method to find the first item can
   // match the rule value.
   //
-  qsort (pairs, pairsSize, sizeof (int*), cmp2);
+  qsort (pairs, pairsSize, sizeof (int*), cmp);
   Count    = 1;
   EndValue = pairs[0][1];
   for (Index = 1; Index < pairsSize; Index++) {
-    if (pairs[Index][0] > EndValue) {
-      Count++;
-      EndValue = pairs[Index][1];
+    if (EndValue >= pairs[Index][0]) {
+      continue;
     }
+    Count++;
+    EndValue = pairs[Index][1];
   }
 
   return Count;
