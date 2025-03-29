@@ -236,14 +236,17 @@ typedef struct {
   int  Index;
 } MAP;
 
-
-typedef struct _LIST_NODE LIST_NODE;
-struct _LIST_NODE {
+typedef struct {
   int       Row;
   int       Col;
   int       Value;
-  LIST_NODE *Next;
-};
+} NODE;
+
+typedef struct {
+  NODE  *Heap;
+  int   Size;
+  int   Capacity;
+} HEAP;
 
 
 int cmp(const void *a, const void *b)
@@ -251,15 +254,84 @@ int cmp(const void *a, const void *b)
  return ((MAP *)a)->Value - ((MAP *)b)->Value;
 }
 
-PrintList (LIST_NODE* Head) {
-  LIST_NODE  *Node;
 
+void AddHeap (HEAP    *Heap, NODE *Node) {
+   int Child;
+   int Parent;
 
-  printf ("\nPrint List Start\n");
-  for (Node = Head; Node != NULL; Node= Node->Next) {
-    printf ("Row = %d, Col = %d, Val = %d  \n", Node->Row, Node->Col, Node->Value);
+   if (Heap->Size == 0) {
+      memcpy (&Heap->Heap[0], Node, sizeof (NODE));
+      Heap->Size++;
+     return;
+   }
+   //
+   // Add Min heap
+   //
+   Child = Heap->Size;
+   while (true) {
+     Parent = (Child - 1) / 2;
+     if (Node->Value < Heap->Heap[Parent].Value) {
+       memcpy (&Heap->Heap[Child], &Heap->Heap[Parent], sizeof (NODE));
+       if (Child == 0) {
+         break;
+       }
+     } else {
+       break;
+     }
+     Child = Parent;
+   }
+   memcpy (&Heap->Heap[Child], Node, sizeof (NODE));
+   Heap->Size++;
+}
+
+void DeleteHeap (HEAP    *Heap) {
+  int  Child;
+  int  Parent;
+  NODE Node;
+
+  if (Heap->Size == 1) {
+    Heap->Size = 0;
+    return;
   }
-  printf ("\nPrint List End\n");
+  //
+  // Move last item to first item and minus size 1 to remove first item first.
+  //
+  memcpy (&Heap->Heap[0], &Heap->Heap[Heap->Size - 1], sizeof (NODE));
+  Heap->Size--;
+  //
+  // Handle Min heap case:
+  // Move parenet to child if parent is larger than child.
+  // Need do this again and again. Until the first item is smaller
+  // than both of 2 children.
+  //
+  Parent = 0;
+  while (true) {
+    Child = Parent * 2 + 1;
+    if (Child < Heap->Size) {
+      if (Child + 1 < Heap->Size) {
+        if (Heap->Heap[Child + 1].Value <  Heap->Heap[Child].Value) {
+          Child++;
+        }
+      }
+      if (Heap->Heap[Child].Value < Heap->Heap[Parent].Value) {
+        memcpy (&Node,               &Heap->Heap[Child],  sizeof (NODE));
+        memcpy (&Heap->Heap[Child],  &Heap->Heap[Parent], sizeof (NODE));
+        memcpy (&Heap->Heap[Parent], &Node,               sizeof (NODE));
+      } else {
+        break;
+      }
+    } else {
+      break;
+    }
+    Parent = Child;
+  }
+}
+
+
+void HeapCreate (HEAP  *Heap, int Capacity) {
+  Heap->Capacity = Capacity;
+  Heap->Size = 0;
+  Heap->Heap = malloc (Capacity * sizeof (NODE));
 }
 //
 // You are given an m x n integer matrix grid and an array queries of size k.
@@ -290,33 +362,22 @@ PrintList (LIST_NODE* Head) {
 // TLE - need improve priority queue algorithm
 //
 int* maxPoints(int** grid, int gridSize, int* gridColSize, int* queries, int queriesSize, int* returnSize) {
-//  int         *Queue;
-//  int         QueueSize;
   int         Index;
-//  int         Left;
-//  int         Right;
   char       **Record;
   int         *Result;
   int         Action;
-//  int         Row;
-//  int         Col;
   int         CurrentRow;
   int         CurrentCol;
   COORDINATE  Changes[4] = {{0, 1}, {0, -1},{1, 0}, {-1, 0}};
   MAP         *MapData;
-  LIST_NODE   Head;
-  LIST_NODE   *List;
-  LIST_NODE   *Node;
-  LIST_NODE   *NewNode;
+  NODE        *Node;
+  NODE        CurrentNode;
   int         Cnt;
+  HEAP        Heap;
 
   //
+  // Initialize resources
   //
-  //
-
-//  QueueSize = gridSize * gridColSize[0];
-//  Queue   = malloc (QueueSize * sizeof (int));
-
   Record  = malloc (gridSize * sizeof (char *));
   for (Index = 0; Index < gridSize; Index++) {
     Record[Index]  = calloc (gridColSize[0], sizeof (char));
@@ -327,45 +388,43 @@ int* maxPoints(int** grid, int gridSize, int* gridColSize, int* queries, int que
     MapData[Index].Index = Index;
     MapData[Index].Value = queries[Index];
   }
+  //
+  // Sort query from low to high to record the index.
+  //
   qsort (MapData, queriesSize, sizeof(MAP), cmp);
 
-
-  Node = malloc (sizeof (LIST_NODE));
+  //
+  // 1. create min heap to store the node to this min heap.
+  // 2. push the left-upper node to heap and set Record[0][0] to 1.
+  // 3. If head data is smaller than query value, Count++, copy the data from head data to Node.
+  //    remove this head data from heap. expand the Node data (up, down, left, right) and put data to
+  //    heap if Record[Row][High] != 0.
+  //
+  HeapCreate (&Heap, gridSize * gridColSize[0]);
+  Node = malloc (sizeof (NODE));
   Node->Row = 0;
   Node->Col = 0;
   Node->Value = grid[0][0];
-  Node->Next = NULL;
+  AddHeap (&Heap, Node);
   Record[0][0] = 1;
-  Head.Next = Node;
   Cnt = 0;
-//  PrintList (Head.Next);
   for (Index = 0; Index < queriesSize; Index++) {
-//    printf ("Index = %d\n", Index);
-    while (Head.Next != NULL && Head.Next->Value < MapData[Index].Value){
-
+    while (Heap.Size != 0 && Heap.Heap[0].Value < MapData[Index].Value){
       Cnt++;
-//      printf ("*************** Get Cnt \"%d\" **************** \n", Cnt);
-      Node = Head.Next;
-      Head.Next = Head.Next->Next;
-//      PrintList (Head.Next);
+      memcpy (&CurrentNode, &Heap.Heap[0], sizeof (NODE));
+      DeleteHeap (&Heap);
       for (Action = 0; Action < 4; Action++) {
-        CurrentRow = Node->Row + Changes[Action].Row;
-        CurrentCol = Node->Col + Changes[Action].Col;
+        CurrentRow = CurrentNode.Row + Changes[Action].Row;
+        CurrentCol = CurrentNode.Col + Changes[Action].Col;
         if ((CurrentRow >= 0 && CurrentRow < gridSize) &&
             (CurrentCol >= 0 && CurrentCol < gridColSize[0]) &&
              Record[CurrentRow][CurrentCol] == 0) {
-//          printf ("Add Row %d and Col %d and value %d to List\n", CurrentRow, CurrentCol, grid[CurrentRow][CurrentCol]);
-
-          NewNode = malloc (sizeof (LIST_NODE));
-          NewNode->Row = CurrentRow;
-          NewNode->Col = CurrentCol;
-          NewNode->Value = grid[CurrentRow][CurrentCol];
-          NewNode->Next = NULL;
-          for (List = &Head; List->Next != NULL && List->Next->Value < NewNode->Value; List = List->Next);
-          NewNode->Next = List->Next;
-          List->Next = NewNode;
+          Node = malloc (sizeof (NODE));
+          Node->Row = CurrentRow;
+          Node->Col = CurrentCol;
+          Node->Value = grid[CurrentRow][CurrentCol];
+          AddHeap (&Heap, Node);
           Record[CurrentRow][CurrentCol] = 1;
-//          PrintList (Head.Next);
         }
       }
     }
