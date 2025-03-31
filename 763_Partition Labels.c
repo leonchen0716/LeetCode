@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <math.h>
 
+#if 0
 //
 // You are given a string s. We want to partition the string into as many parts as
 // possible so that each letter appears in at most one part. For example, the string
@@ -59,6 +60,63 @@ int* partitionLabels(char* s, int* returnSize) {
       }
     }
   }
+  *returnSize = Cnt;
+  return Buffer;
+}
+#endif
+
+//
+// You are given a string s. We want to partition the string into as many parts as
+// possible so that each letter appears in at most one part. For example, the string
+// "ababcc" can be partitioned into ["abab", "cc"], but partitions such as ["aba", "bcc"]
+// or ["ab", "ab", "cc"] are invalid.
+//
+// Note that the partition is done so that after concatenating all the parts in order,
+// the resultant string should be s.
+//
+// Return a list of integers representing the size of these parts.
+//
+// 1 <= s.length <= 500
+//  s consists of lowercase English letters.
+// 
+// Runtime   0    ms   Beats   100.00%
+// Memory    9.15 MB   Beats    50.00%
+// 
+int* partitionLabels(char* s, int* returnSize) {
+  int  Len;
+  int  Record[26] = {0};
+  int  Index;
+  int  Start;
+  int  End;
+  int  Cnt;
+  int  *Buffer;
+
+  //
+  // Fill the last character address to record array.
+  //
+  Len = strlen (s);
+  Buffer = malloc (Len * sizeof (int));
+  for (Index = 0; Index < Len; Index++){
+    Record[s[Index] - 'a'] = Index;
+
+  }
+  //
+  // If the the last character address equals index, 
+  // inidcate all of the characters are in this partition. 
+  //
+  Cnt   = 0;
+  Start = 0;
+  End   = 0;
+  for (Index = 0; Index < Len; Index++) {
+    if (End < Record[s[Index] - 'a']) {
+      End = Record[s[Index] - 'a'];
+    }
+    if (End == Index) {
+      Buffer[Cnt++] = End - Start + 1;
+      Start = End + 1;
+    }    
+  }
+
   *returnSize = Cnt;
   return Buffer;
 }
