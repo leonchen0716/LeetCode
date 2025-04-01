@@ -60,7 +60,10 @@ long long mostPoints(int** questions, int questionsSize, int* questionsColSize) 
    
   return Dp[0];
 #endif 
-
+  //
+  //  Runtime 1 ms      Beats  40.00%
+  //  Memory  40.62 MB  Beats  60.00%     
+  //
   long long  *Dp;
   int        Index;
   long long  Answer;
@@ -75,7 +78,7 @@ long long mostPoints(int** questions, int questionsSize, int* questionsColSize) 
     Dp[Index] = Max;
     Dp[Index] += questions[Index][0];
     if (Index + questions[Index][1] + 1 < questionsSize) {
-      Dp[Index + questions[Index][1] + 1] = MAX (Max, MAX (Dp[Index], Dp[Index + questions[Index][1] + 1]));
+      Dp[Index + questions[Index][1] + 1] = MAX (Dp[Index], Dp[Index + questions[Index][1] + 1]);
     }
     Answer = MAX(Dp[Index], Answer);
   }
