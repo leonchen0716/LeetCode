@@ -10,22 +10,35 @@ void
 GetMaxLeftMinRight (int* nums, int numsSize, int *MaxLeft, int *MinRight) {
   int Left;
   int Right;
-  int MaxDiff;  
+  int MaxLeftValue;  
+  int MaxDiff;
 
-  MaxDiff = INT_MIN;
-  if (numsSize == 2) {
-    *MaxLeft  = 0;
-    *MinRight = 1;
-  }
-  for (Left = 0; Left < numsSize - 1; Left++) {
-    for (Right = numsSize - 1; Right > Left; Right--) {
-      if (MaxDiff < nums[Left] - nums[Right]) {
-        MaxDiff = nums[Left] - nums[Right];
-        *MaxLeft  = Left;
-        *MinRight = Right;
-      } 
+  Left          = 0; 
+  MaxLeftValue  = nums[Left];
+  for (Index = 1; Index < numsSize; Index++) {
+    if (MaxDiff < MaxLeft - nums[Index]) {
+      MaxDiff = MaxLeft - nums[Index];
+      Right   = Index;
+    }
+    if (MaxLeft < nums[Index]) {
+       if (Left < Right) {
+        MaxLeftValue  = nums[Left];
+      }    
+      Left          = Index;
+ 
     }
   }
+  
+
+//  for (Left = 0; Left < numsSize - 1; Left++) {
+//    for (Right = Left + 1; Right < numsSize; Right++) {
+//      if (MaxDiff < nums[Left] - nums[Right]) {
+//        MaxDiff = nums[Left] - nums[Right];
+//        *MaxLeft  = Left;
+//        *MinRight = Right;
+//      } 
+//    }
+//  }
 } 
 // 
 // You are given a 0-indexed integer array nums.
@@ -47,15 +60,11 @@ long long maximumTripletValue(int* nums, int numsSize) {
   int         MaxLeftIndex;
   int         MinRightIndex;
   long long   MaxValue; 
-  long long   LeftValue;
-  long long   RightValue;
   long long   LeftSubRight;
   int         Index;
   
   GetMaxLeftMinRight (nums, numsSize - 1, &MaxLeftIndex, &MinRightIndex);
-  LeftValue    = nums[MaxLeftIndex];
-  RightValue   = nums[MinRightIndex];   
-  LeftSubRight = LeftValue - RightValue;
+  LeftSubRight = (long long)nums[MaxLeftIndex] - (long long)nums[MinRightIndex];
   if (LeftSubRight <= 0) {
     return 0;
   }  
@@ -67,10 +76,8 @@ long long maximumTripletValue(int* nums, int numsSize) {
       MaxValue = nums[Index];
     }
     if (Index - 1 <= MinRightIndex) {
-      GetMaxLeftMinRight (nums, Index, &MaxLeftIndex, &MinRightIndex);
-      LeftValue  = nums[MaxLeftIndex];
-      RightValue = nums[MinRightIndex];   
-      LeftSubRight = LeftValue - RightValue;   
+      GetMaxLeftMinRight (nums, Index, &MaxLeftIndex, &MinRightIndex); 
+      LeftSubRight = (long long)nums[MaxLeftIndex] - (long long)nums[MinRightIndex];   
     }
     if (MaxResult < MaxValue * LeftSubRight) {
       MaxResult = MaxValue * LeftSubRight;
