@@ -161,8 +161,8 @@ long long maximumTripletValue(int* nums, int numsSize) {
 long long maximumTripletValue(int* nums, int numsSize) {
   long long Result;
   int       Index;
-  long long MaxA;
-  long long MaxAB;
+  int       MaxA;
+  int       MaxAB;
   
   //
   // Refer to https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/solutions/6581840/maximum-value-of-an-ordered-triplet-i/?envType=daily-question&envId=2025-04-02
@@ -173,9 +173,15 @@ long long maximumTripletValue(int* nums, int numsSize) {
   MaxA     = 0;
   MaxAB    = 0;
   for (Index = 0; Index < numsSize; Index++) {
-    Result = MAX (Result, MaxAB * (long long)nums[Index]);
-    MaxAB  = MAX (MaxAB, MaxA - nums[Index]);
-    MaxA   = MAX (MaxA, nums[Index]);
+    if (Result < (long long)MaxAB * (long long)nums[Index]) {
+      Result = (long long)MaxAB * (long long)nums[Index];
+    }
+    if (MaxAB < MaxA - nums[Index]) {
+      MaxAB = MaxA - nums[Index];
+    }
+    if (MaxA < nums[Index]) {
+      MaxA = nums[Index];
+    }
   }
   return Result; 
 }
