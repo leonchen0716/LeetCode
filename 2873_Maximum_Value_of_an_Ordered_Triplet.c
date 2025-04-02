@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
-
+#if 0
 void
 GetMaxLeftMinRight (int* nums, int numsSize, int *MaxLeft, int *MinRight) {
   int Left;
@@ -85,6 +85,60 @@ long long maximumTripletValue(int* nums, int numsSize) {
   } 
   
   return MaxResult; 
+}
+#endif 
+
+// 
+// You are given a 0-indexed integer array nums.
+// 
+// Return the maximum value over all triplets of indices (i, j, k) such that i < j < k. If all such triplets have a negative value, return 0.
+// 
+// The value of a triplet of indices (i, j, k) is equal to (nums[i] - nums[j]) * nums[k].
+// 
+// Constraints:
+// 
+// 3 <= nums.length <= 100
+// 1 <= nums[i] <= 10^6
+//
+// Runtime 0    ms  Beats  100.00%
+// Memory  8.99 MB  Beats  19.77%
+//
+long long maximumTripletValue(int* nums, int numsSize) {
+  long long Result;
+  long long Value;
+  int       Left;
+  int       Right;
+  int       LeftMax;
+  int       RightMax;
+  int       PreLeft;
+  
+  Result   = 0;
+  RightMax = nums[numsSize - 1];
+  PreLeft  = numsSize;
+  for (Right = numsSize - 1; Right > 1; Right--) {    
+    if (RightMax < nums[Right]) {
+      RightMax = nums[Right];
+    } else {
+      //
+      // Skip value doesn't change case to improve performance.
+      //
+      if (PreLeft < Right) {
+        continue; 
+      }
+    }
+    LeftMax = nums[0];
+    for (Left = 1; Left < Right; Left++) {
+      Value = (long long)(LeftMax - nums[Left]) * (long long)RightMax;
+      if (Result < Value) {        
+        Result = Value;
+        PreLeft = Left;
+      }
+      if (LeftMax < nums[Left]) {
+        LeftMax = nums[Left];
+      }
+    }    
+  }   
+  return Result;
 }
 
 int
