@@ -87,7 +87,7 @@ long long maximumTripletValue(int* nums, int numsSize) {
   return MaxResult; 
 }
 #endif 
-
+#if 0
 // 
 // You are given a 0-indexed integer array nums.
 // 
@@ -139,6 +139,45 @@ long long maximumTripletValue(int* nums, int numsSize) {
     }    
   }   
   return Result;
+}
+#endif
+
+#define MAX(a,b) ((a) > (b)) ? (a) : (b)
+// 
+// You are given a 0-indexed integer array nums.
+// 
+// Return the maximum value over all triplets of indices (i, j, k) such that i < j < k. If all such triplets have a negative value, return 0.
+// 
+// The value of a triplet of indices (i, j, k) is equal to (nums[i] - nums[j]) * nums[k].
+// 
+// Constraints:
+// 
+// 3 <= nums.length <= 100
+// 1 <= nums[i] <= 10^6
+//
+// Runtime 0    ms  Beats  100.00%
+// Memory  8.99 MB  Beats  19.77%
+//
+long long maximumTripletValue(int* nums, int numsSize) {
+  long long Result;
+  int       Index;
+  long long MaxA;
+  long long MaxAB;
+  
+  //
+  // Refer to https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/solutions/6581840/maximum-value-of-an-ordered-triplet-i/?envType=daily-question&envId=2025-04-02
+  // and use method 4 to implement solution.
+  //
+  
+  Result   = 0;
+  MaxA     = 0;
+  MaxAB    = 0;
+  for (Index = 0; Index < numsSize; Index++) {
+    Result = MAX (Result, MaxAB * (long long)nums[Index]);
+    MaxAB  = MAX (MaxAB, MaxA - nums[Index]);
+    MaxA   = MAX (MaxA, nums[Index]);
+  }
+  return Result; 
 }
 
 int
