@@ -164,6 +164,15 @@ long long goodTriplets(int* nums1, int nums1Size, int* nums2, int nums2Size) {
   for (Index = 0; Index < nums1Size - 1; Index++) {
     Mid = PosNum2[nums1[Index]];
     LeftSmall = GetSum (BIT, Mid);
+    //
+    // In the middle, We have all nums1Size - 1 (not include middle) members.
+    // some are larger than middle and some are smaller than middle.
+    // Now, we know:
+    // LeftSmall          -> we have index members and only LeftSmall members is smaller than nums1[Index] (Mid Index).
+    // Index - LeftSmall  -> we have index members and only Index - LeftSmall members is larger than than nums1[Index](Mid Index).
+    // Now, we are in Mid index. We have nums1Size - 1 - Mid possible members. But we already found (Index - LeftSmall) larger than
+    // in left. Therefore, we can use "nums1Size - 1 - Mid - (Index - LeftSmall)" to get RightLarge.
+    //
     RightLarge = nums1Size - 1 - Mid - (Index - LeftSmall);
     Result += (long long)LeftSmall * (long long)RightLarge;
     InitItem (BIT, nums1Size, Mid, 1);
