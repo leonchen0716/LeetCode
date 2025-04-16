@@ -57,11 +57,11 @@ void FreeHash (void) {
 // 
 // 1 <= nums.length <= 10^5
 // 1 <= nums[i], k <= 10^9 
-
-Runtime  119   ms  Beats  100.00%
-Memory   48.60 MB  Beats  100.00%
-
 // 
+// Runtime  119   ms  Beats  100.00%
+// Memory   48.60 MB  Beats  100.00%
+// 
+//  
 long long countGood(int* nums, int numsSize, int k) {
   long long   Result;
   int         Count;
