@@ -4,6 +4,7 @@
 
 
 #define SWAP(x,y) {int t; t = x; x = y; y = t;}
+#define SWAP_CHAR(x,y) {char *t; t = x; x = y; y = t;}
 
 void
 CharToArray (
@@ -43,8 +44,11 @@ CharToArray (
 // 4. Swap Current and Next (Current <---> Next).
 // 5. Finally, free Next and return Current.
 //
-char * countAndSay(int n){
+// Runtime  0    ms  Beats  100.00%
+// Memory   8.29 MB  Beats  93.01%
+//
 
+char * countAndSay(int n){
   char *Current;
   char *Next;
   int  CurrentBase;
@@ -62,17 +66,13 @@ char * countAndSay(int n){
   }
   NextBase    = 0x10;
   Next = (char *)malloc (NextBase);
-  for (Index = 2; Index < n +1; Index++) {
+  for (Index = 2; Index <= n ; Index++) {
     if ((strlen (Current) * 2 - 1) > NextBase) {
       NextBase *= 2;
-      Temp = Next;
-      Next = malloc (NextBase);
-      free (Temp);
+      Next = realloc (Next, NextBase);
     }
     CharToArray (Current, Next);
-    Temp = Next;
-    Next = Current;
-    Current = Temp;
+    SWAP_CHAR (Current, Next);
     SWAP (CurrentBase, NextBase);
   }
   free (Next);
@@ -83,5 +83,19 @@ main (
   void
   )
 {
-  printf ("The countAndSay(3) is %s\n", countAndSay(3));
+  char  *Result;
+
+  Result = countAndSay(3);
+  if (strcmp (Result, "21") == 0) {
+    printf ("The countAndSay(3) is 21 and result is passed\n");
+  } else {
+    printf ("The countAndSay(3) expected result is 21 but result is %s. The Result is failed.\n", Result);
+  }
+
+  Result = countAndSay(4);
+  if (strcmp (Result, "1211") == 0) {
+    printf ("The countAndSay(4) is 1211 and result is passed\n");
+  } else {
+    printf ("The countAndSay(4) expected result is 1211 but result is %s. The Result is failed.\n", Result);
+  }
 }
