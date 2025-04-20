@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include "uthash.h"
-
+#if 0
 typedef struct {
   int            Id;
   int            Count;
@@ -62,6 +62,10 @@ int numRabbits(int* answers, int answersSize) {
   int         Result;
   HASH_DATA   *Data;
 
+  //
+  // if rabbit say has n same color, once find n + 1 rabbits say has n same color. the minima is n + 1 rabbits.
+  // However, the n + rabbit say has n rabbit has same color, it should hasa (n + 1) + (n + 1) rabbits.
+  //
   t      = NULL;
   Result = 0;
   for (Index = 0; Index < answersSize; Index++) {
@@ -83,6 +87,48 @@ int numRabbits(int* answers, int answersSize) {
   }
   return Result;
 }
+#endif
+//
+// There is a forest with an unknown number of rabbits. We asked n rabbits
+// "How many rabbits have the same color as you?" and collected the answers
+// in an integer array answers where answers[i] is the answer of the ith rabbit.
+//
+// Given the array answers, return the minimum number of rabbits that could be in the forest.
+//
+// Constraints:
+//
+// 1 <= answers.length <= 1000
+// 0 <= answers[i] < 1000
+//
+// Runtime 0 ms     Beats  100.00%
+// Memory  8.48 MB  Beats  62.50%
+//
+//
+int numRabbits(int* answers, int answersSize) {
+  int         Index;
+  int         Result;
+  int         Record[1000] = {0};
+
+  //
+  // if rabbit say has n same color, once find n + 1 rabbits say has n same color. the minima is n + 1 rabbits.
+  // However, the n + 2 rabbits say has n rabbit has same color, it should has (n + 1) + (n + 1) rabbits because this
+  // rabbit must be another color.
+  //
+  // Accoding to contraints, using hash table seems using too much memory. just using array to establish map table is enough.
+  //
+  Result = 0;
+  for (Index = 0; Index < answersSize; Index++) {
+    if (Record[answers[Index]] == 0) {
+      Result += answers[Index] + 1;
+    }
+    Record[answers[Index]]++;
+    if (Record[answers[Index]] >= answers[Index] + 1) {
+      Record[answers[Index]] = 0;
+    }
+  }
+  return Result;
+}
+
 int
 main (
   void
