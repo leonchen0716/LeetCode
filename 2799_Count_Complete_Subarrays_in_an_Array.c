@@ -34,6 +34,12 @@ int countCompleteSubarrays(int* nums, int numsSize) {
   int    Result;
 
   //
+  // Clarify the difference between two pointer and sliding window algorithm.
+  // Refer to https://leetcode.com/discuss/post/1656171/difference-between-sliding-window-and-tw-mcxo/
+  // This solution uses sliding window method not two pointer.
+  //
+
+  //
   // Get total number of distinct value.
   //
   Total = 0;
@@ -46,7 +52,7 @@ int countCompleteSubarrays(int* nums, int numsSize) {
   memset (Record, 0, 2001 * sizeof (int));
 
   //
-  // Using two pointer to get the subarray (between left to right) the
+  // Using sliding window algorithm to get the subarray (between left to right) the
   // number of distinct value is same with whole array.
   // 1. left and right from 0 and increase right.
   // 2. Once we find subarray index a to index b, the array size is c. it must have
