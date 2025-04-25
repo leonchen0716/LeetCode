@@ -7,6 +7,19 @@
 #include <stdint.h>
 #include "uthash.h"
 
+
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
 typedef struct {
   int            Id;
   int            Count;
@@ -146,8 +159,24 @@ long long countInterestingSubarrays(int* nums, int numsSize, int modulo, int k) 
   int         Find;
   HASH_DATA   *Data;
   int         Index;
-
-
+  //
+  // for example: (modulo is 3 and k is 2)
+  // from
+  // [1, 2, 4, 5, 8, 5, 11, 7, 14, 4]
+  // to
+  // [0, 1, 0, 1, 1, 1, 1, 0, 1, 0]
+  //
+  // Total is 17.
+  // 0 - 3, 0 - 6, 0 - 7 is for ModValue == k (3)
+  // For "Result += (long long)Data->Count;"
+  // 1 - 3 (Find is 0)
+  // 2 - 4, 3 - 4 (Find is 1)
+  // 4 - 5 (Find is 2)
+  // 1 - 6, 5 - 6 (Find is 0)
+  // 1 - 7, 5 - 7 (Find is 0)
+  // 2 - 8, 3 - 8, 6 - 8 (Find is 1)
+  // 2 - 9, 3 - 9, 6 - 9 (Find is 1)
+  //
   for (Index = 0; Index < numsSize; Index++) {
     if (nums[Index] % modulo == k) {
       nums[Index] = 1;
@@ -155,8 +184,8 @@ long long countInterestingSubarrays(int* nums, int numsSize, int modulo, int k) 
       nums[Index] = 0;
     }
   }
-  t      = NULL;
 
+  t      = NULL;
   Result = 0;
   Total  = 0;
   for (Index = 0; Index < numsSize; Index++) {
@@ -193,6 +222,7 @@ main (
   long long   Result;
   int         Logs1[3] =   {3,2,4};
   int         Logs2[4] =   {3,1,9,6};
+  int         Logs3[10] =   {1, 2, 4, 5, 8, 5, 11, 7, 14, 4};
   //
   // Example 1:
   //
@@ -236,6 +266,13 @@ main (
     printf ("The countGood is 2 and result is passed.\n");
   } else {
     printf ("The countGood is 2 but the result is %lld so it is failed.\n", Result);
+  }
+
+   Result = countInterestingSubarrays (Logs3, sizeof (Logs3) / sizeof (int), 3, 2);
+  if (Result == 17) {
+    printf ("The countGood is 17 and result is passed.\n");
+  } else {
+    printf ("The countGood is 17 but the result is %lld so it is failed.\n", Result);
   }
 
 }
