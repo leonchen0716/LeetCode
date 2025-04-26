@@ -19,6 +19,7 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
+#if 0
 //
 // You are given an integer array nums and two integers minK and maxK.
 //
@@ -108,7 +109,61 @@ long long countSubarrays(int* nums, int numsSize, int minK, int maxK) {
 
   return Result;
 }
-
+#endif
+//
+// You are given an integer array nums and two integers minK and maxK.
+//
+// A fixed-bound subarray of nums is a subarray that satisfies the following conditions:
+//
+// The minimum value in the subarray is equal to minK.
+// The maximum value in the subarray is equal to maxK.
+// Return the number of fixed-bound subarrays.
+//
+// A subarray is a contiguous part of an array.
+//
+// Constraints:
+//
+//  2 <= nums.length <= 10^5
+//  1 <= nums[i], minK, maxK <= 10^6
+//
+// Runtime 0     ms    Beats  100.00%
+// Memory  15.85 MB    Beats  27.27%
+//
+long long countSubarrays(int* nums, int numsSize, int minK, int maxK) {
+  long long Result;
+  int       MinIndex;
+  int       MaxIndex;
+  int       MinValidIndex;
+  int       InvalidIndex;
+  int       Index;
+  //
+  // The score of my origial isn't goot in all of solutions.
+  // Check other solution, I found we needn't count the mink and maxk number,
+  // instead, we just need remember the max index of the them.
+  // When we have these information, we can use min of them, and not in region index
+  // to clacluate the count of subarray from left side do reduce extra effort to get not in region index
+  //
+  Result       = 0;
+  MinIndex     = -1;
+  MaxIndex     = -1;
+  InvalidIndex = -1;
+  for (Index = 0; Index < numsSize; Index++) {
+    if (nums[Index] < minK || nums[Index] > maxK) {
+      InvalidIndex = Index;
+    }
+    if (nums[Index] == minK) {
+      MinIndex =  Index;
+    }
+    if (nums[Index] == maxK) {
+      MaxIndex =  Index;
+    }
+    MinValidIndex = MinIndex < MaxIndex ? MinIndex : MaxIndex;
+    if (MinValidIndex > InvalidIndex) {
+      Result += MinValidIndex - InvalidIndex;
+    }
+  }
+  return Result;
+}
 int
 main (
   void
