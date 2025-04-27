@@ -35,7 +35,9 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
-#define MOD 1000000009
+#define MOD 1000000007
+#define SWAP(a, b) {int    **Temp; Temp = a; a = b; b = Temp;}
+#if 0
 //
 // Your task is to calculate the number of paths you can take from the top-left cell (0, 0) to the bottom-right cell
 // (m - 1, n - 1) satisfying the following constraints:
@@ -89,6 +91,70 @@ int countPathsWithXorValue(int** grid, int gridSize, int* gridColSize, int k) {
     }
   }
   return  Record[0][0][0];
+}
+#endif
+//
+// Your task is to calculate the number of paths you can take from the top-left cell (0, 0) to the bottom-right cell
+// (m - 1, n - 1) satisfying the following constraints:
+//
+// You can either move to the right or down. Formally, from the cell (i, j) you may move to the cell (i, j + 1)
+// or to the cell (i + 1, j) if the target cell exists.
+// The XOR of all the numbers on the path must be equal to k.
+// Return the total number of such paths.
+//
+// Since the answer can be very large, return the result modulo 10^9 + 7.
+//
+// Constraints:
+//
+// 1 <= m == grid.length <= 300
+// 1 <= n == grid[r].length <= 300
+// 0 <= grid[r][c] < 16
+// 0 <= k < 16
+//
+// Runtime  49    ms  Beats  100.00%
+// Memory   16.40 MB  Beats  100.00%
+//
+//
+int countPathsWithXorValue(int** grid, int gridSize, int* gridColSize, int k) {
+  int    **Record;
+  int    **Next;
+  int    Row;
+  int    Col;
+  int    Index;
+  int    Current;
+  int    Value;
+
+  //
+  // Space improvement. Instead of using tree-dimension arrays.
+  // change to use two-dimension array for this.
+  //
+
+  Record = (int **)malloc ((*gridColSize + 1) *sizeof (int *));
+  Next   = (int **)malloc ((*gridColSize + 1) *sizeof (int *));
+  for (Col = 0; Col < *gridColSize + 1; Col++) {
+    Record[Col] = malloc (16 * sizeof (int));
+    Next[Col]   = malloc (16 * sizeof (int));
+    for (Index = 0; Index < 16; Index++) {
+      Record[Col][Index] = 0;
+      Next[Col][Index] = 0;
+    }
+  }
+
+
+  Record[*gridColSize - 1][grid[gridSize - 1][*gridColSize - 1] ^ k] = 1;
+  for (Row = gridSize - 1; Row >= 0; Row--) {
+    for (Col = *gridColSize - 1; Col >= 0; Col--) {
+      if (Row == gridSize - 1 && Col == *gridColSize - 1) {
+        continue;
+      }
+      for (Index = 0; Index < 16; Index++) {
+        Current = grid[Row][Col] ^ Index;
+        Record[Col][Index] = (Record[Col + 1][Current] + Next[Col][Current]) % MOD;
+      }
+    }
+    SWAP (Record, Next);
+  }
+  return  Next[0][0];
 }
 
 int
