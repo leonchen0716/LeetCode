@@ -25,6 +25,9 @@ int Cmp(const void *a, const void *b)
 //
 // 1 <= k <= nums.length <= 10^5
 // 1 <= nums[i] <= 10^9
+// Runtime  39     ms  Beats -%
+// Memory   17.86  MB  Beats -%
+//
 //
 bool isPossibleDivide(int* nums, int numsSize, int k) {
   int   Index;
@@ -32,7 +35,7 @@ bool isPossibleDivide(int* nums, int numsSize, int k) {
   int   Cnt;
   int   Start;
   int   End;
-
+  int  Freq;
 
   if (numsSize % k != 0) {
     return false;
@@ -45,7 +48,7 @@ bool isPossibleDivide(int* nums, int numsSize, int k) {
   //
   // Recrod the informtion to value - cnt information.
   //
-  Record = calloc (numsSize + 1, sizeof (PAIR));
+  Record = calloc (numsSize, sizeof (PAIR));
   Record[0].Value = nums[0];
   Record[0].Cnt   = 1;
   Cnt = 1;
@@ -63,20 +66,20 @@ bool isPossibleDivide(int* nums, int numsSize, int k) {
   // Check the information to make sure all of the sets are consecutive numbers
   //
   Start = 0;
-  for (Index = 0; Index < numsSize / k; Index++) {
+  for (Index = 0; Index < numsSize / k; Index += Freq) {
     while (Record[Start].Cnt == 0) {
       Start++;
     }
-    for (End = Start; End < Start + k ; End++) {
-      if (End != Start) {
-        if (Record[End].Value - Record[End - 1].Value != 1 ||
-            Record[End].Cnt <= 0) {
-          return false;
-        }
+    Freq = Record[Start].Cnt;
+    Record[Start].Cnt = 0;
+    for (End = Start + 1; End < Start + k ; End++) {
+      if (Record[End].Cnt < Freq || Record[End].Value - Record[End - 1].Value != 1) {
+        return false;
       }
-      Record[End].Cnt--;
-     }
+      Record[End].Cnt -= Freq;
+    }
   }
+
   return true;
 }
 
