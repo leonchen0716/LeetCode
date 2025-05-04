@@ -7,6 +7,9 @@
 #include <stdint.h>
 #include "uthash.h"
 
+
+
+#if 0
 int GetNum (int Num) {
   int Result;
   int Index;
@@ -59,6 +62,81 @@ int numEquivDominoPairs(int** dominoes, int dominoesSize, int* dominoesColSize) 
       }
     }
   }
+  return Result;
+}
+#endif
+
+typedef struct {
+  int            Id;
+  int            Count;
+  UT_hash_handle hh;
+} HASH_DATA;
+
+HASH_DATA    *t;
+
+HASH_DATA *FindValue (int Value) {
+    HASH_DATA     *Data;
+    HASH_FIND_INT(t, &Value, Data);
+    return Data;
+}
+
+HASH_DATA * AddValue (int Value) {
+
+  if(FindValue(Value) == NULL){
+     HASH_DATA *Data = (HASH_DATA *)malloc (sizeof(HASH_DATA));
+     Data->Id    = Value;
+     Data->Count = 1;
+     HASH_ADD_INT(t, Id, Data);
+     return Data;
+  }
+  return NULL;
+}
+
+void FreeHash (void) {
+  HASH_DATA   *Data;
+  HASH_DATA   *Temp;
+
+  HASH_ITER(hh, t, Data, Temp) {
+    HASH_DEL(t, Data);
+    free(Data);
+  }
+}
+
+//
+// Given a list of dominoes, dominoes[i] = [a, b] is equivalent to dominoes[j] = [c, d] if and only if either (a == c and b == d),
+//   or (a == d and b == c) - that is, one domino can be rotated to be equal to another domino.
+//
+// Return the number of pairs (i, j) for which 0 <= i < j < dominoes.length, and dominoes[i] is equivalent to dominoes[j].
+//
+// Constraints:
+//
+// 1 <= dominoes.length <= 4 * 10^4
+// dominoes[i].length == 2
+// 1 <= dominoes[i][j] <= 9
+
+int numEquivDominoPairs(int** dominoes, int dominoesSize, int* dominoesColSize) {
+  int       Row;
+  int       Result;
+  int       Value;
+  HASH_DATA *Data;
+
+  t = NULL;
+  Result = 0;
+  for (Row = 0; Row < dominoesSize; Row++) {
+    if (dominoes[Row][0] >= dominoes[Row][1]) {
+      Value = dominoes[Row][0] * 10 + dominoes[Row][1];
+    } else {
+      Value = dominoes[Row][1] * 10 + dominoes[Row][0];
+    }
+    Data = FindValue (Value);
+    if (Data == NULL) {
+      AddValue (Value);
+    } else {
+      Result += Data->Count;
+      Data->Count++;
+    }
+  }
+
   return Result;
 }
 
