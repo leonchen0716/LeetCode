@@ -29,13 +29,18 @@ typedef struct {
 
 
 void AddHeap (HEAP    *Heap, NODE *Node) {
-   int Child;
-   int Parent;
+   int   Child;
+   int   Parent;
+   NODE  *TempNode;
 
    if (Heap->Size == 0) {
      memcpy (&Heap->Heap[0], Node, sizeof (NODE));
      Heap->Size++;
      return;
+   }
+   if (Heap->Size == Heap->Capacity) {
+     Heap->Capacity *= 2;
+     Heap->Heap = realloc (Heap->Heap, Heap->Capacity * sizeof(NODE));
    }
    //
    // Add Min heap
@@ -130,14 +135,12 @@ int minTimeToReach(int** moveTime, int moveTimeSize, int* moveTimeColSize) {
   int          Col;
   int          Index;
   HEAP         Heap;
-  NODE         Node;
-  NODE         *CurrentNode;
+  NODE         Node = {0};
   int          X;
   int          Y;
   int          NewX;
   int          NewY;
   int          CurrentTime;
-  int          WaitTime;
   int          NewTime;
   COORDINATE   Help[4] = {{1,0}, {-1,0}, {0,1}, {0,-1}};
   //
@@ -158,22 +161,19 @@ int minTimeToReach(int** moveTime, int moveTimeSize, int* moveTimeColSize) {
    }
   }
 
-  HeapCreate (&Heap, moveTimeSize * moveTimeColSize[0] * 4);
+  HeapCreate (&Heap, moveTimeSize * moveTimeColSize[0]);
   Result[0][0] = 0;
-  Node.Row = 0;
-  Node.Col = 0;
-  Node.Value = 0;
   AddHeap (&Heap, &Node);
 
   while (Heap.Size > 0) {
-    CurrentNode = &Heap.Heap[0];
-    X = CurrentNode->Row;
-    Y = CurrentNode->Col;
-    CurrentTime = CurrentNode->Value;
+    memcpy (&Node, &Heap.Heap[0], sizeof(NODE));
     DeleteHeap (&Heap);
-    if (X == moveTimeSize - 1 && Y == moveTimeColSize[0] - 1) {
+    if (Node.Row == moveTimeSize - 1 && Node.Col == moveTimeColSize[0] - 1) {
       break;
     }
+    X           = Node.Row;
+    Y           = Node.Col;
+    CurrentTime = Node.Value;
     for (Index = 0; Index < 4; Index++) {
       NewX = X + Help[Index].Row;
       NewY = Y + Help[Index].Col;
@@ -181,13 +181,12 @@ int minTimeToReach(int** moveTime, int moveTimeSize, int* moveTimeColSize) {
           NewY < 0 || NewY >= moveTimeColSize[0]) {
         continue;
       }
-      WaitTime = MAX (moveTime[NewX][NewY] - CurrentTime, 0);
-      NewTime = CurrentTime + WaitTime + 1;
+      NewTime = MAX (moveTime[NewX][NewY], CurrentTime) + 1;
       if (Result[NewX][NewY] > NewTime) {
         Result[NewX][NewY] = NewTime;
-        Node.Row   = NewX;
-        Node.Col   = NewY;
-        Node.Value = NewTime;
+        Node.Row           = NewX;
+        Node.Col           = NewY;
+        Node.Value         = NewTime;
         AddHeap (&Heap, &Node);
       }
     }
