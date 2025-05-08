@@ -28,6 +28,27 @@ typedef struct {
   int   Capacity;
 } HEAP;
 
+//
+// return value == 1,  Node1 >  Node2
+// return value == -1, Node1 <  Node2
+// return value == 0,  Node1 == Node2
+//
+int CompareNode (NODE *Node1, NODE *Node2) {
+  if (Node1->Value > Node2->Value) {
+    return 1;
+  }
+  if (Node1->Value < Node2->Value) {
+    return -1;
+  }
+  if (Node1->StepCost > Node2->StepCost) {
+    return 1;
+  }
+  if (Node1->StepCost < Node2->StepCost) {
+    return -1;
+  }
+  return 0;
+}
+
 
 void AddHeap (HEAP    *Heap, NODE *Node) {
    int   Child;
@@ -49,7 +70,7 @@ void AddHeap (HEAP    *Heap, NODE *Node) {
    Child = Heap->Size;
    while (true) {
      Parent = (Child - 1) / 2;
-     if (Node->Value < Heap->Heap[Parent].Value) {
+       if (CompareNode (&Heap->Heap[Parent], Node) == 1) {
        memcpy (&Heap->Heap[Child], &Heap->Heap[Parent], sizeof (NODE));
        if (Child == 0) {
          break;
@@ -88,11 +109,11 @@ void DeleteHeap (HEAP    *Heap) {
     Child = Parent * 2 + 1;
     if (Child < Heap->Size) {
       if (Child + 1 < Heap->Size) {
-        if (Heap->Heap[Child + 1].Value <  Heap->Heap[Child].Value) {
+        if (CompareNode (&Heap->Heap[Child], &Heap->Heap[Child + 1]) == 1) {
           Child++;
         }
       }
-      if (Heap->Heap[Child].Value < Heap->Heap[Parent].Value) {
+      if (CompareNode (&Heap->Heap[Parent], &Heap->Heap[Child]) == 1) {
         memcpy (&Node,               &Heap->Heap[Child],  sizeof (NODE));
         memcpy (&Heap->Heap[Child],  &Heap->Heap[Parent], sizeof (NODE));
         memcpy (&Heap->Heap[Parent], &Node,               sizeof (NODE));
