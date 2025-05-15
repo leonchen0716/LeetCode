@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include "uthash.h"
+//#include "uthash.h"
 
 
 
@@ -22,6 +22,99 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
+
+void
+PrintArrayL (long long *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3lld", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+
+PrintTwoDimensionalArray (long long  ** matrix, int matrixSize, int matrixColSize) {
+
+  int Row;
+  int Col;
+
+  printf ("\n");
+  for (Row = 0; Row < matrixSize; Row++) {
+    for (Col = 0; Col < matrixColSize; Col++) {
+       printf ("  %3lld", matrix [Row][Col]);
+    }
+    printf ("\n");
+  }
+  printf ("\n");
+
+}
+
+
+#define  MOD 1000000007
+
+long long ** CreateMap (void) {
+  int         Index;
+  long long   **Buffer;
+
+  Buffer = malloc (26 * sizeof(long long *));
+  for (Index = 0; Index < 26; Index++) {
+    Buffer[Index] = calloc (26, sizeof(long long));
+  }
+  return Buffer;
+}
+
+void FreeMap (long long **Map) {
+  int         Index;
+
+  for (Index = 0; Index < 26; Index++) {
+    free(Map[Index]);
+  }
+  free (Map);
+}
+
+long long **Multiply (long long  **Mat1, long long  **Mat2) {
+  long long  **Record;
+  int        i, j, k;
+
+  Record = CreateMap ();
+  for (i = 0; i < 26; i++) {
+    for (k = 0; k < 26; k++) {
+      if (Mat1[i][k] == 0) {
+        continue;
+      }
+      for (j = 0; j < 26; j++) {
+        Record[i][j] = (Record[i][j] + Mat1[i][k] * Mat2[k][j]) % MOD;
+      }
+    }
+  }
+  return Record;
+}
+
+
+long long ** QuickMul (long long  **Mat, int t) {
+  long long  **Record;
+  int        Row;
+  int        Col;
+
+  Record = CreateMap ();
+  for (Row = 0; Row < 26; Row++) {
+    Record[Row][Row]= 1L;
+  }
+  while (t != 0) {
+    if ((t & 1) == 1) {
+      Record = Multiply (Record, Mat);
+    }
+    Mat = Multiply (Mat, Mat);
+    t >>= 1;
+  }
+  return Record;
+}
+
+
+
 //
 //
 // You are given a string s consisting of lowercase English letters, an integer t representing the
@@ -46,49 +139,58 @@ PrintArray (int *matrix, int Size) {
 // nums.length == 26
 // 1 <= nums[i] <= 25
 //
+// Runtime 111    ms  Beats  100.00%
+// Memory  51.55  MB  Beats
+ //
 int lengthAfterTransformations(char* s, int t, int* nums, int numsSize) {
-  int  *Cnt;
-  int  *Temp;
+  long long   *Cnt;
+  long long  *NewCnt;
   int  Index;
   int  NIndex;
   int  Offset;
-  int  Times;
   int  Mod = 1000000007;
-  long long  Result;
+  long long  Res;
+  long long  **Record;
+  long long  **Result;
 
+  //
+  // refer to https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/solutions/6742692/complete-walkthrough-matrix-exponentiati-eiuw/
+  //
+  Record = CreateMap ();
+  for (Index = 0; Index < 26; Index++) {
+    for (NIndex  = 0; NIndex < nums[Index]; NIndex++) {
+      Offset = (Index + 1 + NIndex) % 26;
+      Record[Index][Offset] = 1;
+    }
+  }
+//  PrintTwoDimensionalArray (Record, 26, 26);
+  Result = QuickMul (Record, t);
+//  PrintTwoDimensionalArray (Result, 26, 26);
   //
   // Using DP to resolve this problem.
   //
-  Cnt  = calloc (26, sizeof(int));
-  Temp = calloc (26,  sizeof(int));
+  Cnt  = calloc (26, sizeof(long long));
   //
   // calculate the count of every character.
   //
   for (Index = 0; s[Index] != 0; Index++) {
     Cnt[s[Index] - 'a']++;
   }
-
-  for (Times = 0; Times < t; Times++) {
-    memset (Temp, 0, 26 * sizeof(int));
-    //
-    // a -> b, b -> c, ......., y -> z, z->y
-    //
-    for (Index = 0; Index < 26; Index++) {
-      for (NIndex  = 0; NIndex < nums[Index]; NIndex++) {
-        Offset = (Index + 1 + NIndex) % 26;
-        Temp[Offset] = (Temp[Offset] + Cnt[Index]) % Mod;
-      }
-    }
-    SWAP_PTR (Cnt, Temp);
-  }
-  Result = 0;
-
+//  PrintArrayL (Cnt, 26);
+  NewCnt  = calloc (26, sizeof(long long));
   for (Index = 0; Index < 26; Index++) {
-    Result += Cnt[Index];
+    for (NIndex  = 0; NIndex < 26; NIndex++) {
+      NewCnt[NIndex] = (NewCnt[NIndex] + Cnt[Index] * Result[Index][NIndex]) % MOD;
+    }
   }
-  Result %= Mod;
 
-  return Result;
+  Res = 0;
+  for (Index = 0; Index < 26; Index++) {
+    Res += NewCnt[Index];
+  }
+  Res %= MOD;
+
+  return Res;
 }
 
 
