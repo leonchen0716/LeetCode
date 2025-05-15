@@ -12,10 +12,10 @@ PrintStr (char ** Strs, int Cnt) {
   int   Index;
 
   printf ("\n");
-  for (Index  = 0; Index < Cnt; Index++) {
+  for (Index  = 0; Index < Cnt - 1; Index++) {
     printf (" %s,", Strs[Index]);
   }
-  printf ("\n");
+  printf (" %s\n", Strs[Cnt - 1]);
 
 }
 
@@ -76,11 +76,11 @@ main (
 {
 
   int   Result;
-  char  **Word1;
+  char  *Word1[] = {"e","a","b"};
   int   Group1[] = {0,0,1};
-  char  **Word2;
+  char  *Word2[] = {"a","b","c","d"};
   int   Group2[] = {1,0,1,1};
-  char  **Word3;
+  char  *Word3[] = {"c"};
   int   Group3[] = {0};
   int   RetSize;
   char  **Buffer;
@@ -115,16 +115,7 @@ main (
   //
   printf ("\n\n");
 
-  Word1 = malloc (3 * sizeof (char *));
-  Word1[0] = malloc (2 * sizeof (char));
-  strcpy (Word1[0], "e");
-  Word1[1] = malloc (2 * sizeof (char));
-  strcpy (Word1[1], "a");
-  Word1[2] = malloc (2 * sizeof (char));
-  strcpy (Word1[2], "b");
-
-
-  Result1 = getLongestSubsequence (Word1, 3, Group1, sizeof(Group1) / sizeof(int), &RetSize);
+Result1 = getLongestSubsequence (Word1, sizeof(Word1) / sizeof(char *), Group1, sizeof(Group1) / sizeof(int), &RetSize);
   if (RetSize == 2 && strcmp (Result1[0], "e") == 0 && strcmp (Result1[1], "b") == 0) {
     printf ("The getLongestSubsequence result is passed and it is\n");
     PrintStr (Result1, RetSize);
@@ -133,13 +124,16 @@ main (
     PrintStr (Result1, RetSize);
   }
 
+  Result1 = getLongestSubsequence (Word2, sizeof(Word2) / sizeof(char *), Group2, sizeof(Group2) / sizeof(int), &RetSize);
+  if (RetSize == 3 && strcmp (Result1[0], "a") == 0 && strcmp (Result1[1], "b") == 0 && strcmp (Result1[2], "c") == 0) {
+    printf ("The getLongestSubsequence result is passed and it is\n");
+    PrintStr (Result1, RetSize);
+  } else {
+    printf ("The getLongestSubsequence result is failed and it is\n");
+    PrintStr (Result1, RetSize);
+  }
 
-
-  Word3 = malloc (1 * sizeof (char *));
-  Word3[0] = malloc (2 * sizeof (char));
-  strcpy (Word3[0], "c");
-
-  Result3 = getLongestSubsequence (Word3, 1, Group3, sizeof(Group3) / sizeof(int), &RetSize);
+  Result3 = getLongestSubsequence (Word3, sizeof(Word3) / sizeof(char *), Group3, sizeof(Group3) / sizeof(int), &RetSize);
   if (RetSize == 1 && strcmp (Result1[0], "c") == 0) {
     printf ("The getLongestSubsequence result is passed and it is\n");
     PrintStr (Result3, RetSize);
