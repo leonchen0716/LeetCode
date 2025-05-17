@@ -21,6 +21,9 @@
 // However, the value in the array only can be 0, 1 or 2. Maybe we can use
 // O (3n) or O(2n) even O (n) to implement this function.
 //
+// Runtime  0    ms  Beats  100.00%
+// Memory  10.04 MB  Beats  3.14%
+//
 void sortColors(int* nums, int numsSize){
   int  Low;
   int  Mid;
