@@ -18,6 +18,24 @@ PrintArray (int *matrix, int Size) {
 #define GREEN   2
 #define BLUE    3
 
+typedef struct {
+  int  Index;
+  int  Value;
+} MAP;
+
+void
+PrintMap (MAP *Map, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("Index is %d and Vaalue is %d\n", Map[Row].Index, Map[Row].Value);
+  }
+  printf ("\n");
+}
+
+
 void InitialStartValue (int m, int State, int PreColor, int *Records) {
   int   Color;
 
@@ -35,31 +53,29 @@ bool IsSupported (int Value1, int Value2, int m) {
   int  Index;
 
   for (Index = 0; Index < m ; Index++) {
-    if (((Value2 >> (2 * Index)) & 3) == 0) {
-      return false;
-    }
-  }
-//  printf ("The Value1=%d and Value2=%d compare result....", Value1, Value2);
-
-  for (Index = 0; Index < m ; Index++) {
     if (((Value1 >> (2 * Index)) & 3) == ((Value2 >> (2 * Index)) & 3)) {
-//      printf ("((Value1 >> (2 * m)) & 3) == ((Value2 >> (2 * m)) & 3) is %d == %d", ((Value1 >> (2 * Index)) & 3), ((Value2 >> (2 * Index)) & 3));
-//      printf ("false1, index is %d\n", Index);
       return false;
     }
   }
-  for (Index = 0; Index < m - 1; Index++) {
-    if (((Value2 >> (2 * (Index + 1))) & 3) == ((Value2 >> (2 * Index)) & 3)) {
-//       printf ("false2\n");
-      return false;
-    }
-  }
-//  printf ("true\n");
+
   return true;
-
-
 }
 
+void SetMapValueToZeor (MAP *Map, int Cnt) {
+  int   Index;
+
+  for (Index = 0; Index < Cnt; Index++) {
+    Map[Index].Value = 0;
+  }
+}
+
+void CopyMapValue (MAP *Dest, MAP *Src, int Cnt) {
+  int   Index;
+
+  for (Index = 0; Index < Cnt; Index++) {
+    Dest[Index].Value = Src[Index].Value;
+  }
+}
 
 //
 // You are given two integers m and n. Consider an m x n grid where each cell is initially white.
@@ -82,54 +98,79 @@ bool IsSupported (int Value1, int Value2, int m) {
 // n =
 // 159
 //
+// Runtime 118    ms   Beats  -%
+// Memory  113.09 MB   Beats  -%
+//
 int colorTheGrid(int m, int n) {
-
   int  *Records;
   int  *Temp;
+  MAP   *Map;
+  MAP   *TempMap;
   int   Index;
   int   Row;
   int   Col;
+  int   TotalCnt;
   int   Cnt;
   int   **Memo;
   long long   Result;
+  int   AllNotZero;
 
-  Cnt = 1;
+  TotalCnt = 1;
   for (Index = 0; Index < m; Index++) {
-    Cnt *= 4;
+    TotalCnt *= 4;
   }
-  Records = calloc (Cnt, sizeof(int));
-  Temp    = calloc (Cnt, sizeof(int));
+  Records = calloc (TotalCnt, sizeof(int));
 
   InitialStartValue (m, 0, 0, Records);
-
-
-  Memo = calloc (Cnt, sizeof(int *));
-  for (Index = 0; Index < Cnt; Index++) {
-    Memo[Index] = calloc (Cnt, sizeof(int));
+  AllNotZero = 0;
+  for (Index = 0; Index < TotalCnt; Index++) {
+    if (Records[Index] != 0) {
+      AllNotZero++;
+    }
+  }
+  //
+  // Using map to reduce check.
+  // if m = 5, the total count is 4 ^ 5 = 1024.
+  // But the valid color is only 48. Threfore only use valid
+  // map to do this to reduce unnecessary check.
+  //
+  Cnt = 0;
+  Map = malloc (AllNotZero * sizeof(MAP));
+  TempMap = malloc (AllNotZero * sizeof(MAP));
+  for (Index = 0; Index < TotalCnt; Index++) {
+    if (Records[Index] != 0) {
+      Map[Cnt].Index = Index;
+      Map[Cnt].Value = 1;
+      TempMap[Cnt].Index = Index;
+      TempMap[Cnt].Value = 1;
+      Cnt++;
+    }
+  }
+  Memo = calloc (TotalCnt, sizeof(int *));
+  for (Index = 0; Index < TotalCnt; Index++) {
+    Memo[Index] = calloc (TotalCnt, sizeof(int));
   }
   for (Index = 0; Index < Cnt; Index++) {
-    if (Records[Index] == 0) {
-      continue;
-    }
     for (Row = 0; Row < Cnt; Row++) {
-      if (IsSupported (Index, Row, m)) {
-        Memo[Row][Index] = 1;
+      if (IsSupported (Map[Index].Index, Map[Row].Index, m)) {
+        Memo[Map[Row].Index][Map[Index].Index] = 1;
       }
     }
   }
   for (Index = 1; Index < n; Index++) {
-    memset (Temp, 0, Cnt * sizeof(Cnt));
+    SetMapValueToZeor (TempMap, Cnt);
     for (Row = 0; Row < Cnt; Row++) {
       for (Col = 0; Col < Cnt; Col++) {
-        Temp[Row] += Records[Col] * Memo[Row][Col];
-        Temp[Row] = Temp[Row] % 1000000007;
+        TempMap[Row].Value += Map[Col].Value * Memo[Map[Row].Index][Map[Col].Index];
+        TempMap[Row].Value = TempMap[Row].Value % 1000000007;
       }
     }
-    memcpy (Records, Temp, Cnt * sizeof(int));
+    CopyMapValue (Map, TempMap, Cnt);
   }
+
   Result = 0;
   for (Index = 0; Index < Cnt; Index++) {
-    Result += Records[Index];
+    Result += Map[Index].Value;
   }
 
   return Result % 1000000007;
@@ -178,7 +219,6 @@ main (
   } else {
     printf ("The expected value of colorTheGrid (1, 2) is %d, but the value is %d. Test result is failed\n", 6, Res);
   }
-  Res = colorTheGrid (2, 1);
 
   Res = colorTheGrid (5, 5);
   if (Res == 580986) {
