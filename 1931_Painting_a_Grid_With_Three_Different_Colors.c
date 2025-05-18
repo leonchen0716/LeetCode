@@ -89,31 +89,24 @@ void CopyMapValue (MAP *Dest, MAP *Src, int Cnt) {
 // 1 <= m <= 5
 // 1 <= n <= 1000
 //
-// Time Limit Exceeded
-// 57 / 84 testcases passed
-// Last Executed Input
-// Use Testcase
-// m =
-// 5
-// n =
-// 159
+// Runtime  30   ms  Beats 100.00%
+// Memory   8.45 MB  Beats 100.00%
 //
-// Runtime 118    ms   Beats  -%
-// Memory  113.09 MB   Beats  -%
 //
 int colorTheGrid(int m, int n) {
-  int  *Records;
-  int  *Temp;
-  MAP   *Map;
-  MAP   *TempMap;
-  int   Index;
-  int   Row;
-  int   Col;
-  int   TotalCnt;
-  int   Cnt;
-  int   **Memo;
+  int         *Records;
+  MAP         *Map;
+  MAP         *TempMap;
+  int         Index;
+  int         Row;
+  int         Col;
+  int         TotalCnt;
+  int         TempCnt;
+  int         Cnt;
+  int         *ColCnt;
+  int         **Memo;
   long long   Result;
-  int   AllNotZero;
+  int         AllNotZero;
 
   TotalCnt = 1;
   for (Index = 0; Index < m; Index++) {
@@ -146,28 +139,44 @@ int colorTheGrid(int m, int n) {
       Cnt++;
     }
   }
-  Memo = calloc (TotalCnt, sizeof(int *));
-  for (Index = 0; Index < TotalCnt; Index++) {
-    Memo[Index] = calloc (TotalCnt, sizeof(int));
+
+  //
+  // Only record one transaction Column to prevent from unnecessary check.
+  //
+  Memo = calloc (Cnt, sizeof(int *));
+  for (Row = 0; Row < Cnt; Row++) {
+    Memo[Row] = calloc (Cnt, sizeof(int));
   }
-  for (Index = 0; Index < Cnt; Index++) {
-    for (Row = 0; Row < Cnt; Row++) {
-      if (IsSupported (Map[Index].Index, Map[Row].Index, m)) {
-        Memo[Map[Row].Index][Map[Index].Index] = 1;
+  ColCnt = calloc (Cnt, sizeof(int));
+
+  //
+  // Record the Row number in Memo[Row][xxxx] which theMap[Row] will convert to
+  //
+  for (Row = 0; Row < Cnt; Row++) {
+    TempCnt = 0;
+    for (Col = 0; Col < Cnt; Col++) {
+      if (IsSupported (Map[Row].Index, Map[Col].Index, m)) {
+        Memo[Row][TempCnt] = Col;
+        TempCnt++;
       }
     }
+    ColCnt[Row] = TempCnt;
   }
+
+  //
+  // Every transaction, use the Map to calculate the result and store it in TempMap.
+  // And then, store the result from TempMap to Map.
+  //
   for (Index = 1; Index < n; Index++) {
     SetMapValueToZeor (TempMap, Cnt);
     for (Row = 0; Row < Cnt; Row++) {
-      for (Col = 0; Col < Cnt; Col++) {
-        TempMap[Row].Value += Map[Col].Value * Memo[Map[Row].Index][Map[Col].Index];
-        TempMap[Row].Value = TempMap[Row].Value % 1000000007;
+      for (Col = 0; Col < ColCnt[Row]; Col++) {
+        TempMap[Memo[Row][Col]].Value += Map[Row].Value;
+        TempMap[Memo[Row][Col]].Value = TempMap[Memo[Row][Col]].Value % 1000000007;
       }
     }
     CopyMapValue (Map, TempMap, Cnt);
   }
-
   Result = 0;
   for (Index = 0; Index < Cnt; Index++) {
     Result += Map[Index].Value;
@@ -224,7 +233,7 @@ main (
   if (Res == 580986) {
     printf ("The value of colorTheGrid (5, 5) is %d. Test result is passed\n", Res);
   } else {
-    printf ("The expected value of colorTheGrid (5, 5) is %d, but the value is %d. Test result is failed\n", 58096, Res);
+    printf ("The expected value of colorTheGrid (5, 5) is %d, but the value is %d. Test result is failed\n", 580986, Res);
   }
 
 }
