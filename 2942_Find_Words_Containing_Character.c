@@ -61,12 +61,11 @@ main (
   void
   )
 {
-  char words1[2][10] = {"leet","code"};
+  char *words1[2] = {"leet","code"};
   int  Result1[2] = {0,1};
-  char words2[4][10] = {"abc","bcd","aaaa","cbc"};
+  char *words2[4] = {"abc","bcd","aaaa","cbc"};
   int  Result2[2] = {0,2};
-  char words3[4][10] = {"abc","bcd","aaaa","cbc"};
-  char **words;
+  char *words3[4] = {"abc","bcd","aaaa","cbc"};
   int  RetSize;
   int  *RetBuffer;
   int  Index;
@@ -86,13 +85,7 @@ main (
   // Output: []
   // Explanation: "z" does not occur in any of the words. Hence, we return an empty array.
   //
-  words = malloc (2 * sizeof (char *));
-  for (Index = 0; Index < 2; Index++) {
-    words[Index] = malloc (10);
-    strcpy (words[Index], words1[Index]);
-  }
-
-  RetBuffer = findWordsContaining ((char **)words, 2, 'e', &RetSize);
+  RetBuffer = findWordsContaining (words1, sizeof (words1) / sizeof (char *), 'e', &RetSize);
   if (RetSize == sizeof (Result1) / sizeof(int) && memcmp (Result1, RetBuffer,sizeof (Result1) / sizeof(int)) == 0) {
     printf ("The Test result is passed and data is :\n");
     PrintArray (RetBuffer, RetSize);
@@ -105,13 +98,8 @@ main (
   }
 
 
-  words = malloc (4 * sizeof (char *));
-  for (Index = 0; Index < 4; Index++) {
-    words[Index] = malloc (10);
-    strcpy (words[Index], words2[Index]);
-  }
 
-  RetBuffer = findWordsContaining ((char **)words, 4, 'a', &RetSize);
+  RetBuffer = findWordsContaining (words2, sizeof (words2) / sizeof (char *) , 'a', &RetSize);
   if (RetSize == sizeof (Result2) / sizeof(int) && memcmp (Result2, RetBuffer,sizeof (Result2) / sizeof(int)) == 0) {
     printf ("The Test result is passed and data is :\n");
     PrintArray (RetBuffer, RetSize);
@@ -123,13 +111,7 @@ main (
     printf ("The result is failed!!!\n");
   }
 
-  words = malloc (4 * sizeof (char *));
-  for (Index = 0; Index < 4; Index++) {
-    words[Index] = malloc (10);
-    strcpy (words[Index], words3[Index]);
-  }
-
-  RetBuffer = findWordsContaining ((char **)words, 4, 'z', &RetSize);
+  RetBuffer = findWordsContaining (words3, sizeof (words3) / sizeof (char *), 'z', &RetSize);
   if (RetSize == 0) {
     printf ("The Test result is passed and data is empty.\n");
   } else {
