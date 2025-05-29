@@ -35,7 +35,7 @@ PrintDoulbePointer (int ** matrix, int matrixSize) {
   printf ("\n");
 
 }
-
+#if 0
 typedef struct {
   int   Parent;
   int   Node;
@@ -158,25 +158,17 @@ int * Build (int **Edges, int EdgesSize, int k) {
 // 0 <= k <= 1000
 //
 //
-// Runtime  235   ms  Beats  0.00%
-// Memory   19.26 MB  Beats  -%
+// Runtime  195   ms  Beats  0.00%
+// Memory   19.60 MB  Beats  -%
 //
 /**
  * Note: The returned array must be malloced, assume caller calls free().
  */
 int* maxTargetNodes(int** edges1, int edges1Size, int* edges1ColSize, int** edges2, int edges2Size, int* edges2ColSize, int k, int* returnSize) {
-  int   *Record;
-  int   *Queue;
-  int   *Result;
-  int   Max;
-  int   Cnt;
-  int   TryTimes;
-  int   **Graph;
-  int   Front;
-  int   Front2;
-  int   Rare;
-  int   Index;
-  int   G;
+    int   *Result1;
+    int   *Result2;
+    int   Index;
+    int   Max;
 
   //
   // Most of solution uses DFS to do this. But I use BFS to this and performance is very bad.
@@ -201,82 +193,133 @@ int* maxTargetNodes(int** edges1, int edges1Size, int* edges1ColSize, int** edge
   *returnSize = edges1Size + 1;
   return Result1;
 }
-
-#if 0
-//
-// Copy the DFS solution for leetcode and need study it later.
-//
-int dfs(int node, int parent, int** children, int* childrenColSize, int k) {
-    if (k < 0) {
-        return 0;
-    }
-    int res = 1;
-    for (int i = 0; i < childrenColSize[node]; i++) {
-        int child = children[node][i];
-        //
-        // Skip Child == Parent case to make sure the graph will not come back to parent node.
-        // if so, we can make sure all of the nodes are unique.
-        //
-        if (child == parent) {
-            continue;
-        }
-        res += dfs(child, node, children, childrenColSize, k - 1);
-    }
-    return res;
-}
-
-int* build(int** edges, int edgesSize, int k) {
-    int n = edgesSize + 1;
-    int** children = (int**)malloc(n * sizeof(int*));
-    int* childrenColSize = (int*)malloc(n * sizeof(int));
-    memset(childrenColSize, 0, n * sizeof(int));
-    for (int i = 0; i < edgesSize; i++) {
-        childrenColSize[edges[i][0]]++;
-        childrenColSize[edges[i][1]]++;
-    }
-    for (int i = 0; i < n; i++) {
-        children[i] = (int*)malloc(childrenColSize[i] * sizeof(int));
-        childrenColSize[i] = 0;
-    }
-    for (int i = 0; i < edgesSize; i++) {
-        children[edges[i][0]][childrenColSize[edges[i][0]]++] = edges[i][1];
-        children[edges[i][1]][childrenColSize[edges[i][1]]++] = edges[i][0];
-    }
-    int* res = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) {
-        res[i] = dfs(i, -1, children, childrenColSize, k);
-    }
-    for (int i = 0; i < n; i++) {
-        free(children[i]);
-    }
-    free(children);
-    free(childrenColSize);
-    return res;
-}
-
-int* maxTargetNodes(int** edges1, int edges1Size, int* edges1ColSize,
-                    int** edges2, int edges2Size, int* edges2ColSize, int k,
-                    int* returnSize) {
-    int n = edges1Size + 1;
-    int* count1 = build(edges1, edges1Size, k);
-    int* count2 = build(edges2, edges2Size, k - 1);
-    int maxCount = 0;
-    for (int i = 0; i < edges2Size + 1; i++) {
-        if (count2[i] > maxCount) {
-            maxCount = count2[i];
-        }
-    }
-    int* res = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) {
-        res[i] = count1[i] + maxCount;
-    }
-    *returnSize = n;
-    free(count1);
-    free(count2);
-    return res;
-}
 #endif
 
+int Dfs (int Node, int Parent, int k, int **Graph) {
+  int   Index;
+  int   Result;
+
+  if (k < 0) {
+    return 0;
+  }
+  Result = 1;
+  for (Index = 0; Graph[Node][Index] != -1; Index++) {
+    if (Parent == Graph[Node][Index]) {
+      continue;
+    }
+    Result += Dfs (Graph[Node][Index], Node, k - 1, Graph);
+  }
+  return Result;
+}
+
+int * Build (int **Edges, int EdgesSize, int k) {
+  int    *Items;
+  int    *Temp;
+  int    Index;
+  int    **Graph;
+  int    *Result;
+
+  if (k < 0) {
+    return calloc (EdgesSize + 1, sizeof(int));
+  }
+
+  Items = calloc (EdgesSize + 1, sizeof(int));
+  Temp = calloc (EdgesSize + 1, sizeof(int));
+  for (Index = 0; Index < EdgesSize; Index++) {
+    Items[Edges[Index][0]]++;
+    Items[Edges[Index][1]]++;
+  }
+
+  Graph = malloc ((EdgesSize + 1) * sizeof(int *));
+  for (Index = 0; Index < EdgesSize + 1; Index++) {
+    Graph[Index] = malloc ((Items[Index] + 1) * sizeof(int));
+    Graph[Index][Items[Index]] = -1;
+  }
+
+  for (Index = 0; Index < EdgesSize; Index++) {
+    Graph[Edges[Index][0]][Temp[Edges[Index][0]]++] = Edges[Index][1];
+    Graph[Edges[Index][1]][Temp[Edges[Index][1]]++] = Edges[Index][0];
+  }
+  free (Items);
+  free (Temp);
+
+
+  Result = malloc ((EdgesSize + 1) * sizeof (int));
+  for (Index = 0; Index < EdgesSize + 1; Index++) {
+    Result[Index] = Dfs (Index, -1, k, Graph);
+  }
+  free (Graph);
+  return Result;
+}
+
+
+
+//
+// There exist two undirected trees with n and m nodes, with distinct labels in ranges [0, n - 1] and [0, m - 1], respectively.
+//
+// You are given two 2D integer arrays edges1 and edges2 of lengths n - 1 and m - 1, respectively, where edges1[i] = [ai, bi]
+// indicates that there is an edge between nodes ai and bi in the first tree and edges2[i] = [ui, vi] indicates that there is
+// an edge between nodes ui and vi in the second tree. You are also given an integer k.
+//
+// Node u is target to node v if the number of edges on the path from u to v is less than or equal to k. Note that a node is
+//   always target to itself.
+//
+// Return an array of n integers answer, where answer[i] is the maximum possible number of nodes target to node i of the first
+// tree if you have to connect one node from the first tree to another node in the second tree.
+//
+// Note that queries are independent from each other. That is, for every query you will remove the added edge before proceeding
+// to the next query.
+//
+//
+// Constraints:
+//
+// 2 <= n, m <= 1000
+// edges1.length == n - 1
+// edges2.length == m - 1
+// edges1[i].length == edges2[i].length == 2
+// edges1[i] = [ai, bi]
+// 0 <= ai, bi < n
+// edges2[i] = [ui, vi]
+// 0 <= ui, vi < m
+// The input is generated such that edges1 and edges2 represent valid trees.
+// 0 <= k <= 1000
+//
+//
+// Runtime 111   ms  Beats  100.00%
+// Memory  18.42 MB  Beats  100.00%
+//
+//
+/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* maxTargetNodes(int** edges1, int edges1Size, int* edges1ColSize, int** edges2, int edges2Size, int* edges2ColSize, int k, int* returnSize) {
+    int   *Result1;
+    int   *Result2;
+    int   Index;
+    int   Max;
+
+  //
+  // Using DFS to implement solution for this problem.
+  //
+
+  //
+  // Calculate the max value in tree 2 first.
+  //
+  Result2 = Build (edges2, edges2Size, k -1);
+  Result1 = Build (edges1, edges1Size, k);
+  Max = 0;
+  for (Index = 0; Index < edges2Size + 1; Index++) {
+    if (Max < Result2[Index]) {
+      Max = Result2[Index];
+    }
+  }
+  for (Index = 0; Index < edges1Size + 1; Index++) {
+    Result1[Index] += Max;
+  }
+  free (Result2);
+  *returnSize = edges1Size + 1;
+  return Result1;
+}
 
 
 
