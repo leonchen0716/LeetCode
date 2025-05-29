@@ -36,39 +36,93 @@ PrintDoulbePointer (int ** matrix, int matrixSize) {
 
 }
 
-int ** Build (int **Edges, int EdgesSize) {
-  int   *Cnt;
-  int   *Temp;
-  int   Index;
-  int   **Graph;
-  int   Offset;
+typedef struct {
+  int   Parent;
+  int   Node;
+} QUEUE;
 
-  Cnt = calloc (EdgesSize + 1, sizeof(int));
+int * Build (int **Edges, int EdgesSize, int k) {
+  int    *Items;
+  int    *Temp;
+  int    Index;
+  int    **Graph;
+  int    Offset;
+  QUEUE    *Queue;
+  int    Front;
+  int    Front2;
+  int    Rare;
+  int    Parent;
+  int    TryTimes;
+  int    *Result;
+  int    G;
+  int    Cnt;
+
+  if (k < 0) {
+    return calloc (EdgesSize + 1, sizeof(int));
+  }
+
+  Items = calloc (EdgesSize + 1, sizeof(int));
   Temp = calloc (EdgesSize + 1, sizeof(int));
   for (Index = 0; Index < EdgesSize; Index++) {
-    Cnt[Edges[Index][0]]++;
-    Cnt[Edges[Index][1]]++;
+    Items[Edges[Index][0]]++;
+    Items[Edges[Index][1]]++;
   }
 
   Graph = malloc ((EdgesSize + 1) * sizeof(int *));
   for (Index = 0; Index < EdgesSize + 1; Index++) {
-    Graph[Index] = malloc ((Cnt[Index] + 1) * sizeof(int));
-    Graph[Index][Cnt[Index]] = -1;
+    Graph[Index] = malloc ((Items[Index] + 1) * sizeof(int));
+    Graph[Index][Items[Index]] = -1;
   }
 
   for (Index = 0; Index < EdgesSize; Index++) {
-    Offset = Temp[Edges[Index][0]];
-    Graph[Edges[Index][0]][Offset] = Edges[Index][1];
-    Temp[Edges[Index][0]]++;
-
-    Offset = Temp[Edges[Index][1]];
-    Graph[Edges[Index][1]][Offset] = Edges[Index][0];
-    Temp[Edges[Index][1]]++;
+    Graph[Edges[Index][0]][Temp[Edges[Index][0]]++] = Edges[Index][1];
+    Graph[Edges[Index][1]][Temp[Edges[Index][1]]++] = Edges[Index][0];
   }
-  free (Cnt);
+  free (Items);
   free (Temp);
-  return Graph;
 
+  Queue  = malloc ((2 * EdgesSize + 1) * sizeof (QUEUE));
+  Result = malloc ((EdgesSize + 1) * sizeof (int));
+
+  for (Index = 0; Index < EdgesSize + 1; Index++) {
+    Front    = 0;
+    Rare     = 0;
+    TryTimes = 0;
+    Cnt      = 1;
+    Parent   = 2000;
+
+    Queue[Rare].Node = Index;
+    Queue[Rare].Parent = -1;
+    Rare++;
+    while (TryTimes < k) {
+      TryTimes++;
+      Front2 = Rare;
+      while (Front < Front2) {
+        for (G = 0; Graph[Queue[Front].Node][G] != -1; G++) {
+          if (Parent == Graph[Queue[Front].Node][G]) {
+            continue;
+          }
+
+          Queue[Rare].Node   = Graph[Queue[Front].Node][G];
+          Queue[Rare].Parent = Queue[Front].Node;
+          Rare++;
+          Cnt++;
+        }
+        Front++;
+        Parent = Queue[Front].Parent;
+      }
+      Front2 = Rare;
+    }
+
+    Result[Index] = Cnt;
+  }
+
+  for (Index = 0; Index < EdgesSize + 1; Index++) {
+    free (Graph[Index]);
+  }
+  free (Graph);
+  free(Queue);
+  return Result;
 }
 
 
@@ -132,114 +186,22 @@ int* maxTargetNodes(int** edges1, int edges1Size, int* edges1ColSize, int** edge
   //
   // Calculate the max value in tree 2 first.
   //
-  Graph = Build (edges2, edges2Size);
-  Queue = malloc ((edges2Size + 1) * sizeof (int));
-  Record = malloc ((edges2Size + 1) * sizeof (int));
-
+  Result2 = Build (edges2, edges2Size, k -1);
+  Result1 = Build (edges1, edges1Size, k);
   Max = 0;
-  if (k - 1 == 0) {
-    Max = 1;
-  }
-  if (k - 1 > 0) {
-    for (Index = 0; Index < edges2Size + 1; Index++) {
-      Front    = 0;
-      Rare     = 0;
-      TryTimes = 1;
-      Cnt      = 1;
-      memset (Record, 0, (edges2Size + 1) * sizeof (int));
-      Record[Index] = 1;
-      for (G = 0; Graph[Index][G] != -1; G++) {
-        if (Record[Graph[Index][G]] != 0) {
-          continue;
-        }
-        Record[Graph[Index][G]] = 1;
-        Queue[Rare++] = Graph[Index][G];
-        Cnt++;
-      }
-      Front2 = Rare;
-      while (TryTimes < k - 1) {
-        TryTimes++;
-        while (Front < Front2) {
-          for (G = 0; Graph[Queue[Front]][G] != -1; G++) {
-            if (Record[Graph[Queue[Front]][G]] != 0) {
-               continue;
-            }
-            Record[Graph[Queue[Front]][G]] = 1;
-            Queue[Rare++] = Graph[Queue[Front]][G];
-            Cnt++;
-          }
-          Front++;
-        }
-        Front2 = Rare;
-      }
-      if(Max < Cnt) {
-        Max = Cnt;
-      }
-    }
-  }
-  free (Queue);
-  free (Record);
   for (Index = 0; Index < edges2Size + 1; Index++) {
-    free (Graph[Index]);
-  }
-  free (Graph);
-
-  //
-  // Calculate the data in tree 1  and add max value from tree 2.
-  //
-  Graph = Build (edges1, edges1Size);
-  Queue = malloc ((edges1Size + 1) * sizeof (int));
-  Record = malloc ((edges1Size + 1) * sizeof (int));
-  Result = malloc ((edges1Size + 1) * sizeof (int));
-  if (k > 0) {
-    for (Index = 0; Index < edges1Size + 1; Index++) {
-      Front    = 0;
-      Rare     = 0;
-      TryTimes = 1;
-      Cnt      = 1;
-      memset (Record, 0, (edges1Size + 1) * sizeof (int));
-      Record[Index] = 1;
-      for (G = 0; Graph[Index][G] != -1; G++) {
-        if (Record[Graph[Index][G]] != 0) {
-          continue;
-        }
-        Record[Graph[Index][G]] = 1;
-        Queue[Rare++] = Graph[Index][G];
-        Cnt++;
-      }
-      Front2 = Rare;
-      while (TryTimes < k) {
-        TryTimes++;
-        while (Front < Front2) {
-          for (G = 0; Graph[Queue[Front]][G] != -1; G++) {
-            if (Record[Graph[Queue[Front]][G]] != 0) {
-               continue;
-            }
-            Record[Graph[Queue[Front]][G]] = 1;
-            Queue[Rare++] = Graph[Queue[Front]][G];
-            Cnt++;
-          }
-          Front++;
-        }
-        Front2 = Rare;
-      }
-      Result[Index] = Cnt + Max;
-    }
-  } else {
-    for (Index = 0; Index < edges1Size + 1; Index++) {
-      Result[Index] = 1;
+    if (Max < Result2[Index]) {
+      Max = Result2[Index];
     }
   }
-
-  free (Queue);
-  free (Record);
   for (Index = 0; Index < edges1Size + 1; Index++) {
-    free (Graph[Index]);
+    Result1[Index] += Max;
   }
-  free (Graph);
+  free (Result2);
   *returnSize = edges1Size + 1;
-  return Result;
+  return Result1;
 }
+
 
 
 int
