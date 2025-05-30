@@ -36,6 +36,32 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+void Dfs (int Node, int Dist, int *Memo, int *Edges) {
+   int   Next;
+
+   if (Node == -1 || Memo[Node] != -1) {
+     return;
+   }
+   Memo[Node] = Dist;
+   Dfs (Edges[Node], Dist + 1, Memo, Edges);
+
+}
+
+int * CreateMemo (int Node, int *Edges, int Size) {
+  int   Index;
+  int   *Buffer;
+
+  Buffer = malloc (Size * sizeof(int));
+  for (Index = 0; Index < Size; Index++) {
+    Buffer[Index] = -1;
+  }
+
+  Dfs (Node, 0, Buffer, Edges);
+
+  return Buffer;
+}
+
+#if 0
 int * CreateMemo (int Node, int *Edges, int Size) {
   int   Index;
   int   *Buffer;
@@ -66,6 +92,8 @@ int * CreateMemo (int Node, int *Edges, int Size) {
 
   return Buffer;
 }
+#endif
+
 //
 //You are given a directed graph of n nodes numbered from 0 to n - 1, where each node has at most
 //one outgoing edge.
