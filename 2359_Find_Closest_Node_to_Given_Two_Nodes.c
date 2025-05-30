@@ -35,7 +35,7 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
-
+#if 0
 void Dfs (int Node, int Dist, int *Memo, int *Edges) {
    int   Next;
 
@@ -60,8 +60,8 @@ int * CreateMemo (int Node, int *Edges, int Size) {
 
   return Buffer;
 }
-
-#if 0
+#endif
+#if 1
 int * CreateMemo (int Node, int *Edges, int Size) {
   int   Index;
   int   *Buffer;
@@ -74,20 +74,11 @@ int * CreateMemo (int Node, int *Edges, int Size) {
   }
 
   Dist = 0;
-  for (Next = Node; ; Next = Edges[Next]) {
-    //
-    // Break directly if encountering cycle....
-    //
-    if (Buffer[Next] != -1) {
-      break;
-    }
-    //
-    // break loop after assigning distance.
-    //
+  //
+  // Break directly if Next is -1 or encountering cycle....
+  //
+  for (Next = Node; Next != -1 && Buffer[Next] == - 1; Next = Edges[Next]) {
     Buffer[Next] = Dist++;
-    if (Edges[Next] == -1) {
-      break;
-    }
   }
 
   return Buffer;
