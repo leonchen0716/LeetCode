@@ -14,6 +14,7 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 //
 //There are n children standing in a line. Each child is assigned a rating value given in
 //the integer array ratings.
@@ -89,11 +90,80 @@ int candy(int* ratings, int ratingsSize){
     }
     Index = Count + 1;
   }
-
 //  Sum = 0;
 //  for (Index = 0; Index < ratingsSize; Index++) {
 //    Sum += Result[Index];
 //  }
+  return Sum;
+}
+#endif
+
+//
+//There are n children standing in a line. Each child is assigned a rating value given in
+//the integer array ratings.
+//
+//You are giving candies to these children subjected to the following requirements:
+//
+//Each child must have at least one candy.
+//Children with a higher rating get more candies than their neighbors.
+//Return the minimum number of candies you need to have to distribute the candies to the
+//children.
+//
+//Input: ratings = [1,0,2]  -> [2,1,2]
+//Output: 5
+//Explanation: You can allocate to the first, second and third child with 2, 1, 2 candies respectively.
+//
+//Input: ratings = [1,2,2]  -> [1,2,1]
+//Output: 4
+//Explanation: You can allocate to the first, second and third child with 1, 2, 1 candies respectively.
+//The third child gets 1 candy because it satisfies the above two conditions.
+//
+//Input: ratings = [1,1,1]
+//Output: 3
+//
+//Input: ratings = [5,4,3,3,2,1,1,7,6] -> [ 3,2,1,3,2,1,1,2,1]
+//Output: 16
+//
+//Runtime     1 ms  Beats  40.98%
+//Memory   9.70 MB  Beats  43.93%
+//
+int candy(int* ratings, int ratingsSize){
+  int   Index;
+  int   *Result;
+  int   Sum;
+
+  //
+  // Refer to https://leetcode.com/problems/candy/solutions/4037646/99-20-greedy-two-one-pass/?envType=daily-question&envId=2025-06-02
+  // 1. initializ all of the member to 1 in the result buffer first.
+  // 2. Check from index 1 to index ratingsSize - 1. if ratings[i - 1] < ratings[i], Result[i] = Result[i - 1] + 1
+  // 3. Check from index ratingsSize - 1 to  index 0. if ratings[i + 1] < ratings[i] and Resut[i] < Resut[i + 1] + 1, Result[i] = Result[i + 1] + 1
+  //
+  Result = (int *) malloc (ratingsSize * sizeof (int));
+  for (Index = 0; Index < ratingsSize; Index++) {
+    Result[Index] = 1;
+  }
+  for (Index = 1; Index < ratingsSize; Index++) {
+    if (ratings[Index] > ratings[Index - 1]) {
+      Result[Index] = Result[Index - 1] + 1;
+    }
+  }
+
+  for (Index = ratingsSize - 2; Index >= 0; Index--) {
+    //
+    // Only need update data if ratings[Index] > ratings[Index + 1] and
+    // Result[Index] < Result[Index + 1] + 1.
+    //
+    if (ratings[Index] <= ratings[Index + 1] ||
+        Result[Index] >= Result[Index + 1] + 1) {
+      continue;
+    }
+    Result[Index] = Result[Index + 1] + 1;
+  }
+  Sum = 0;
+  for (Index = 0; Index < ratingsSize; Index++) {
+    Sum += Result[Index];
+  }
+  free (Result);
   return Sum;
 }
 
@@ -106,10 +176,42 @@ main (
   int  Rate2[3] = {1,2,2};
   int  Rate3[3] = {1,1,1};
   int  Rate4[9] = {5,4,3,3,2,1,1,7,6};
+  int  Rate5[6] = {1,3,3,3,2,1};
+  int  Result;
 
+  Result = candy (Rate1, sizeof(Rate1) /sizeof(int));
+  if (Result == 5) {
+    printf ("The candy sum is %d and test result is passed\n", Result);
+  } else {
+    printf ("The expected result of candy sum is %d but it is %d. The test result is failed\n", 5, Result);
+  }
 
-  printf ("The candy sum is %d\n", candy (Rate1, sizeof(Rate1) /sizeof(int)));
-  printf ("The candy sum is %d\n", candy (Rate2, sizeof(Rate2) / sizeof(int)));
-  printf ("The candy sum is %d\n", candy (Rate3, sizeof(Rate3) / sizeof(int)));
-  printf ("The candy sum is %d\n", candy (Rate4, sizeof(Rate4) / sizeof(int)));
+  Result = candy (Rate2, sizeof(Rate2) / sizeof(int));
+  if (Result == 4) {
+    printf ("The candy sum is %d and test result is passed\n", Result);
+  } else {
+    printf ("The expected result of candy sum is %d but it is %d. The test result is failed\n", 4, Result);
+  }
+
+  Result = candy (Rate3, sizeof(Rate3) / sizeof(int));
+  if (Result == 3) {
+    printf ("The candy sum is %d and test result is passed\n", Result);
+  } else {
+    printf ("The expected result of candy sum is %d but it is %d. The test result is failed\n", 3, Result);
+  }
+
+  Result = candy (Rate4, sizeof(Rate4) / sizeof(int));
+  if (Result == 16) {
+    printf ("The candy sum is %d and test result is passed\n", Result);
+  } else {
+    printf ("The expected result of candy sum is %d but it is %d. The test result is failed\n", 16, Result);
+  }
+
+  Result = candy (Rate5, sizeof(Rate5) / sizeof(int));
+  if (Result == 10) {
+    printf ("The candy sum is %d and test result is passed\n", Result);
+  } else {
+    printf ("The expected result of candy sum is %d but it is %d. The test result is failed\n", 10, Result);
+  }
+
 }
