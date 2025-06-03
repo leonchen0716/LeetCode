@@ -152,8 +152,8 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
 // 0 <= initialBoxes.length <= n
 // 0 <= initialBoxes[i] < n
 //
-// Runtime   4     ms    Beats   33.33%
-// Memory    19.41 MB    Beats   33.33%
+// Runtime   0     ms    Beats   100%
+// Memory    19.34 MB    Beats   100%
 //
 int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
                int** keys, int keysSize, int* keysColSize,
@@ -166,6 +166,8 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
   int  Result;
   int  Current;
   int  Index;
+  int  Key;
+  int  Box;
   //
   // Using bit map to resolve this problem.
   // Bit 0 - 1 is open 0 is locked.
@@ -191,10 +193,11 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
     // only found key to change box from lock to open and box is reachable can added to queue.
     //
     for (Index = 0; Index < keysColSize[Current]; Index++) {
-      status[keys[Current][Index]] |= 1;
-      if (status[keys[Current][Index]] == 3) {
-        Queue[Rare++] = keys[Current][Index];
-        status[keys[Current][Index]] |= 4;
+      Key = keys[Current][Index];
+      status[Key] |= 1;
+      if (status[Key] == 3) {
+        Queue[Rare++] = Key;
+        status[Key] |= 4;
       }
 
     }
@@ -203,10 +206,11 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
     // If the found box has key, add to queue.
     //
     for (Index = 0; Index < containedBoxesColSize[Current]; Index++) {
-      status[containedBoxes[Current][Index]] |= 2;
-      if (status[containedBoxes[Current][Index]] == 3) {
-        Queue[Rare++] = containedBoxes[Current][Index];
-        status[containedBoxes[Current][Index]] |= 4;
+      Box = containedBoxes[Current][Index];
+      status[Box] |= 2;
+      if (status[Box] == 3) {
+        Queue[Rare++] = Box;
+        status[Box] |= 4;
       }
     }
   }
