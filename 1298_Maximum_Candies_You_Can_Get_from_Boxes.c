@@ -188,10 +188,6 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
   while (Front < Rare) {
     Current = Queue[Front++];
     Result += candies[Current];
-    //
-    // Change the status from lock to open if found key.
-    // only found key to change box from lock to open and box is reachable can added to queue.
-    //
     for (Index = 0; Index < keysColSize[Current]; Index++) {
       Key = keys[Current][Index];
       status[Key] |= 1;
@@ -201,10 +197,6 @@ int maxCandies(int* status, int statusSize, int* candies, int candiesSize,
       }
 
     }
-    //
-    // Change the box to reachable if found box.
-    // If the found box has key, add to queue.
-    //
     for (Index = 0; Index < containedBoxesColSize[Current]; Index++) {
       Box = containedBoxes[Current][Index];
       status[Box] |= 2;
