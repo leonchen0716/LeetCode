@@ -79,7 +79,7 @@ char* answerString(char* word, int numFriends) {
   return word + Max;
 }
 #endif
-
+#if 0
 char *LargestString (char *word) {
   int Index;
   int Max;
@@ -157,6 +157,55 @@ char* answerString(char* word, int numFriends) {
   return Str;
 
 }
+#endif
+//
+// You are given a string word, and an integer numFriends.
+//
+// Alice is organizing a game for her numFriends friends. There are multiple rounds in the game, where in each round:
+//
+// word is split into numFriends non-empty strings, such that no previous round has had the exact same split.
+// All the split words are put into a box.
+// Find the lexicographically largest string from the box after all the rounds are finished.
+//
+// Constraints:
+//
+// 1 <= word.length <= 5 * 10^3
+// word consists only of lowercase English letters.
+// 1 <= numFriends <= word.length
+//
+// Runtime  17    ms  Beats  44.44%
+// Memory   8.29  MB  Beats 100%
+//
+char* answerString(char* word, int numFriends) {
+  int   Index;
+  int   Len;
+  int   TotalLen;
+  char  *Cur;
+  //
+  // Brute force to do this.
+  // Enhance to not allocate memory for this.
+  // 1. If numFriends return string directly.
+  // 2. Using strncmp to compare string. Needn't take length because the last character of string
+  //    is '\0'. It can return properly result naturally.
+  // 3. Add '\0' as string if necessary.
+  //
+  if (numFriends == 1) {
+    return word;
+  }
+  TotalLen = strlen (word);
+  Len = TotalLen - numFriends + 1;
+  for (Cur = word, Index = 1; Index < TotalLen; Index++) {
+    if (strncmp (Cur, word + Index, Len) < 0) {
+      Cur = word + Index;
+    }
+
+  }
+  if ((int)(word + TotalLen - Cur) >= Len) {
+    Cur [Len] = 0;
+  }
+  return Cur;
+}
+
 
 int
 main (
