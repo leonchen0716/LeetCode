@@ -12,13 +12,11 @@ CompareStr (char *word, int Src, int Dst, int Len) {
   int  Index;
 
   for (Index = 0; Index < Len; Index++) {
-    if (word[Src + Index] <  word[Dst + Index]) {
-      return 0;
-    } else if (word[Src + Index] >  word[Dst + Index]) {
-      return 1;
+    if (word[Src + Index] !=  word[Dst + Index]) {
+      return word[Src + Index] - word[Dst + Index];
     }
   }
-  return 1;
+  return 0;
 }
 
 //
@@ -36,8 +34,8 @@ CompareStr (char *word, int Src, int Dst, int Len) {
 // word consists only of lowercase English letters.
 // 1 <= numFriends <= word.length
 //
-// Runtime  71    ms  Beats  11.11%
-// Memory   8.59  MB  Beats 22.22%
+// Runtime  47    ms  Beats  11.11%
+// Memory   8.39  MB  Beats 100%
 //
 char* answerString(char* word, int numFriends) {
   int   Index;
@@ -64,20 +62,20 @@ char* answerString(char* word, int numFriends) {
   Max = 0;
   ResLen = Len;
   for (Index = 1; Index < End; Index++) {
-    if (CompareStr (word, Max, Index, Len) == 0) {
+    if (CompareStr (word, Max, Index, Len) < 0) {
       Max = Index;
     }
   }
 
   for (Index = End; Index < TotalLen; Index++) {
-    if (CompareStr (word, Max, Index, Len - (Index - End + 1)) == 0) {
+    if (CompareStr (word, Max, Index, Len - (Index - End + 1)) < 0) {
       Max = Index;
       ResLen = Len - (Index - End + 1);
     }
   }
 
   word[Max + ResLen] = 0;
-  return &word[Max];
+  return word + Max;
 }
 
 
