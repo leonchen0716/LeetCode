@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
+#if 0
 int
 CompareStr (char *word, int Src, int Dst, int Len) {
   int  Index;
@@ -77,7 +78,85 @@ char* answerString(char* word, int numFriends) {
   word[Max + ResLen] = 0;
   return word + Max;
 }
+#endif
 
+char *LargestString (char *word) {
+  int Index;
+  int Max;
+  int Offset;
+  int Len;
+
+  Max = 0;
+  Len = strlen (word);
+  for (Index = 0; Index < Len; Index++) {
+    if (word[Max] < word[Index]) {
+      Max = Index;
+    }
+    if (word[Max] != word[Index]) {
+      continue;
+    }
+    for (Offset = 0; Index + Offset < Len; Offset++) {
+      if (word[Max + Offset] == word[Index + Offset]) {
+        continue;
+      }
+      if (word[Max + Offset] < word[Index + Offset]) {
+        Max = Index;
+      }
+      break;
+    }
+  }
+  return word + Max;
+}
+
+
+//
+// You are given a string word, and an integer numFriends.
+//
+// Alice is organizing a game for her numFriends friends. There are multiple rounds in the game, where in each round:
+//
+// word is split into numFriends non-empty strings, such that no previous round has had the exact same split.
+// All the split words are put into a box.
+// Find the lexicographically largest string from the box after all the rounds are finished.
+//
+// Constraints:
+//
+// 1 <= word.length <= 5 * 10^3
+// word consists only of lowercase English letters.
+// 1 <= numFriends <= word.length
+//
+// Runtime  87   ms   Beats  11.11%
+// Memory   8.44 MB   Beats  66.67%
+//
+//
+char* answerString(char* word, int numFriends) {
+  int   WLen;
+  int   Len;
+  int   ResLen;
+  char  *Str;
+
+  //
+  // 1. If numFriends is 1, return string directly.
+  // 2. Get the largest string from word first.
+  // 3. If the length of largest string is larger or equal result length, using result length.
+  //    If the length of largest string is smaller than result length, using length of largest string directly.
+  //
+
+  if (numFriends == 1) {
+    return word;
+  }
+  Str   = LargestString (word);
+  WLen  = strlen (word);
+  Len   = strlen (Str);
+  ResLen = WLen - numFriends + 1;
+
+  if (ResLen <= Len) {
+    Str[ResLen] = 0;
+  } else {
+    Str[Len] = 0;
+  }
+  return Str;
+
+}
 
 int
 main (
@@ -143,5 +222,20 @@ main (
   } else {
     printf ("The test result is failed. the expected str is %s but the string is %s\n", "gh", Str);
   }
+
+  Str = answerString ("nbjnc", 2);
+  if (strcmp ("nc", Str) == 0) {
+    printf ("The test result is passed and the str is %s\n", Str);
+  } else {
+    printf ("The test result is failed. the expected str is %s but the string is %s\n", "nc", Str);
+  }
+
+  Str = answerString ("hhag", 3);
+  if (strcmp ("hh", Str) == 0) {
+    printf ("The test result is passed and the str is %s\n", Str);
+  } else {
+    printf ("The test result is failed. the expected str is %s but the string is %s\n", "hh", Str);
+  }
+
   return 0;
 }
