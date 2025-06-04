@@ -79,7 +79,8 @@ char* answerString(char* word, int numFriends) {
   return word + Max;
 }
 #endif
-#if 0
+#if 1
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
 char *LargestString (char *word) {
   int Index;
   int Max;
@@ -89,10 +90,10 @@ char *LargestString (char *word) {
   Max = 0;
   Len = strlen (word);
   for (Index = 0; Index < Len; Index++) {
-    if (word[Max] < word[Index]) {
-      Max = Index;
-    }
     if (word[Max] != word[Index]) {
+      if (word[Max] < word[Index]) {
+        Max = Index;
+      }
       continue;
     }
     for (Offset = 0; Index + Offset < Len; Offset++) {
@@ -100,12 +101,68 @@ char *LargestString (char *word) {
         continue;
       }
       if (word[Max + Offset] < word[Index + Offset]) {
+        int t = Max;
         Max = Index;
+        Index = MAX(Index, t + Offset);
+      } else {
+        Index += Offset;
       }
       break;
     }
   }
   return word + Max;
+}
+
+
+char *LargestString2 (char *word) {
+  int Cur;
+  int Max;
+  int Offset;
+  int Len;
+  int SameItems;
+
+  //
+  // Enhance this funciton to from O(n^2) to O(n).
+  // 1. Check the same items first.
+  // 2. If the Max need be updated, move to farest as possible. Need to note the orignal Max + SameItems may farer than Cur.
+  // 3. If the Max needn't be updated, jump all of the same items becaues the previous result is larger than it. We needn't check them again.
+  //
+  Len = strlen (word);
+  Max = 0;
+  Cur = 1;
+  while (Cur < Len) {
+    SameItems = 0;
+    while (Cur + SameItems < Len && word[Max + SameItems] == word[Cur + SameItems]) {
+      SameItems++;
+    }
+    if (Cur + SameItems < Len && word[Max + SameItems] < word[Cur + SameItems]) {
+      int t = Max;
+      Max = Cur;
+      Cur = MAX(Cur + 1, t + SameItems + 1);
+    } else {
+      Cur += SameItems + 1;
+    }
+  }
+  return word + Max;
+}
+
+
+char *lastSubstring(char *s) {
+    int i = 0, j = 1, n = strlen(s);
+    while (j < n) {
+        int k = 0;
+        while (j + k < n && s[i + k] == s[j + k]) {
+            k++;
+        }
+        if (j + k < n && s[i + k] < s[j + k]) {
+            int t = i;
+            i = j;
+            j = MAX(j + 1, t + k + 1);
+        } else {
+            j = j + k + 1;
+        }
+    }
+    return s + i;
 }
 
 
@@ -123,9 +180,9 @@ char *LargestString (char *word) {
 // 1 <= word.length <= 5 * 10^3
 // word consists only of lowercase English letters.
 // 1 <= numFriends <= word.length
-//
-// Runtime  87   ms   Beats  11.11%
-// Memory   8.44 MB   Beats  66.67%
+// Using LargestString2 ()
+// Runtime  0   ms   Beats   100%
+// Memory   8.35 MB   Beats  100%
 //
 //
 char* answerString(char* word, int numFriends) {
@@ -144,7 +201,7 @@ char* answerString(char* word, int numFriends) {
   if (numFriends == 1) {
     return word;
   }
-  Str   = LargestString (word);
+  Str   = LargestString2 (word);
   WLen  = strlen (word);
   Len   = strlen (Str);
   ResLen = WLen - numFriends + 1;
@@ -158,6 +215,7 @@ char* answerString(char* word, int numFriends) {
 
 }
 #endif
+#if 0
 //
 // You are given a string word, and an integer numFriends.
 //
@@ -205,7 +263,7 @@ char* answerString(char* word, int numFriends) {
   }
   return Cur;
 }
-
+#endif
 
 int
 main (
