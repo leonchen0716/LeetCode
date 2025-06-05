@@ -43,7 +43,7 @@ PrintArray (char *matrix, int Size) {
   }
   printf ("\n");
 }
-
+#if 0
 //
 // You are given two strings of the same length s1 and s2 and a string baseStr.
 //
@@ -117,6 +117,85 @@ char* smallestEquivalentString(char* s1, char* s2, char* baseStr) {
   Res = calloc (BaseLen + 1, sizeof(char));
   for (Index = 0; Index < BaseLen; Index++) {
     Res[Index] = Record[baseStr[Index] - 'a'];
+  }
+
+  return Res;
+}
+#endif
+
+
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+
+char Find (char *Record, char Index) {
+  if (Index == Record[Index]) {
+    return Index;
+  }
+  return Find (Record, Record[Index]);
+}
+//
+// You are given two strings of the same length s1 and s2 and a string baseStr.
+//
+// We say s1[i] and s2[i] are equivalent characters.
+//
+// For example, if s1 = "abc" and s2 = "cde", then we have 'a' == 'c', 'b' == 'd', and 'c' == 'e'.
+// Equivalent characters follow the usual rules of any equivalence relation:
+//
+// Reflexivity: 'a' == 'a'.
+// Symmetry: 'a' == 'b' implies 'b' == 'a'.
+// Transitivity: 'a' == 'b' and 'b' == 'c' implies 'a' == 'c'.
+// For example, given the equivalency information from s1 = "abc" and s2 = "cde", "acd" and "aab" are
+// equivalent strings of baseStr = "eed", and "aab" is the lexicographically smallest equivalent string
+// of baseStr.
+//
+// Return the lexicographically smallest equivalent string of baseStr by using the equivalency information
+// from s1 and s2.
+//
+// Constraints:
+//
+// 1 <= s1.length, s2.length, baseStr <= 1000
+// s1.length == s2.length
+// s1, s2, and baseStr consist of lowercase English letters.
+//
+// Runtime 0     ms Beats 100.00%
+// Memory  8.02  MB Beats 33.33%
+//
+char* smallestEquivalentString(char* s1, char* s2, char* baseStr) {
+  char  Record[26];
+  int   Len;
+  int   BaseLen;
+  char  *Res;
+  int   Index;
+  char  s1Char;
+  char  s2Char;
+
+  //
+  // Using Union-find to resolve this problem
+  //
+  Len = strlen (s1);
+  for (Index = 0; Index < 26; Index++) {
+    Record[Index] = Index;
+  }
+  //
+  // Create union-set
+  //
+  for (Index = 0; Index < Len; Index++) {
+    s1Char  = Find (Record, s1[Index] - 'a');
+    s2Char  = Find (Record, s2[Index] - 'a');
+    if (s1Char < s2Char) {
+      Record[s2Char] = s1Char;
+    } else {
+      Record[s1Char] = s2Char;
+    }
+  }
+
+  //
+  // Covert to result string by find character from union-set.
+  //
+  BaseLen = strlen (baseStr);
+  Res = calloc (BaseLen + 1, sizeof(char));
+  for (Index = 0; Index < BaseLen; Index++) {
+    Res[Index] = Find (Record, baseStr[Index] - 'a') + 'a';
   }
 
   return Res;
