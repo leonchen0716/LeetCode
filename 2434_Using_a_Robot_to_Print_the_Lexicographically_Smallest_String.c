@@ -39,6 +39,8 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
+
+#if 0
 //
 // You are given a string s and a robot that currently holds an empty string t.
 // Apply one of the following operations until s and t are both empty:
@@ -126,6 +128,86 @@ char* robotWithString(char* s) {
   while (Rare > 0) {
     Result[StrOffset++] = Stack[--Rare];
   }
+  free (Stack);
+  return Result;
+}
+#endif
+
+int GetSmall (int *Record, int Cur) {
+  int  Index;
+
+  if (Cur >= 25) {
+    return 25;
+  }
+  if (Record[Cur] != 0) {
+    return Cur;
+  }
+  for (Index = Cur + 1; Index < 26; Index++) {
+    if (Record[Index] != 0) {
+      return Index;
+    }
+  }
+  return 25;
+}
+
+//
+// You are given a string s and a robot that currently holds an empty string t.
+// Apply one of the following operations until s and t are both empty:
+//
+// Remove the first character of a string s and give it to the robot. The robot will
+// append this character to the string t.
+// Remove the last character of a string t and give it to the robot. The robot will
+// write this character on paper.
+// Return the lexicographically smallest string that can be written on the paper.
+//
+// Constraints:
+//
+// 1 <= s.length <= 10^5
+// s consists of only English lowercase letters.
+//
+// Runtime  22 ms    Beats  20.00%
+// Memory   17.64 MB Beats  50.00%
+//
+char* robotWithString(char* s) {
+  int  Record[26] = {0};
+  int  Index;
+  int  Len;
+  char *Result;
+  char *Stack;
+  int  Rare;
+  int  Offset;
+  int  MostSmall;
+
+  Len = strlen (s);
+  //
+  // Record the count of every character.
+  //
+  for (Index = 0; Index < Len; Index++) {
+    Record[s[Index] - 'a']++;
+  }
+
+  Result = calloc (Len + 1, sizeof(char));
+  Stack  = malloc ((Len + 1) * sizeof(char));
+
+  //
+  // Build result string from small character to large character.
+  //
+  Rare      = 0;
+  Offset    = 0;
+  MostSmall = 0;
+
+  for (Index = 0; Index < Len; Index++) {
+    Stack[Rare++] = s[Index];
+    Record[s[Index] - 'a']--;
+    MostSmall = GetSmall (Record, MostSmall);
+    while (Rare > 0 && MostSmall + 'a' >= Stack[Rare - 1]) {
+      Result[Offset++] = Stack[--Rare];
+    }
+  }
+  while (Rare > 0) {
+    Result[Offset++] = Stack[--Rare];
+  }
+
   free (Stack);
   return Result;
 }
