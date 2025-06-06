@@ -76,9 +76,9 @@ char* robotWithString(char* s) {
   for (Index = 0; Index < Len; Index++) {
     Record[s[Index] - 'a']++;
   }
-  Result = calloc (Len + 1, sizeof(char));
+  Result = malloc ((Len + 1) * sizeof(char));
   Stack  = malloc ((Len + 1) * sizeof(char));
-
+  Result[Len] = 0;
   //
   // Build result string from small character to large character.
   //
@@ -86,14 +86,13 @@ char* robotWithString(char* s) {
   Offset    = 0;
   StrOffset = 0;
   for (Index = 0; Index < 26; Index++) {
-    while (Record[Index] != 0 && Offset < Len) {
+    while (Record[Index] != 0) {
       //
       // If the data in stack is equal or smaller than current character.
       // move the data in result string directly.
       //
-      if (Rare > 0 && Stack[Rare - 1] <= Index + 'a') {
+      while (Rare > 0 && Stack[Rare - 1] <= Index + 'a') {
         Result[StrOffset++] = Stack[--Rare];
-        continue;
       }
       //
       // If the character in string and current character are the same.
@@ -102,24 +101,13 @@ char* robotWithString(char* s) {
       if (s[Offset] == Index + 'a') {
         Record[Index]--;
         Result[StrOffset++] = s[Offset++];
-        continue;
+      } else {
+        //
+        // move the caracter to Stack and sub the character count in record.
+        //
+        Record[s[Offset] - 'a']--;
+        Stack[Rare++] = s[Offset++];
       }
-      //
-      // move the caracter to Stack and sub the character count in record.
-      //
-      Record[s[Offset] - 'a']--;
-      Stack[Rare++] = s[Offset++];
-    }
-  }
-  //
-  // After checking all of the current character, may have some string in input string.
-  // parsing remaining string.
-  //
-  while (Offset < Len) {
-    if (Rare > 0 && Stack[Rare - 1] <= s[Offset]) {
-      Result[StrOffset++] = Stack[--Rare];
-    } else {
-      Stack[Rare++] = s[Offset++];
     }
   }
   //
