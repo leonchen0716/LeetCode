@@ -204,9 +204,6 @@ char* robotWithString(char* s) {
       Result[Offset++] = Stack[--Rare];
     }
   }
-  while (Rare > 0) {
-    Result[Offset++] = Stack[--Rare];
-  }
 
   free (Stack);
   return Result;
