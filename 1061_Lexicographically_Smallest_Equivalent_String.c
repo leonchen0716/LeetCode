@@ -131,7 +131,7 @@ char Find (char *Record, char Index) {
   if (Index == Record[Index]) {
     return Index;
   }
-  return Find (Record, Record[Index]);
+  return Record[Index] = Find (Record, Record[Index]);
 }
 //
 // You are given two strings of the same length s1 and s2 and a string baseStr.
