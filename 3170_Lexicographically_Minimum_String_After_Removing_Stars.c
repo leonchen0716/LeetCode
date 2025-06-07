@@ -57,19 +57,31 @@ PrintArray (int *matrix, int Size) {
 // Runtime  44    ms  Beats  100.00%
 // Memory   51.90 MB  Beats  75.00%
 //
+// Reduce memory usage by calculating the count fo every character.
+// Runtime 47    ms  Beats 100.00%
+// Memory  14.98 MB  Beats 100.00%
+//
 char* clearStars(char* s) {
   int  *Record[26];
   int  Count[26] = {0};
+  int  TotalCount[26] = {0};
   int  Len;
   int  Cnt;
   int  Index;
   int  Chr;
   int  Offset;
 
-  Len = strlen (s);
+  //
+  // Reduce memory usage by calculating the count fo every character.
+  //
+  for (Len = 0; s[Len] != 0; Len++) {
+    if (s[Len] != '*') {
+      TotalCount[s[Len] - 'a']++;
+    }
+  }
 
   for (Index = 0; Index < 26; Index++) {
-    Record[Index] = malloc (Len * sizeof(int));
+    Record[Index] = malloc (TotalCount[Index] * sizeof(int));
   }
 
   for (Index = 0; Index < Len; Index++) {
