@@ -76,19 +76,30 @@ int* lexicalOrder(int n, int* returnSize){
   // refer the solution from https://www.cnblogs.com/grandyang/p/5798275.html
   //
   *returnSize = n;
-  ReturnBuffer = (int *)malloc (n * sizeof (int));
+  ReturnBuffer = (int *
 
-  Cur = 1;
-  UsedSize = 0;
+  dSize = 0;
+  //
+  // using 231 as example
+  //
   for (Index = 0; Index < n; Index++) {
     ReturnBuffer[UsedSize++] = Cur;
+    //
+    // 1 * 10, 10 *10 <= 231 -- 100 * 10 > 231
+    //
     if (Cur * 10 <= n) {
       Cur *= 10;
     } else {
+      //
+      // 231 next is 24 --  231 / 10 = 23 then 23 + 1 = 24...
+      //
       if (Cur >= n) {
         Cur /= 10;
       }
       Cur += 1;
+      //
+      // 199 + 1 = 2000  200 / 10 = 20, 20 /10 = 2    199  ---> 2
+      //
       while (Cur % 10 == 0) {
         Cur /= 10;
       }
