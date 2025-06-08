@@ -18,20 +18,18 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
-#if 0
-void LexicalHelper (int Current, int *UsedSize, int *ReturnBuffer, int Max) {
 
+void lexicalOrderHelp (int Value, int *UsedSize, int *Buffer, int Max) {
   int  Index;
 
-  if (Current > Max) {
+  if (Value > Max) {
     return;
   }
-  ReturnBuffer[(*UsedSize)++] = Current;
-
-  for (Index = 0; Index <= 9; Index++) {
-    LexicalHelper (Current * 10 + Index, UsedSize, ReturnBuffer, Max);
+  Buffer[(*UsedSize)++] = Value;
+  Value *= 10;
+  for (Index = Value; Index <= Value + 9; Index++) {
+    lexicalOrderHelp (Index, UsedSize, Buffer, Max);
   }
-
 }
 
 //
@@ -39,29 +37,27 @@ void LexicalHelper (int Current, int *UsedSize, int *ReturnBuffer, int Max) {
 //
 // You must write an algorithm that runs in O(n) time and uses O(1) extra space.
 //
-// Runtime: 92 ms
-// Memory Usage: 17.5 MB
+// Constraints:
 //
-int* lexicalOrder(int n, int* returnSize){
-  int Index;
-  int *ReturnBuffer;
-  int UsedSize;
-  int Cur;
+// 1 <= n <= 5 * 104
+//
+/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* lexicalOrder(int n, int* returnSize) {
+  int  *Buffer;
+  int  UsedSize;
+  int  Index;
 
-  //
-  // using DFS to find to put the lexical order.
-  // Need consider the for loop version to improve performance.
-  //
-  *returnSize = n;
-  ReturnBuffer = (int *)malloc (n * sizeof (int));
-
+  Buffer = malloc (n * sizeof(int));
   UsedSize = 0;
   for (Index = 1; Index <= 9; Index++) {
-    LexicalHelper (Index, &UsedSize, ReturnBuffer, n);
+    lexicalOrderHelp (Index, &UsedSize, Buffer, n);
   }
-
-  return ReturnBuffer;
+  *returnSize = n;
+  return Buffer;
 }
+
 #endif
 //
 //Runtime: 80 ms
@@ -119,21 +115,43 @@ main (
   void
   )
 {
-  int  ReturnSize;
-  int  *ReturnBuffer;
+  int  *Buffer;
+  int   ReturnSize;
+  int   Result1[] = {1,10,11,12,13,2,3,4,5,6,7,8,9};
+  int   Result2[] = {1,2};
+  //
+  //  Example 1:
+  //
+  //  Input: n = 13
+  //  Output: [1,10,11,12,13,2,3,4,5,6,7,8,9]
+  //  Example 2:
+  //
+  //  Input: n = 2
+  //  Output: [1,2]
+  //
+  printf ("\n\n");
 
-  ReturnBuffer = lexicalOrder (13, &ReturnSize);
+  Buffer = lexicalOrder (13, &ReturnSize);
+  if (ReturnSize == 13 && memcmp (Result1, Buffer, sizeof(int) * ReturnSize) == 0) {
+    printf ("The test result is passed and the data is....\n");
+    PrintArray (Buffer, ReturnSize);
+  } else {
+    printf ("The test result is failed. the expected data is ....\n");
+    PrintArray (Result1, sizeof(Result1) / sizeof(int));
+    printf ("But the result is ....\n");
+    PrintArray (Buffer, ReturnSize);
+  }
 
-  PrintArray (ReturnBuffer, ReturnSize);
+  Buffer = lexicalOrder (2, &ReturnSize);
+  if (ReturnSize == 2 && memcmp (Result2, Buffer, sizeof(int) * ReturnSize) == 0) {
+    printf ("The test result is passed and the data is....\n");
+    PrintArray (Buffer, ReturnSize);
+  } else {
+    printf ("The test result is failed. the expected data is ....\n");
+    PrintArray (Result2, sizeof(Result2) / sizeof(int));
+    printf ("But the result is ....\n");
+    PrintArray (Buffer, ReturnSize);
+  }
 
-  ReturnBuffer = lexicalOrder (2, &ReturnSize);
-
-  PrintArray (ReturnBuffer, ReturnSize);
-
-  ReturnBuffer = lexicalOrder (10, &ReturnSize);
-
-  PrintArray (ReturnBuffer, ReturnSize);
+  return 0;
 }
-
-
-
