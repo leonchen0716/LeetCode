@@ -164,7 +164,6 @@ int minMaxDifference(int num) {
   char  MaxStr[10];
   char  MinStr[10];
   int  ChangeValue;
-  bool Found;
 
   //
   // int to string and copy to another string.
@@ -176,15 +175,10 @@ int minMaxDifference(int num) {
   // Replace the highesst decimal value is not 9 to 9 and store this
   // value the change all of these values to 9
   //
-  Found = false;
-  for (Index = 0; MaxStr[Index] != 0; Index++) {
-    if (!Found ) {
-      if (MaxStr[Index] != '9') {
-        Found = true;
-        ChangeValue = MaxStr[Index];
-        MaxStr[Index] = '9';
-      }
-    } else if (ChangeValue == MaxStr[Index]) {
+  for (Index = 0; MaxStr[Index] == '9'; Index++);
+  ChangeValue = MaxStr[Index];
+  for (; MaxStr[Index] != 0; Index++) {
+    if (ChangeValue == MaxStr[Index]) {
       MaxStr[Index] = '9';
     }
   }
@@ -193,15 +187,12 @@ int minMaxDifference(int num) {
   // Replace the highest decimal value 0 and store this
   // value the change all of these values to 0
   //
+  ChangeValue = MinStr[0];
   for (Index = 0; MinStr[Index] != 0; Index++) {
-    if (Index == 0) {
-      ChangeValue = MinStr[Index];
-      MinStr[Index] = '0';
-    } else if (ChangeValue == MinStr[Index]) {
+    if (ChangeValue == MinStr[Index]) {
       MinStr[Index] = '0';
     }
   }
-
   return atoi (MaxStr) - atoi (MinStr);
 }
 
