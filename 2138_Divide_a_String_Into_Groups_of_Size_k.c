@@ -71,42 +71,43 @@ char** divideString(char* s, int k, char fill, int* returnSize) {
   char    **Buffer;
   int     Groups;
   int     Len;
-  bool    NeedFill;
   int     Index;
   int     Remaining;
-  int     Offset;
 
-  Len = strlen (s);
-
-  NeedFill = false;
-  Groups   = Len / k;
-  Remaining = 0;
+  //
+  // Calculate return size and remaining character at last line.
+  //
+  Len         = strlen (s);
+  Groups      = Len / k;
+  Remaining   = 0;
+  *returnSize = Groups;
   if (Len % k != 0) {
-    NeedFill = true;
-    Groups++;
     Remaining = Len % k;
+    (*returnSize)++;
   }
 
-  Buffer = malloc (Groups * sizeof (char *));
-  for (Index = 0; Index < Groups - 1; Index++) {
+  //
+  // file all of no remaining lines.
+  //
+  Buffer = malloc (*returnSize * sizeof (char *));
+  for (Index = 0; Index < Groups; Index++) {
     Buffer[Index] = malloc (k + 1);
     memcpy (Buffer[Index], &s[Index * k], k);
     Buffer[Index][k] = 0;
 
   }
-
-  Buffer[Index] = malloc (k + 1);
-  if (NeedFill) {
-    memcpy (Buffer[Index], &s[Index * k], Remaining);
-    for (Offset = Remaining; Offset < k; Offset++) {
-      Buffer[Index][Offset] = fill;
+  //
+  // Fill last line if it has remaining characters.
+  //
+  if (Remaining != 0) {
+    Buffer[Groups] = malloc (k + 1);
+    memcpy (Buffer[Groups], &s[Groups * k], Remaining);
+    for (Index = Remaining; Index < k; Index++) {
+      Buffer[Groups][Index] = fill;
     }
-    Buffer[Index][k] = 0;
-  } else {
-    memcpy (Buffer[Index], &s[Index * k], k);
-    Buffer[Index][k] = 0;
+    Buffer[Groups][k] = 0;
   }
-  *returnSize = Groups;
+
   return Buffer;
 }
 
