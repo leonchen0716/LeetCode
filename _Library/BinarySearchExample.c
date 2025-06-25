@@ -19,13 +19,13 @@ int FindFirstIndex(int *nums, int target, int numsSize){
 
   while(Left <= Right) {
     Mid = (Left + Right) / 2;
-    if(target > nums[Mid]) {
+    if (target == nums[Mid]) {
+      Right = Mid - 1;
+      Start = Mid;
+    } else if(target > nums[Mid]) {
       Left = Mid + 1;
     } else {
       Right = Mid - 1;
-    }
-    if(nums[Mid] == target) {
-      Start = Mid;
     }
   }
   return Start;
@@ -46,13 +46,13 @@ int FindLastIndex (int *nums, int target, int numsSize){
 
   while(Left <= Right){
     Mid = (Left + Right) / 2;
-    if(target >= nums[Mid]) {
+    if (target == nums[Mid]) {
+      Left = Mid + 1;
+      End  = Mid;
+    } else if(target > nums[Mid]) {
       Left = Mid + 1;
     } else {
       Right = Mid - 1;
-    }
-    if(nums[Mid] == target) {
-      End = Mid;
     }
   }
 
