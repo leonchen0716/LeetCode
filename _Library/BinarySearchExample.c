@@ -208,6 +208,25 @@ main (
 {
   int  Nums[8] = { 1, 7, 11, 13, 13, 13, 19, 28};
   //
+  // For any sequence, if there is a function that can make the target and its right side all True and
+  // the left side all False after the sequence is applied with this function, then we can binary
+  // search the position of the target in this sequence.
+  //
+  // For example:
+  // Target 13 (bisect_left)
+  // Index  0  1   2   3   4   5   6   7
+  // Value  1  7  11  13  13  13  19  28
+  // bool   0  0   0   1   1   1   1   1
+  // return is Index 3 (first bool is 1. target >= 3)
+  //
+  // Target 13 (bisect_right)
+  // Index  0  1   2   3   4   5   6   7
+  // Value  1  7  11  13  13  13  19  28
+  // bool   0  0   0   0   0   0   1   1
+  // return is Index 6 (first bool is 1. target > 3)
+  //
+
+  //
   // Solution 1: Refer to some information and implemented by myself.
   // Solution 2: Refer to python bisect_left and bisect_right.
   // Solution 3: Refer to soluiton from https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
