@@ -32,6 +32,29 @@ int FindFirstIndex(int *nums, int target, int numsSize){
 }
 
 //
+// Binary search to find first item (if have multiple items with same value)
+//
+int FindFirstIndex2 (int *nums, int target, int numsSize){
+  int Left;
+  int Right;
+  int Mid;
+
+
+  Left = 0;
+  Right = numsSize;
+
+  while(Left < Right) {
+    Mid = (Left + Right) / 2;
+    if(target > nums[Mid]) {
+      Left = Mid + 1;
+    } else {
+      Right = Mid;
+    }
+  }
+  return Left;
+}
+
+//
 // Binary search to find last item (if have multiple items with same value)
 //
 int FindLastIndex (int *nums, int target, int numsSize){
@@ -59,6 +82,7 @@ int FindLastIndex (int *nums, int target, int numsSize){
   return End;
 }
 
+
 void
 main (
   void
@@ -66,8 +90,12 @@ main (
 {
   int  Nums[8] = { 1, 7, 11, 13, 13, 13, 19, 28};
 
-  printf ("The value is %d\n", FindFirstIndex (Nums, 13, 8));
-  printf ("The value is %d\n", FindLastIndex (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindFirstIndex (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindFirstIndex (Nums, 19, 8));
+  printf ("The index of value is %d\n", FindFirstIndex2 (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindFirstIndex2 (Nums, 19, 8));
+  printf ("The index of value is %d\n", FindLastIndex (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindLastIndex (Nums, 28, 8));
 }
 
 
