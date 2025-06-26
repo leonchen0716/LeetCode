@@ -67,6 +67,32 @@ int FindFirstIndex2 (int *nums, int target, int numsSize){
 }
 
 //
+// Binary search to find first item (if have multiple items with same value)
+//
+int FindFirstIndex3 (int *nums, int target, int numsSize){
+  int Left;
+  int Right;
+  int Mid;
+
+  //
+  // This is from https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
+  // and it is Close (Left) - Close (Right) array to do binary search.
+  //
+  Left = 0;
+  Right = numsSize - 1;
+
+  while(Left <= Right) {
+    Mid = (Left + Right) / 2;
+    if(target <= nums[Mid]) {  // IsValid ()
+      Right = Mid - 1;
+    } else {
+      Left = Mid + 1;
+    }
+  }
+  return Left;
+}
+
+//
 // Binary search to find last item (if have multiple items with same value)
 //
 int FindLastIndex (int *nums, int target, int numsSize){
@@ -77,7 +103,7 @@ int FindLastIndex (int *nums, int target, int numsSize){
 
   End = -1;
   Left = 0;
-  Right = numsSize - 1;
+  Right = numsSize;
 
   while(Left <= Right){
     Mid = (Left + Right) / 2;
@@ -94,6 +120,86 @@ int FindLastIndex (int *nums, int target, int numsSize){
   return End;
 }
 
+//
+// Binary search to find first item (if have multiple items with same value)
+//
+int FindLastIndex2 (int *nums, int target, int numsSize){
+  int Left;
+  int Right;
+  int Mid;
+
+
+  Left = 0;
+  Right = numsSize;
+
+  //
+  // This is python bisect_right algorithm and it is Close (Left) - Open (Right) array to do binary search.
+  //
+  while(Left < Right) {
+    Mid = (Left + Right) / 2;
+    if(target >= nums[Mid]) {
+      Left = Mid + 1;
+    } else {
+      Right = Mid;
+    }
+  }
+  //
+  //  The Left is such that all e in a[:Left) have e <= x, and all e in a [Left:] have e > x.
+  //  Need check if the nums[Left - 1] is target.
+  //
+  if (Left == 0) {
+    return 0;
+  }
+  return nums[Left - 1] == target ? Left - 1 : Left;
+}
+
+//
+// Binary search to find first item (if have multiple items with same value)
+//
+int FindLastIndex3 (int *nums, int target, int numsSize){
+  int Left;
+  int Right;
+  int Mid;
+
+
+  Left = 0;
+  Right = numsSize;
+
+  //
+  // This is python bisect_right algorithm and it is Close (Left) - Open (Right) array to do binary search.
+  //
+  while(Left < Right) {
+    Mid = (Left + Right) / 2;
+    if(target >= nums[Mid]) {
+      Left = Mid + 1;
+    } else {
+      Right = Mid;
+    }
+  }
+  //
+  // This is from https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
+  // and it is Close (Left) - Close (Right) array to do binary search.
+  //
+  Left = 0;
+  Right = numsSize - 1;
+
+  while(Left <= Right) {
+    Mid = (Left + Right) / 2;
+    if(target < nums[Mid]) {  // IsValid ()
+      Right = Mid - 1;
+    } else {
+      Left = Mid + 1;
+    }
+  }
+  //
+  //  The Left is such that all e in a[:Left) have e <= x, and all e in a [Left:] have e > x.
+  //  Need check if the nums[Left - 1] is target.
+  //
+  if (Left == 0) {
+    return 0;
+  }
+  return nums[Left - 1] == target ? Left - 1 : Left;
+}
 
 void
 main (
@@ -101,13 +207,23 @@ main (
   )
 {
   int  Nums[8] = { 1, 7, 11, 13, 13, 13, 19, 28};
-
+  //
+  // Solution 1: Refer to some information and implemented by myself.
+  // Solution 2: Refer to python bisect_left and bisect_right.
+  // Solution 3: Refer to soluiton from https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
+  //
   printf ("The index of value is %d\n", FindFirstIndex (Nums, 13, 8));
   printf ("The index of value is %d\n", FindFirstIndex (Nums, 19, 8));
   printf ("The index of value is %d\n", FindFirstIndex2 (Nums, 13, 8));
   printf ("The index of value is %d\n", FindFirstIndex2 (Nums, 19, 8));
+  printf ("The index of value is %d\n", FindFirstIndex3 (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindFirstIndex3 (Nums, 19, 8));
   printf ("The index of value is %d\n", FindLastIndex (Nums, 13, 8));
   printf ("The index of value is %d\n", FindLastIndex (Nums, 28, 8));
+  printf ("The index of value is %d\n", FindLastIndex2 (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindLastIndex2 (Nums, 28, 8));
+  printf ("The index of value is %d\n", FindLastIndex3 (Nums, 13, 8));
+  printf ("The index of value is %d\n", FindLastIndex3 (Nums, 28, 8));
 }
 
 
