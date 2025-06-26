@@ -3,7 +3,16 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
-
+//
+// https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
+//
+// For any sequence, if there is a function that can make the target and its right side all True and the left side all False after the sequence is applied
+// with this function, then we can binary search the position of the target in this sequence.
+//
+// Some problems is impossible using greedy method to get correct answer, we could use brute force to get answer.
+// However, it will get bad performance. Therefore, we can use binary serach to enhance it.
+//
+//
 //
 // Binary search to find first item (if have multiple items with same value)
 //
