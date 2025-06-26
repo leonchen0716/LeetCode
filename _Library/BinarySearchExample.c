@@ -48,6 +48,9 @@ int FindFirstIndex2 (int *nums, int target, int numsSize){
   int Right;
   int Mid;
 
+  //
+  // this is python bi
+  //
 
   Left = 0;
   Right = numsSize;
