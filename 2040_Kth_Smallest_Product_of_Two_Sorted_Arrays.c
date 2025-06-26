@@ -79,6 +79,9 @@ long long CountProducts(int* nums1, int nums1Size, int* nums2, int nums2Size, lo
       }
     }
 
+    //
+    // Using bisect_right () to get value and the value is exactly the count which smaller or equal than target.
+    //
     Low  = 0;
     High = nums2Size;
     while (Low < High) {
