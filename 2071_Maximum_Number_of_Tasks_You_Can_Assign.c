@@ -7,13 +7,6 @@
 #include <stdint.h>
 #include "uthash.h"
 
-#define MIN(a,b) ((a) < (b)) ? (a) : (b)
-
-int Cmp(const void *a, const void *b)
-{
- return *(int *)a - *(int *)b;
-}
-
 void
 PrintArray (int *matrix, int Size) {
 
@@ -25,6 +18,16 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
+
+
+#define MIN(a,b) ((a) < (b)) ? (a) : (b)
+
+int Cmp(const void *a, const void *b)
+{
+ return *(int *)a - *(int *)b;
+}
+
+
 #if 0
 //
 // TLE in case 25
@@ -133,7 +136,7 @@ int maxTaskAssign(int* tasks, int tasksSize, int* workers, int workersSize, int 
   return Left;
 }
 #endif
-
+#if 0
 //
 // TLE in case 25
 //
@@ -219,6 +222,7 @@ int maxTaskAssign(int* tasks, int tasksSize, int* workers, int workersSize, int 
 
   return Left;
 }
+#endif
 
 #if 0
 //
@@ -321,6 +325,102 @@ int maxTaskAssign(int* tasks, int tasksSize, int* workers, int workersSize, int 
     return left;
 }
 #endif
+
+bool CanAssign (int* tasks, int tasksSize, int* workers, int workersSize, int *Record, int Mid, int pills, int strength) {
+  int   *WorkStart;
+  int   PillToTry;
+  int   Strongest;
+  int   Weakest;
+  int   Cnt;
+  int   Index;
+
+  WorkStart = workers + (workersSize - Mid);
+  PillToTry = pills;
+  Weakest   = Mid - 1;
+  Strongest = Mid - 1;
+  Cnt       = Mid;
+  for (Index = Mid - 1; Index >= 0; Index--) {
+    while (Cnt > 0 && WorkStart[Cnt - 1] + strength >= tasks[Index]) {
+      Record[Weakest] = WorkStart[Cnt - 1];
+      Weakest--;
+      Cnt--;
+    }
+    if (Weakest == Strongest) {
+      return false;
+    }
+    if (Record[Strongest] >= tasks[Index]) {
+      Strongest--;
+    } else if (PillToTry > 0) {
+      Weakest++;
+      PillToTry--;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+//
+// TLE in case 25
+//
+//
+//
+// You have n tasks and m workers. Each task has a strength requirement stored in a 0-indexed integer array tasks,
+// with the ith task requiring tasks[i] strength to complete. The strength of each worker is stored in a 0-indexed
+// integer array workers, with the jth worker having workers[j] strength. Each worker can only be assigned to a single
+// task and must have a strength greater than or equal to the task's strength requirement (i.e., workers[j] >= tasks[i]).
+//
+// Additionally, you have pills magical pills that will increase a worker's strength by strength. You can decide which
+// workers receive the magical pills, however, you may only give each worker at most one magical pill.
+//
+// Given the 0-indexed integer arrays tasks and workers and the integers pills and strength, return the maximum number
+// of tasks that can be completed.
+//
+// Constraints:
+//
+// n == tasks.length
+// m == workers.length
+// 1 <= n, m <= 5 * 10^4
+// 0 <= pills <= m
+// 0 <= tasks[i], workers[j], strength <= 10^9
+//
+// Runtime  67    ms  Beats  65.71%
+// Memory   15.73 MB  Beats  37.14%
+//
+int maxTaskAssign(int* tasks, int tasksSize, int* workers, int workersSize, int pills, int strength) {
+  int   Left;
+  int   Right;
+  int   Index;
+  int   *WorkStart;
+  int   *Record;
+  int   Mid;
+  int   Length;
+
+  qsort (tasks,   tasksSize,   sizeof(int), Cmp);
+  qsort (workers, workersSize, sizeof(int), Cmp);
+  Length = MIN (tasksSize, workersSize);
+  Record = malloc (Length * sizeof(int));
+  Left  = 0;
+  Right = Length;
+  //
+  //  For example can assign 0, 1, 2, 3 or 4 tasks,
+  //  ------------------------------------------------
+  //  Tasks           0 1  2  3  4  5  6  8  9 10
+  //  cannot assign   0 0  0  0  0  1  1  1  1  1
+  //  Left start with 0, right start with 10.
+  //  Finally, Left = 5, Right = 4.
+  //
+
+  while (Left <= Right) {
+    Mid = (Left + Right) / 2;
+    if (!CanAssign (tasks, tasksSize, workers, workersSize, Record, Mid, pills, strength)) {
+      Right = Mid - 1;
+    } else {
+      Left = Mid + 1;
+    }
+  }
+  return Right;
+}
+
 int
 main (
   void
