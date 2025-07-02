@@ -161,21 +161,6 @@ int FindLastIndex3 (int *nums, int target, int numsSize){
   int Right;
   int Mid;
 
-
-  Left = 0;
-  Right = numsSize;
-
-  //
-  // This is python bisect_right algorithm and it is Close (Left) - Open (Right) array to do binary search.
-  //
-  while(Left < Right) {
-    Mid = (Left + Right) / 2;
-    if(target >= nums[Mid]) {
-      Left = Mid + 1;
-    } else {
-      Right = Mid;
-    }
-  }
   //
   // This is from https://arthur-lin.medium.com/%E4%BA%8C%E5%88%86%E6%90%9C%E5%B0%8B%E6%B3%95-binary-search-%E5%AE%8C%E6%95%B4%E6%95%99%E5%AD%B8-%E5%9B%9B-bb9aebd13546
   // and it is Close (Left) - Close (Right) array to do binary search.
