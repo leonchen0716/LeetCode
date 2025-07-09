@@ -19,6 +19,7 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 //
 // You are given an integer eventTime denoting the duration of an event, where the event occurs from
 // time t = 0 to time t = eventTime.
@@ -102,6 +103,75 @@ int maxFreeTime(int eventTime, int k, int* startTime, int startTimeSize, int* en
    free (Record);
    return MaxFree;
 }
+#endif
+//
+// You are given an integer eventTime denoting the duration of an event, where the event occurs from
+// time t = 0 to time t = eventTime.
+//
+// You are also given two integer arrays startTime and endTime, each of length n. These represent the
+// start and end time of n non-overlapping meetings, where the ith meeting occurs during the
+// time [startTime[i], endTime[i]].
+//
+// You can reschedule at most k meetings by moving their start time while maintaining the same duration,
+// to maximize the longest continuous period of free time during the event.
+//
+// The relative order of all the meetings should stay the same and they should remain non-overlapping.
+//
+// Return the maximum amount of free time possible after rearranging the meetings.
+//
+// Note that the meetings can not be rescheduled to a time outside the event.
+//
+// Constraints:
+//
+// 1 <= eventTime <= 10^9
+// n == startTime.length == endTime.length
+// 2 <= n <= 10^5
+// 1 <= k <= n
+// 0 <= startTime[i] < endTime[i] <= eventTime
+// endTime[i] <= startTime[i + 1] where i lies in the range [0, n - 2].
+//
+// Runtime  0      ms   Beats  100.00%
+// Memory   17.66  MB   Beats  35.00%
+//
+int maxFreeTime(int eventTime, int k, int* startTime, int startTimeSize, int* endTime, int endTimeSize) {
+  int End;
+  int Start;
+  int MaxFree;
+  int CurrentFree;
+
+  //
+  // Enahnce code to not introduce new record buffer to store Gap.
+  //
+  CurrentFree = 0;
+  MaxFree     = 0;
+  for (End = 0; End < startTimeSize + 1; End++) {
+    //
+    // Using sliding windows to do this.
+    // 1. If windows is larger than or equal k + 1, decreasing a right side gap.
+    // 2. Always add a gap to left.
+    // 3. Check the MaxFree in every iteration.
+    //
+    if (End >= k + 1) {
+      if (End - k - 1 == 0) {
+        CurrentFree -= startTime[End - k - 1];
+      } else {
+        CurrentFree -= (startTime[End - k - 1] - endTime[End - k - 2]);
+      }
+    }
+    if (End == 0) {
+      CurrentFree += startTime[End];
+    } else if (End != startTimeSize) {
+      CurrentFree += (startTime[End] - endTime[End - 1]);
+    } else {
+      CurrentFree += (eventTime - endTime[startTimeSize - 1]);
+    }
+    if (MaxFree < CurrentFree) {
+      MaxFree = CurrentFree;
+    }
+  }
+  return MaxFree;
+}
+
 
 
 
