@@ -90,10 +90,6 @@ int maxFreeTime(int eventTime, int k, int* startTime, int startTimeSize, int* en
    for (End = 0; End < TotalCnt && End < k + 1; End++) {
      MaxFree += Record[End];
    }
-   if (TotalCnt <= k + 1) {
-     free (Record);
-     return MaxFree;
-   }
 
    CurrentFree = MaxFree;
    while (End < TotalCnt) {
