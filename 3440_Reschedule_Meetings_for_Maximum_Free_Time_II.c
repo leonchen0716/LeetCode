@@ -124,6 +124,7 @@ int maxFreeTime(int eventTime, int* startTime, int startTimeSize, int* endTime, 
 
 }
 #endif
+#if 0
 //
 // You are given an integer eventTime denoting the duration of an event. You are also given two integer
 // arrays startTime and endTime, each of length n.
@@ -217,6 +218,200 @@ int maxFreeTime(int eventTime, int* startTime, int startTimeSize, int* endTime, 
       MaxGap = Record[MaxIndex[2]];
     }
     if (EventTime <= MaxGap) {
+      CurrentFree += EventTime;
+    }
+    if (MaxFree < CurrentFree) {
+      MaxFree = CurrentFree;
+    }
+  }
+
+  return MaxFree;
+
+}
+#endif
+#if 0
+//
+// You are given an integer eventTime denoting the duration of an event. You are also given two integer
+// arrays startTime and endTime, each of length n.
+//
+// These represent the start and end times of n non-overlapping meetings that occur during the event between time t = 0
+// and time t = eventTime, where the ith meeting occurs during the time [startTime[i], endTime[i]].
+//
+// You can reschedule at most one meeting by moving its start time while maintaining the same duration, such that the
+// meetings remain non-overlapping, to maximize the longest continuous period of free time during the event.
+//
+// Return the maximum amount of free time possible after rearranging the meetings.
+//
+// Note that the meetings can not be rescheduled to a time outside the event and they should remain non-overlapping.
+//
+// Note: In this version, it is valid for the relative ordering of the meetings to change after rescheduling one meeting.
+//
+//
+// Constraints:
+//
+// 1 <= eventTime <= 10^9
+// n == startTime.length == endTime.length
+// 2 <= n <= 10^5
+// 1 <= k <= n
+// 0 <= startTime[i] < endTime[i] <= eventTime
+// endTime[i] <= startTime[i + 1] where i lies in the range [0, n - 2].
+//
+//
+// Constraints:
+//
+// 1 <= eventTime <= 109
+// n == startTime.length == endTime.length
+// 2 <= n <= 105
+// 0 <= startTime[i] < endTime[i] <= eventTime
+// endTime[i] <= startTime[i + 1] where i lies in the range [0, n - 2].
+//
+// Runtime 7 ms      Beats 71.43%
+// Memory  25.54 MB  Beats 0.00%
+//
+int maxFreeTime(int eventTime, int* startTime, int startTimeSize, int* endTime, int endTimeSize) {
+  int  *Record;
+  int  *RightMax;
+  int  *LeftMax;
+  int  TotalCnt;
+  int  Index;
+  int  EventTime;
+  int  CurrentFree;
+  int  MaxFree;
+  int  MaxGap;
+
+  //
+  // Record all of the free time slot first and introduce LeftMax and RightMax to record the Left and LeftMax value.
+  // it is better. But there are some solutions are quicker than this. How do they achive it.
+  //
+  TotalCnt = startTimeSize + 1;
+  Record   = malloc (TotalCnt * sizeof (int));
+  RightMax = malloc (TotalCnt * sizeof (int));
+  LeftMax  = malloc (TotalCnt * sizeof (int));
+  Record[0] = startTime[0];
+  LeftMax[0] = startTime[0];
+  for (Index = 1; Index < startTimeSize; Index++) {
+    Record[Index] = startTime[Index] - endTime[Index - 1];
+    LeftMax[Index] = Record[Index] > LeftMax[Index - 1] ? Record[Index] : LeftMax[Index - 1];
+  }
+  Record[startTimeSize] = eventTime - endTime[endTimeSize - 1];
+  LeftMax[startTimeSize] = Record[startTimeSize] > LeftMax[startTimeSize - 1] ? Record[startTimeSize] : LeftMax[startTimeSize - 1];
+
+  RightMax[startTimeSize] = Record[startTimeSize];
+  for (Index = startTimeSize - 1; Index >= 0; Index--) {
+    RightMax[Index] = RightMax[Index + 1] > Record[Index] ? RightMax[Index + 1] : Record[Index];
+  }
+
+  MaxFree = 0;
+  for (Index = 0; Index < startTimeSize; Index++) {
+    EventTime    = endTime[Index] - startTime[Index];
+    CurrentFree  = Record[Index] + Record[Index + 1];
+    MaxGap = 0;
+    if (Index - 1 >= 0) {
+      MaxGap = LeftMax[Index - 1];
+    }
+    if (Index + 2 <= startTimeSize) {
+      if (MaxGap < RightMax[Index + 2]) {
+        MaxGap = RightMax[Index + 2];
+      }
+    }
+    if (EventTime <= MaxGap) {
+      CurrentFree += EventTime;
+    }
+    if (MaxFree < CurrentFree) {
+      MaxFree = CurrentFree;
+    }
+  }
+  free (Record);
+  free (RightMax);
+  free (LeftMax);
+  return MaxFree;
+
+}
+#endif
+//
+// You are given an integer eventTime denoting the duration of an event. You are also given two integer
+// arrays startTime and endTime, each of length n.
+//
+// These represent the start and end times of n non-overlapping meetings that occur during the event between time t = 0
+// and time t = eventTime, where the ith meeting occurs during the time [startTime[i], endTime[i]].
+//
+// You can reschedule at most one meeting by moving its start time while maintaining the same duration, such that the
+// meetings remain non-overlapping, to maximize the longest continuous period of free time during the event.
+//
+// Return the maximum amount of free time possible after rearranging the meetings.
+//
+// Note that the meetings can not be rescheduled to a time outside the event and they should remain non-overlapping.
+//
+// Note: In this version, it is valid for the relative ordering of the meetings to change after rescheduling one meeting.
+//
+//
+// Constraints:
+//
+// 1 <= eventTime <= 10^9
+// n == startTime.length == endTime.length
+// 2 <= n <= 10^5
+// 1 <= k <= n
+// 0 <= startTime[i] < endTime[i] <= eventTime
+// endTime[i] <= startTime[i + 1] where i lies in the range [0, n - 2].
+//
+//
+// Constraints:
+//
+// 1 <= eventTime <= 109
+// n == startTime.length == endTime.length
+// 2 <= n <= 105
+// 0 <= startTime[i] < endTime[i] <= eventTime
+// endTime[i] <= startTime[i + 1] where i lies in the range [0, n - 2].
+//
+// Runtime 4     ms  Beats 100.00%
+// Memory  18.88 MB  Beats  71.43%
+//
+//
+int maxFreeTime(int eventTime, int* startTime, int startTimeSize, int* endTime, int endTimeSize) {
+  bool  *Record;
+  int  MaxGap;
+  int  Index;
+  int  EventTime;
+  int  CurrentFree;
+  int  MaxFree;
+
+  //
+  // Instead of storing gap information. Enhance code to only store the information for the event time is movable in Record[].
+  // If Movable, it can be two gaps + event time. if not, it is two gaps. And get max value in these.
+  //
+  Record = calloc (startTimeSize, sizeof(bool));
+  MaxGap = startTime[0];
+  for (Index = 1; Index < startTimeSize; Index++) {
+    if (MaxGap >= endTime[Index] - startTime[Index]) {
+      Record[Index] = true;
+    }
+    if (MaxGap < startTime[Index] - endTime[Index - 1]) {
+      MaxGap = startTime[Index] - endTime[Index - 1];
+    }
+  }
+  MaxGap = eventTime - endTime[endTimeSize - 1];
+  for (Index = endTimeSize - 2; Index >= 0; Index--) {
+    if (MaxGap >= endTime[Index] - startTime[Index]) {
+      Record[Index] = true;
+    }
+    if (MaxGap < startTime[Index + 1] - endTime[Index]) {
+      MaxGap = startTime[Index + 1] - endTime[Index];
+    }
+  }
+  //
+  // Get MaxFree.
+  //
+  MaxFree = 0;
+  for (Index = 0; Index < startTimeSize; Index++) {
+    EventTime    = endTime[Index] - startTime[Index];
+    if (Index == 0) {
+      CurrentFree = startTime[0] + startTime[1] - endTime[0];
+    } else if (Index == startTimeSize - 1) {
+      CurrentFree = eventTime - endTime[endTimeSize - 1] + startTime[endTimeSize - 1] - endTime[endTimeSize - 2];
+    } else {
+      CurrentFree = startTime[Index] - endTime[Index - 1] + startTime[Index + 1] - endTime[Index];
+    }
+    if (Record[Index]) {
       CurrentFree += EventTime;
     }
     if (MaxFree < CurrentFree) {
