@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
-
+#if 0
 int GetMaxValue (char* Left, char* Right, int x, int y, int NumOfA, int NumOfB) {
   int  TotalCnt;
   int  XCnt;
@@ -119,7 +119,72 @@ int maximumGain(char* s, int x, int y) {
   }
   return Result;
 }
+#endif
 
+
+char * GreedyRemove (char* s, int *Removed, char a, char b) {
+  int  DeleteItems;
+  int  Left;
+  int  Right;
+
+  Left = 0;
+  DeleteItems = 0;
+  for (Right = 0; s[Right] != 0; Right++) {
+    if (s[Right] == b && Left > 0 && s[Left - 1] == a) {
+      DeleteItems += 2;
+      Left--;
+    } else {
+      s[Left] = s[Right];
+      Left++;
+    }
+  }
+  s[Left] = 0;
+  *Removed = DeleteItems;
+  return s;
+}
+
+//
+// You are given a string s and two integers x and y. You can perform two types of operations any number of times.
+//
+// Remove substring "ab" and gain x points.
+// For example, when removing "ab" from "cabxbae" it becomes "cxbae".
+// Remove substring "ba" and gain y points.
+// For example, when removing "ba" from "cabxbae" it becomes "cabxe".
+// Return the maximum points you can gain after applying the above operations on s.
+//
+// Constraints:
+//
+// 1 <= s.length <= 10^5
+// 1 <= x, y <= 10^4
+// s consists of lowercase English letters.
+//
+// Runtime 17    ms  Beats  92.86%
+// Memory  11.02 MB  Beats  94.90%
+//
+//
+//
+int maximumGain(char* s, int x, int y) {
+  int  RemoveItems;
+  int  Result;
+
+  //
+  // Using stack + greedy.
+  // Remove larger value first and then try to remove smaller later.
+  //
+  Result = 0;
+  if (x > y) {
+    s = GreedyRemove (s, &RemoveItems, 'a', 'b');
+    Result += (RemoveItems / 2) * x;
+    s = GreedyRemove (s, &RemoveItems, 'b', 'a');
+    Result += (RemoveItems / 2) * y;
+  } else {
+    s = GreedyRemove (s, &RemoveItems, 'b', 'a');
+    Result += (RemoveItems / 2) * y;
+    s = GreedyRemove (s, &RemoveItems, 'a', 'b');
+    Result += (RemoveItems / 2) * x;
+  }
+  return Result;
+}
 
 int
 main (
