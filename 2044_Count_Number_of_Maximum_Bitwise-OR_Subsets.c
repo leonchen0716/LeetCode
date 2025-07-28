@@ -9,12 +9,16 @@
 
 
 void Dfs (int* nums, int Index, int numsSize, int CurVal, int MaxVal, int *Result) {
-
-  if (Index == numsSize) {
+  //
+  // Enhance code to return as soon as possible.
+  //
+  if (Index <= numsSize) {
     if (CurVal == MaxVal) {
-      (*Result)++;
+      *Result += 1 << (numsSize - Index);
+      return;
+    } else if (Index == numsSize) {
+      return;
     }
-    return;
   }
   Dfs (nums, Index + 1, numsSize, CurVal | nums[Index], MaxVal, Result);
   Dfs (nums, Index + 1, numsSize, CurVal,               MaxVal, Result);
