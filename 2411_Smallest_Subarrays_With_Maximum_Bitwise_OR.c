@@ -118,7 +118,7 @@ int* smallestSubarrays(int* nums, int numsSize, int* returnSize) {
 }
 #endif
 
-
+#if 0
 void IncreaseRecord (int *Cur, int Value) {
   int Index;
 
@@ -148,7 +148,6 @@ bool MatchMax (int *Cur, int *Max, int MaxBit) {
   }
   return true;
 
-}
 
 //
 // You are given a 0-indexed array nums of length n, consisting of non-negative integers. For each
@@ -208,7 +207,61 @@ int* smallestSubarrays(int* nums, int numsSize, int* returnSize) {
 
   return Result;
 }
+#endif
 
+//
+// You are given a 0-indexed array nums of length n, consisting of non-negative integers. For each
+// index i from 0 to n - 1, you must determine the size of the minimum sized non-empty subarray of
+// nums starting at i (inclusive) that has the maximum possible bitwise OR.
+//
+// In other words, let Bij be the bitwise OR of the subarray nums[i...j]. You need to find the smallest
+// subarray starting at i, such that bitwise OR of this subarray is equal to max(Bik) where i <= k <= n - 1.
+// The bitwise OR of an array is the bitwise OR of all the numbers in it.
+//
+// Return an integer array answer of size n where answer[i] is the length of the minimum sized subarray
+// starting at i with maximum bitwise OR.
+//
+// A subarray is a contiguous non-empty sequence of elements within an array.
+//
+// Constraints:
+//
+// n == nums.length
+// 1 <= n <= 10^5
+// 0 <= nums[i] <= 10^9
+//
+// Runtime 31    ms  Beats  100.00%
+// Memory  46.64 MB  Beats  10.00%
+//
+/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* smallestSubarrays(int* nums, int numsSize, int* returnSize) {
+  int  Cur[31] = {0};
+  int  Index;
+  int  Bits;
+  int  *Result;
+
+  //
+  // Refer to https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/solutions/2588015/java-c-python-bit-solution-with-explanation/?envType=daily-question&envId=2025-07-29
+  //
+
+  Result = malloc (numsSize * sizeof (int));
+  for (Index = numsSize - 1; Index >= 0; Index--) {
+    Result[Index] = 1;
+    for (Bits = 0; Bits < 31; Bits++) {
+      if (((nums[Index] >> Bits) & 1) == 1) {
+        Cur[Bits] = Index;
+      }
+      if (Result[Index] < Cur[Bits] - Index + 1) {
+        Result[Index] = Cur[Bits] - Index + 1;
+      }
+    }
+  }
+
+  *returnSize = numsSize;
+
+  return Result;
+}
 
 
 bool IsMatch (int *Res, int ResSize, int *ExpectedRes, int ExpectedResSize) {
