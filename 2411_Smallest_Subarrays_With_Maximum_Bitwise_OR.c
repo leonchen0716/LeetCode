@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
-
+#if 0
 void IncreaseRecord (int *Cur, int Value) {
   int Index;
 
@@ -48,7 +48,7 @@ bool LargeOrEuqalMax (int *Cur, int *Max) {
   return true;
 
 }
-
+#endif
 void
 PrintArray (int *matrix, int Size) {
 
@@ -61,6 +61,7 @@ PrintArray (int *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 //
 // You are given a 0-indexed array nums of length n, consisting of non-negative integers. For each
 // index i from 0 to n - 1, you must determine the size of the minimum sized non-empty subarray of
@@ -115,8 +116,98 @@ int* smallestSubarrays(int* nums, int numsSize, int* returnSize) {
 
   return Result;
 }
+#endif
 
 
+void IncreaseRecord (int *Cur, int Value) {
+  int Index;
+
+  for (Index = 0; Value != 0; Index++) {
+    Cur[Index] += (Value & 1);
+    Value >>= 1;
+  }
+}
+
+void DecreaseRecord (int *Cur, int Value) {
+  int Index;
+
+  for (Index = 0; Value != 0; Index++) {
+    Cur[Index] -= (Value & 1);
+    Value >>= 1;
+  }
+}
+
+
+bool MatchMax (int *Cur, int *Max, int MaxBit) {
+  int  Index;
+
+  for (Index = 0; Index < MaxBit + 1; Index++) {
+    if (Max[Index] != 0 && Cur[Index] == 0) {
+      return false;
+    }
+  }
+  return true;
+
+}
+
+//
+// You are given a 0-indexed array nums of length n, consisting of non-negative integers. For each
+// index i from 0 to n - 1, you must determine the size of the minimum sized non-empty subarray of
+// nums starting at i (inclusive) that has the maximum possible bitwise OR.
+//
+// In other words, let Bij be the bitwise OR of the subarray nums[i...j]. You need to find the smallest
+// subarray starting at i, such that bitwise OR of this subarray is equal to max(Bik) where i <= k <= n - 1.
+// The bitwise OR of an array is the bitwise OR of all the numbers in it.
+//
+// Return an integer array answer of size n where answer[i] is the length of the minimum sized subarray
+// starting at i with maximum bitwise OR.
+//
+// A subarray is a contiguous non-empty sequence of elements within an array.
+//
+// Constraints:
+//
+// n == nums.length
+// 1 <= n <= 10^5
+// 0 <= nums[i] <= 10^9
+//
+// Runtime 31    ms  Beats  100.00%
+// Memory  46.64 MB  Beats  10.00%
+//
+/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* smallestSubarrays(int* nums, int numsSize, int* returnSize) {
+  int  Max[31] = {0};
+  int  Cur[31] = {0};
+  int  Index;
+  int  Left;
+  int  Right;
+  int  *Result;
+  int  MaxBit;
+
+
+  Result = malloc (numsSize * sizeof (int));
+  for (Index = 0; Index < numsSize; Index++) {
+    IncreaseRecord (Max, nums[Index]);
+  }
+  for (MaxBit = 30; MaxBit > 0; MaxBit--) {
+    if (Max[MaxBit] != 0) {
+      break;
+    }
+  }
+  for (Left = 0, Right = 0; Left < numsSize; Left++) {
+    Index = Right;
+    while (Right <= Left || (Right < numsSize && !MatchMax (Cur, Max, MaxBit))) {
+      IncreaseRecord (Cur, nums[Right++]);
+    }
+    Result[Left] = Right - Left;
+    DecreaseRecord (Cur, nums[Left]);
+    DecreaseRecord (Max, nums[Left]);
+  }
+  *returnSize = numsSize;
+
+  return Result;
+}
 
 
 
