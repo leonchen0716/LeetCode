@@ -182,13 +182,16 @@ void AddValue (int Value) {
 }
 
 void AddValueToRecorde (int  *Recrod, int  *Cnt, int Value) {
-  int  Index;
-
-  for (Index = 0; Index < *Cnt; Index++) {
-    if (Recrod[Index] == Value) {
+//  int  Index;
+   //
+   // Simplify the logic because or a value the result must be equal or larger than original value.
+   // Therefore, we just need compare first value.
+   //
+//  for (Index = 0; Index < *Cnt; Index++) {
+    if (*Cnt != 0 && Recrod[*Cnt - 1] == Value) {
       return;
     }
-  }
+//  }
   Recrod[(*Cnt)++] = Value;
 }
 #define SWAP_PTR(a, b) {int *MyTempPtr; MyTempPtr = a; a = b; b = MyTempPtr;}
