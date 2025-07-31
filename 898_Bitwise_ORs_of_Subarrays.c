@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
+#if 0
 typedef struct {
   int            Id;
   UT_hash_handle hh;
@@ -153,6 +154,118 @@ int subarrayBitwiseORs(int* arr, int arrSize) {
   }
   return HASH_COUNT (tR);
 }
+#endif
+
+typedef struct {
+  int            Id;
+  UT_hash_handle hh;
+} HASH_DATA;
+
+HASH_DATA    *t;
+
+HASH_DATA *FindValue (int Value) {
+    HASH_DATA     *Data;
+    HASH_FIND_INT(t, &Value, Data);
+    return Data;
+}
+
+
+void AddValue (int Value) {
+  if (FindValue (Value) != NULL) {
+    return;
+  }
+
+  HASH_DATA *Data = (HASH_DATA *)malloc (sizeof(HASH_DATA));
+  Data->Id = Value;
+  HASH_ADD_INT(t, Id, Data);
+
+}
+
+void AddValueToRecorde (int  *Recrod, int  *Cnt, int Value) {
+  int  Index;
+
+  for (Index = 0; Index < *Cnt; Index++) {
+    if (Recrod[Index] == Value) {
+      return;
+    }
+  }
+  Recrod[(*Cnt)++] = Value;
+}
+#define SWAP_PTR(a, b) {int *MyTempPtr; MyTempPtr = a; a = b; b = MyTempPtr;}
+
+
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+//
+// Given an integer array arr, return the number of distinct bitwise ORs of all the non-empty subarrays of arr.
+//
+// The bitwise OR of a subarray is the bitwise OR of each integer in the subarray. The bitwise OR of a subarray of one integer is that integer.
+//
+// A subarray is a contiguous non-empty sequence of elements within an array.
+//
+// Constraints:
+//
+// 1 <= arr.length <= 5 * 10^4
+// 0 <= arr[i] <= 10^9
+//
+// Runtime  546    ms  Beats 100.00%
+// Memory   132.24 MB  Beats 100.00%
+//
+//
+int subarrayBitwiseORs(int* arr, int arrSize) {
+  int       Index;
+  int       *Record1;
+  int       *Record2;
+  int       R1Cnt;
+  int       R2Cnt;
+
+
+  //
+  // loop 1: 0
+  // loop 2: 0,0|1
+  // loop 3: 0|1|2,1|2,2
+  // loop 4: 0|1|2,3,1|2,3,2|3,3
+  // ...
+  // loop n    : 0|1...|n - 1, 1|2...|n - 1, ...., n-2|n - 1,
+  // loop n + 1: 0|1...|n, 1|2...|n, ...., n-1|n,
+  //
+  // as the observation, we can use the preveious loop result or the value in this loop and
+  // add the value in this loop. Because the maxium bits for an INT value is 31 so the max cnt
+  // in t hash table is 31, it will not spend too much time and can pass the test case.
+  //
+  // Is it possible enhancing solution to only use one hash table?
+
+  t     = NULL;
+  R1Cnt = 0;
+  Record1 = malloc (31 * sizeof (int));
+  Record2 = malloc (31 * sizeof (int));
+  for (Index = 0; Index < arrSize; Index++) {
+    R2Cnt = 0;
+    AddValueToRecorde (Record2, &R2Cnt, arr[Index]);
+    for (int j = 0; j < R1Cnt; j++) {
+      AddValueToRecorde (Record2, &R2Cnt, arr[Index] | Record1[j]);
+    }
+    SWAP_PTR (Record1, Record2);
+    R1Cnt = R2Cnt;
+    for (int j = 0; j < R1Cnt; j++) {
+      AddValue (Record1[j]);
+    }
+  }
+  free (Record1);
+  free (Record2);
+  return HASH_COUNT (t);
+}
+
 
 int
 main (
