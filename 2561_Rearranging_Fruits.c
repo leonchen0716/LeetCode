@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
-
+#if 0
 typedef struct {
   int   *Heap;
   int   Size;
@@ -220,89 +220,206 @@ long long minCost(int* basket1, int basket1Size, int* basket2, int basket2Size) 
   HeapFree (&Final);
   return Result;
 }
+#endif
 
-#if 0
-//
-// TODO:
-// Hash table soltuion is better than my idea.
-// Copy the code here and can study adn rewrite this code in the future.
-// NOTE: Instead of storting merge array. Maybe we can use heap to do it.
-//
 
 typedef struct {
-    int key;
-    int count;
-    UT_hash_handle hh;
-} Hash;
+  int   *Heap;
+  int   Size;
+  int   Capacity;
+} HEAP;
 
-void add(Hash **map, int key, int delta) {
-    Hash *entry;
-    HASH_FIND_INT(*map, &key, entry);
-    if (!entry) {
-        entry = (Hash *)malloc(sizeof(Hash));
-        entry->key = key;
-        entry->count = 0;
-        HASH_ADD_INT(*map, key, entry);
-    }
-    entry->count += delta;
+void MinAddHeap (HEAP  *Heap, int Num) {
+   int   Child;
+   int   Parent;
+
+   if (Heap->Size == 0) {
+     Heap->Heap[0] = Num;
+     Heap->Size++;
+     return;
+   }
+   //
+   // Add Min heap
+   //
+   Child = Heap->Size;
+   while (true) {
+     Parent = (Child - 1) / 2;
+     if (Num < Heap->Heap[Parent]) {
+       Heap->Heap[Child] = Heap->Heap[Parent];
+       if (Child == 0) {
+         break;
+       }
+     } else {
+       break;
+     }
+     Child = Parent;
+   }
+   Heap->Heap[Child] = Num;
+   Heap->Size++;
+
 }
 
-void free_map(Hash **map) {
-    Hash *e, *tmp;
-    HASH_ITER(hh, *map, e, tmp) {
-        HASH_DEL(*map, e);
-        free(e);
-    }
-}
+void MinDeleteHeap (HEAP    *Heap) {
+  int  Child;
+  int  Parent;
+  int  Temp;
 
-int cmp(const void *a, const void *b) { return *(int *)a - *(int *)b; }
-
-long long minCost(int *basket1, int basket1Size, int *basket2,
-                  int basket2Size) {
-    int m = INT_MAX;
-    Hash *frequency_map = NULL;
-    for (int i = 0; i < basket1Size; i++) {
-        add(&frequency_map, basket1[i], 1);
-        if (basket1[i] < m) m = basket1[i];
-    }
-    for (int i = 0; i < basket2Size; i++) {
-        add(&frequency_map, basket2[i], -1);
-        if (basket2[i] < m) m = basket2[i];
-    }
-
-    int *merge = (int *)malloc(sizeof(int) * (basket1Size + basket2Size));
-    int mergeSize = 0;
-    Hash *e, *tmp;
-    HASH_ITER(hh, frequency_map, e, tmp) {
-        int c = e->count;
-        if (c % 2 != 0) {
-            free(merge);
-            free_map(&frequency_map);
-            return -1;
+  if (Heap->Size == 1) {
+    Heap->Size = 0;
+    return;
+  }
+  //
+  // Move last item to first item and minus size 1 to remove first item first.
+  //
+  Heap->Heap[0] = Heap->Heap[Heap->Size - 1];
+  Heap->Size--;
+  //
+  // Handle Min heap case:
+  // Move parenet to child if parent is larger than child.
+  // Need do this again and again. Until the first item is smaller
+  // than both of 2 children.
+  //
+  Parent = 0;
+  while (true) {
+    Child = Parent * 2 + 1;
+    if (Child < Heap->Size) {
+      if (Child + 1 < Heap->Size) {
+        if (Heap->Heap[Child + 1] <  Heap->Heap[Child]) {
+          Child++;
         }
-        for (int i = 0; i < abs(c) / 2; i++) {
-            merge[mergeSize++] = e->key;
-        }
+      }
+      if (Heap->Heap[Child] < Heap->Heap[Parent]) {
+        Temp               = Heap->Heap[Child];
+        Heap->Heap[Child]  = Heap->Heap[Parent];
+        Heap->Heap[Parent] = Temp;
+      } else {
+        break;
+      }
+    } else {
+      break;
     }
-
-    if (mergeSize == 0) {
-        free(merge);
-        free_map(&frequency_map);
-        return 0;
-    }
-
-    qsort(merge, mergeSize, sizeof(int), cmp);
-
-    long long res = 0;
-    for (int i = 0; i < mergeSize / 2; i++) {
-        res += fmin(merge[i], m * 2);
-    }
-
-    free(merge);
-    free_map(&frequency_map);
-    return res;
+    Parent = Child;
+  }
 }
-#endif
+
+void HeapCreate (HEAP  *Heap, int Capacity) {
+  Heap->Capacity = Capacity;
+  Heap->Size = 0;
+  Heap->Heap = malloc (Capacity * sizeof (int));
+}
+
+void HeapFree (HEAP  *Heap) {
+
+  free (Heap->Heap);
+  Heap->Heap = NULL;
+}
+
+typedef struct {
+  int            Id;
+  int            Cnt;
+  UT_hash_handle hh;
+} HASH_DATA;
+
+HASH_DATA    *t;
+
+HASH_DATA *FindValue (int Value) {
+    HASH_DATA     *Data;
+    HASH_FIND_INT(t, &Value, Data);
+    return Data;
+}
+
+
+void AddValue (int Value, int Cnt) {
+  HASH_DATA *Data;
+  Data = FindValue(Value);
+  if(Data == NULL){
+     Data = (HASH_DATA *)malloc (sizeof(HASH_DATA));
+     Data->Id  = Value;
+     Data->Cnt = 0;
+     HASH_ADD_INT(t, Id, Data);
+  }
+  Data->Cnt += Cnt;
+}
+
+void FreeHash (void) {
+  HASH_DATA   *Data;
+  HASH_DATA   *Temp;
+
+  HASH_ITER(hh, t, Data, Temp) {
+    HASH_DEL(t, Data);
+    free(Data);
+  }
+}
+
+
+//
+// You have two fruit baskets containing n fruits each. You are given two 0-indexed integer arrays
+// basket1 and basket2 representing the cost of fruit in each basket. You want to make both baskets
+// equal. To do so, you can use the following operation as many times as you want:
+//
+// Chose two indices i and j, and swap the ith fruit of basket1 with the jth fruit of basket2.
+// The cost of the swap is min(basket1[i],basket2[j]).
+// Two baskets are considered equal if sorting them according to the fruit cost makes them exactly the same baskets.
+//
+// Return the minimum cost to make both the baskets equal or -1 if impossible.
+//
+// Constraints:
+//
+// basket1.length == basket2.length
+// 1 <= basket1.length <= 10^5
+// 1 <= basket1[i],basket2[i] <= 10^9
+//
+// Runtime  88    ms  Beats  -%
+// Memory   34.92 MB  Beats  100.00%
+//
+long long minCost(int* basket1, int basket1Size, int* basket2, int basket2Size) {
+  long long   Result;
+  int         Min;
+  int         Index;
+  int         LastIndex;
+  HASH_DATA   *Data;
+  HASH_DATA   *Temp;
+  HEAP        Total;
+
+  t = NULL;
+  for (Index = 0; Index < basket1Size; Index++) {
+    AddValue (basket1[Index], 1);
+  }
+  for (Index = 0; Index < basket2Size; Index++) {
+    AddValue (basket2[Index], -1);
+  }
+
+  Min = INT_MAX;
+  HeapCreate (&Total, basket1Size);
+  HASH_ITER(hh, t, Data, Temp) {
+    if (Data->Cnt % 2 != 0) {
+      return -1;
+    }
+    if (Min > Data->Id) {
+      Min = Data->Id;
+    }
+    LastIndex = abs (Data->Cnt) / 2;
+    for (Index = 0; Index < LastIndex; Index++) {
+      MinAddHeap (&Total, Data->Id);
+    }
+  }
+  LastIndex = Total.Size / 2;
+  Result = 0;
+  for (Index = 0; Index < LastIndex; Index++) {
+    if (Total.Heap[0] <= Min * 2) {
+      Result +=
+ Total.Heap[0];
+    } else {
+      Result += Min * 2;
+    }
+    MinDeleteHeap (&Total);
+  }
+  FreeHash();
+  HeapFree (&Total);
+  return Result;
+}
+
+
 
 int
 main (
