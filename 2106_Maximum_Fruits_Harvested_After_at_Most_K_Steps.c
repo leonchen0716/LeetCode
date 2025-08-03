@@ -24,7 +24,7 @@ PrintTwoDimensionalArray (int ** matrix, int matrixSize, int matrixColSize) {
 
 }
 
-int GetTotalDistance (int** fruits, int fruitsSize, int startPos, int Left, int Right) {
+int GetTotalDistance (int** fruits, int startPos, int Left, int Right) {
   int  LeftDistance;
   int  RightDistance;
   int  TotalDistance;
@@ -111,7 +111,7 @@ int maxTotalFruits(int** fruits, int fruitsSize, int* fruitsColSize, int startPo
     // Using sliding window to control left and right pointer to caculate profit in all of the cases.
     //
     for (; Right < fruitsSize && fruits[Right][0] <= startPos + k; Right++) {
-      while (Left <= Right && GetTotalDistance (fruits, fruitsSize, startPos, Left, Right) > k) {
+      while (Left <= Right && GetTotalDistance (fruits, startPos, Left, Right) > k) {
         Profit -= fruits[Left][1];
         Left++;
       }
