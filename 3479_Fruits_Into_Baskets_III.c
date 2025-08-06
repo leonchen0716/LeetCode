@@ -226,7 +226,16 @@ int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSi
 
   NumArray = numArrayCreate (baskets, basketsSize);
   Res = 0;
-
+  //
+  //  Using basket [] = {3,5,4} as example to build segment tree
+  //
+  //                    1 (5)
+  //                    |
+  //             |---------------|
+  //             2(5)            3(4)
+  //        |----|----|     |----|----|
+  //        4(3)      5(5)  6(4)      7(0) not use
+  //
   for (FIndex = 0; FIndex < fruitsSize; FIndex++) {
     Index = Find (NumArray, fruits[FIndex]);
     if (Index == -1) {
