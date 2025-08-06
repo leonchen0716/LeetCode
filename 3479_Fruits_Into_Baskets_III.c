@@ -20,7 +20,7 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
-
+#if 0
 //
 // You are given two arrays of integers, fruits and baskets, each of length n, where fruits[i] represents
 // the quantity of the ith type of fruit, and baskets[j] represents the capacity of the jth basket.
@@ -119,82 +119,128 @@ int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSi
   return Cnt;
 #endif
 }
+#endif
+
+#define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
+#define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
+
+typedef struct {
+  int  Size;
+  int  *Nums;
+} NUM_ARRAY;
+
+
+int GetNumArraySize (int n) {
+  int index = 0;
+  int Cnt = 0;
+
+  while (n > 1) {
+    n >>= 1;
+    index++;
+    Cnt++;
+  }
+  return Cnt == 0 ? 1 << index : 1 << (index + 1);
+}
+
+void numArrayUpdate(NUM_ARRAY* obj, int index, int val) {
+  int  Left;
+  int  Right;
+
+  index += obj->Size;
+  obj->Nums[index] = val;
+
+  while (index > 1) {
+    index /= 2;
+    obj->Nums[index] = MAX (obj->Nums[index * 2], obj->Nums[index * 2 + 1]);
+  }
+}
+
+NUM_ARRAY* numArrayCreate(int* nums, int numsSize) {
+  NUM_ARRAY   *Array;
+  int        Index;
+  //
+  // Build segment tree.
+  //
+  Array = (NUM_ARRAY *)malloc (sizeof (NUM_ARRAY));
+
+  Array->Size = GetNumArraySize (numsSize);
+
+  Array->Nums = (int *)calloc (Array->Size * 2, sizeof (int));
+  for (Index = Array->Size; Index < Array->Size + numsSize; Index++) {
+    Array->Nums[Index] = nums[Index - Array->Size];
+    numArrayUpdate (Array, Index - Array->Size, nums[Index - Array->Size]);
+  }
+
+  return Array;
+}
+
+int Find (NUM_ARRAY* obj, int val) {
+  int   Index;
+
+  if (obj->Nums[1] < val) {
+    return -1;
+  }
+  Index = 1;
+  while (Index < obj->Size) {
+    if (obj->Nums[Index * 2] >= val) {
+      Index = Index * 2;
+    } else {
+      Index = Index * 2 + 1;
+    }
+  }
+
+  return Index - obj->Size;
+}
 //
-//#define MAX_SIZE 400007
+// You are given two arrays of integers, fruits and baskets, each of length n, where fruits[i] represents
+// the quantity of the ith type of fruit, and baskets[j] represents the capacity of the jth basket.
 //
-//int segTree[MAX_SIZE];
-//int* baskets;
+// From left to right, place the fruits according to these rules:
 //
-//int max(int a, int b) { return a > b ? a : b; }
+// Each fruit type must be placed in the leftmost available basket with a capacity greater than or equal to
+// the quantity of that fruit type.
+// Each basket can hold only one type of fruit.
+// If a fruit type cannot be placed in any basket, it remains unplaced.
+// Return the number of fruit types that remain unplaced after all possible allocations are made.
 //
-//void build(int p, int l, int r) {
-//    if (l == r) {
-//        segTree[p] = baskets[l];
-//        return;
-//    }
-//    int mid = (l + r) >> 1;
-//    build(p << 1, l, mid);
-//    build(p << 1 | 1, mid + 1, r);
-//    segTree[p] = max(segTree[p << 1], segTree[p << 1 | 1]);
-//}
+// Constraints:
 //
-//int query(int p, int l, int r, int ql, int qr) {
-//    if (ql > r || qr < l) {
-//        return INT_MIN;
-//    }
-//    if (ql <= l && r <= qr) {
-//        return segTree[p];
-//    }
-//    int mid = (l + r) >> 1;
-//    return max(query(p << 1, l, mid, ql, qr),
-//               query(p << 1 | 1, mid + 1, r, ql, qr));
-//}
+// n == fruits.length == baskets.length
+// 1 <= n <= 10^5
+// 1 <= fruits[i], baskets[i] <= 10^9
 //
-//void update(int p, int l, int r, int pos, int val) {
-//    if (l == r) {
-//        segTree[p] = val;
-//        return;
-//    }
-//    int mid = (l + r) >> 1;
-//    if (pos <= mid) {
-//        update(p << 1, l, mid, pos, val);
-//    } else {
-//        update(p << 1 | 1, mid + 1, r, pos, val);
-//    }
-//    segTree[p] = max(segTree[p << 1], segTree[p << 1 | 1]);
-//}
+// Runtime  67    ms  Beats  88.89%
+// Memory   29.26 MB  Beats  11.11%
 //
-//int numOfUnplacedFruits(int* fruits, int fruitsSize, int* basketsArr,
-//                        int basketsSize) {
-//    baskets = basketsArr;
-//    int m = basketsSize;
-//    int count = 0;
-//    if (m == 0) {
-//        return fruitsSize;
-//    }
-//    for (int i = 0; i < MAX_SIZE; i++) {
-//        segTree[i] = INT_MIN;
-//    }
-//    build(1, 0, m - 1);
-//    for (int i = 0; i < fruitsSize; i++) {
-//        int l = 0, r = m - 1, res = -1;
-//        while (l <= r) {
-//            int mid = (l + r) >> 1;
-//            if (query(1, 0, m - 1, 0, mid) >= fruits[i]) {
-//                res = mid;
-//                r = mid - 1;
-//            } else {
-//                l = mid + 1;
-//            }
-//        }
-//        if (res != -1 && baskets[res] >= fruits[i]) {
-//            update(1, 0, m - 1, res, INT_MIN);
-//        } else {
-//            count++;
-//        }
-//    }
-//    return count;
-//}
+//
+int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSize) {
+  //
+  // Refer to https://leetcode.com/problems/fruits-into-baskets-iii/solutions/6515885/easy-to-understand-segment-tree-solution/?envType=daily-question&envId=2025-08-06
+  // using binary search + segment tree to implement solution.
+  // Time Complex: O (n * log n).
+  //
+  NUM_ARRAY   *NumArray;
+  int         Res;
+  int         FIndex;
+  int         Index;
+
+  NumArray = numArrayCreate (baskets, basketsSize);
+  Res = 0;
+
+  for (FIndex = 0; FIndex < fruitsSize; FIndex++) {
+    Index = Find (NumArray, fruits[FIndex]);
+    if (Index == -1) {
+      Res++;
+    } else {
+      numArrayUpdate (NumArray, Index, -1);
+    }
+  }
+
+  return Res;
+
+}
+
+
 
 int
 main (
@@ -207,6 +253,8 @@ main (
   int  baskets2[] = {6,4,7};
   int  fruits3[]  = {55,100,10,88};
   int  baskets3[] = {34,20,10,74};
+  int  fruits4[]  = {2,16,53,100,61};
+  int  baskets4[] = {46,7,78,30,30};
   int  Result;
   //
   // Example 1:
@@ -259,6 +307,13 @@ main (
     printf ("The test reuslt is passed and the result is %d.\n", Result);
   } else {
     printf ("The test reuslt is failed. The expected result is %d but the result is %d\n", 2, Result);
+  }
+
+  Result = numOfUnplacedFruits (fruits4, sizeof (fruits4) / sizeof (int), baskets4, sizeof (baskets4) / sizeof (int));
+  if (Result == 3) {
+    printf ("The test reuslt is passed and the result is %d.\n", Result);
+  } else {
+    printf ("The test reuslt is failed. The expected result is %d but the result is %d\n", 3, Result);
   }
 
   return 0;
