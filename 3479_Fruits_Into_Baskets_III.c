@@ -39,6 +39,10 @@ PrintArray (int *matrix, int Size) {
 // 1 <= n <= 10^5
 // 1 <= fruits[i], baskets[i] <= 10^9
 //
+// Runtime  440   ms  Beats  44.44%
+// Memory   21.94 MB  Beats  66.67%
+//
+//
 int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSize) {
   //
   // Using Square Root Decomposition to speed up. but still TLE at case 737
@@ -52,6 +56,7 @@ int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSi
   int   Index;
   int   Cnt;
   int   *Record;
+  bool  Found;
 
   BlockSize = (int)sqrt (fruitsSize);
   BlockCnt = (fruitsSize + BlockSize - 1) / BlockSize;
@@ -65,6 +70,7 @@ int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSi
 
   Cnt = fruitsSize;
   for (FIndex = 0; FIndex < fruitsSize; FIndex++) {
+    Found = false;
     for (BloIndex = 0; BloIndex < BlockCnt; BloIndex++) {
       if (Record[BloIndex] < fruits[FIndex]) {
         continue;
@@ -73,14 +79,19 @@ int numOfUnplacedFruits(int* fruits, int fruitsSize, int* baskets, int basketsSi
       if (BasEnd > fruitsSize) {
         BasEnd = fruitsSize;
       }
+      Record[BloIndex] = 0;
       for (BasIndex = BloIndex * BlockSize; BasIndex < BasEnd; BasIndex++) {
-        if (baskets[BasIndex] >= fruits[FIndex]) {
+        if (!Found && baskets[BasIndex] >= fruits[FIndex]) {
           Cnt--;
           baskets[BasIndex] = 0;
-          break;
+          Found = true;
+        }
+        if (Record[BloIndex] < baskets[BasIndex]) {
+          Record[BloIndex] = baskets[BasIndex];
         }
       }
-      if (BasIndex != BasEnd) {
+
+      if (Found) {
         break;
       }
     }
@@ -194,6 +205,8 @@ main (
   int  baskets1[] = {3,5,4};
   int  fruits2[]  = {3,6,1};
   int  baskets2[] = {6,4,7};
+  int  fruits3[]  = {55,100,10,88};
+  int  baskets3[] = {34,20,10,74};
   int  Result;
   //
   // Example 1:
@@ -239,6 +252,13 @@ main (
     printf ("The test reuslt is passed and the result is %d.\n", Result);
   } else {
     printf ("The test reuslt is failed. The expected result is %d but the result is %d\n", 0, Result);
+  }
+
+  Result = numOfUnplacedFruits (fruits3, sizeof (fruits3) / sizeof (int), baskets3, sizeof (baskets3) / sizeof (int));
+  if (Result == 2) {
+    printf ("The test reuslt is passed and the result is %d.\n", Result);
+  } else {
+    printf ("The test reuslt is failed. The expected result is %d but the result is %d\n", 2, Result);
   }
 
   return 0;
