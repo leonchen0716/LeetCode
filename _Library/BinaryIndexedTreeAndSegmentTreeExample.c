@@ -241,6 +241,74 @@ void numArrayFree(NumArray* obj) {
 }
 
 #endif
+
+#if 0
+
+#define N 1000
+int arr[N], segTree[4 * N];  // segTree 大小約為 4n
+
+// 建構 Segment Tree
+void build(int node, int start, int end) {
+    if (start == end) {
+        segTree[node] = arr[start];
+    } else {
+        int mid = (start + end) / 2;
+        build(2*node, start, mid);
+        build(2*node+1, mid+1, end);
+        segTree[node] = segTree[2*node] + segTree[2*node+1];
+    }
+}
+
+// 查詢區間總和
+int query(int node, int start, int end, int l, int r) {
+    if (r < start || end < l) return 0;  // 完全不重疊
+    if (l <= start && end <= r) return segTree[node];  // 完全包含
+    int mid = (start + end) / 2;
+    int leftSum = query(2*node, start, mid, l, r);
+    int rightSum = query(2*node+1, mid+1, end, l, r);
+    return leftSum + rightSum;
+}
+
+// 更新某個元素
+void update(int node, int start, int end, int idx, int val) {
+    if (start == end) {
+        arr[idx] = val;
+        segTree[node] = val;
+    } else {
+        int mid = (start + end) / 2;
+        if (idx <= mid)
+            update(2*node, start, mid, idx, val);
+        else
+            update(2*node+1, mid+1, end, idx, val);
+        segTree[node] = segTree[2*node] + segTree[2*node+1];
+    }
+}
+
+  //
+  //   example for query
+  //
+  //   start = 2, end = 4, l = 0, r = 7
+  //   {0, 1, 2, 3, 4, 5, 6, 7}
+  //
+  //
+  //                             28
+  //              -------------     -------------
+  //              6                            22
+  //       -----     -----              -----     -----
+  //       1             5              9             13
+  //     |   |         |    |        |    |        |    |
+  //    0      1      2      3      4      5      6      7
+  //
+  // 1.  (1) 0, 3, 2, 4  - 0, 1, 2, 4 - return 0
+  //                     - 2, 3, 2, 4 - return value 5
+  //
+  //     (2) 4, 7, 2, 4  - 4, 5, 2, 4 - 4, 4, 2, 4  return value 4
+  //                                  - 5, 5, 2, 4  return 0
+  //                       5, 6, 2, 4 - return 0
+  //
+  // 5 + 4 = 9
+  //
+#endif
 //
 // Given an integer array nums, handle multiple queries of the following types:
 //
