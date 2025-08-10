@@ -47,11 +47,11 @@ PrintArray (int *matrix, int Size) {
 // 1 <= n <= 10^9
 //
 // Runtime  0    ms  Beats  100.00%
-// Memory   8.30 MB  Beats  66.67%
+// Memory   7.96 MB  Beats  66.67%
 //
 //
 bool reorderedPowerOf2(int n) {
-  int   IntRecord[31][10] = {0};
+  int   Record[10];
   int   Current[10] = {0};
   int   Index;
   int   Num;
@@ -63,12 +63,13 @@ bool reorderedPowerOf2(int n) {
   }
   for (Index = 0; Index < 31; Index++) {
     Value = 1 << Index;
+    memset (Record, 0, 10 * sizeof (int));
     while (Value != 0) {
-      IntRecord[Index][Value % 10]++;
+      Record[Value % 10]++;
       Value /= 10;
     }
     for (Num = 0; Num < 10; Num++) {
-      if (Current[Num] != IntRecord[Index][Num]) {
+      if (Current[Num] != Record[Num]) {
         break;
       }
     }
