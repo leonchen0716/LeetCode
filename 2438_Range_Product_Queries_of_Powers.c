@@ -79,19 +79,14 @@ int* productQueries(int n, int** queries, int queriesSize, int* queriesColSize, 
   Result = malloc (queriesSize * sizeof (int));
 
   for (Index = 0; Index < queriesSize; Index++) {
-    Current = 0;
-    for (Cnt = queries[Index][0]; Cnt < TotalCnt && Cnt <= queries[Index][1]; Cnt++) {
-      if (Current == 0) {
-        Current = 1 << Record[Cnt];
-      } else {
-        Current *= 1 << Record[Cnt];
-        Current %= MOD;
-      }
+    Current = 1;
+    for (Cnt = queries[Index][0]; Cnt <= queries[Index][1]; Cnt++) {
+      Current = (Current * 1 << Record[Cnt]) % MOD;
     }
     Result[Index] = (int)Current;
   }
 
-  * returnSize = queriesSize;
+  *returnSize = queriesSize;
   return Result;
 }
 
