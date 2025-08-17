@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "uthash.h"
 
+#if 0
 //
 // Alice plays the following game, loosely based on the card game "21".
 //
@@ -41,7 +42,7 @@ double new21Game(int n, int k, int maxPts) {
     return 1.0;
   }
   Prob = 1.0 / (maxPts + 0.0);
-  Record = malloc ((n + 2) * sizeof (double));
+  Record = malloc ((n + 1) * sizeof (double));
   Record[0] = 1.0;
   Prev = 0;
   for (Index = 1; Index <= k; Index++) {
@@ -57,7 +58,66 @@ double new21Game(int n, int k, int maxPts) {
   free (Record);
   return Result;
 }
+#endif
+//
+// Alice plays the following game, loosely based on the card game "21".
+//
+// Alice starts with 0 points and draws numbers while she has less than k points.
+// During each draw, she gains an integer number of points randomly from the range
+// [1, maxPts], where maxPts is an integer. Each draw is independent and the outcomes
+// have equal probabilities.
+//
+// Alice stops drawing numbers when she gets k or more points.
+//
+// Return the probability that Alice has n or fewer points.
+//
+// Answers within 10-5 of the actual answer are considered accepted.
+//
+// Constraints:
+//
+// 0 <= k <= n <= 10^4
+// 1 <= maxPts <= 10^4
+//
+// Runtime  0      ms  Beats  100.00%
+// Memory   11.34  MB  Beats  0.00%
+//
+double new21Game(int n, int k, int maxPts) {
+  int      Index;
+  double   *Record;
+  double   Prob;
+  double   Prev;
+  double   Result;
 
+  //
+  // reach to k will stop so the largest value is k - 1 to add maxPts.
+  // if n >= k - 1 + maxPts, the probability is 1.
+  //
+  if (n >= k - 1 + maxPts || k == 0) {
+    return 1.0;
+  }
+  Record = malloc ((n + 1) * sizeof (double));
+  Record[0] = 1.0;
+  Prob = 1.0 / (maxPts + 0.0);
+  Prev = 0;
+  Result = 0;
+  //
+  // p (x) = (P(x - maxPts) + P(x - maxPts + 1) + ....... + p (x - 2) + p (x - 1)) / maxPts
+  //
+  for (Index = 1; Index <= n; Index++) {
+    if (Index >= maxPts + 1) {
+      Prev -= Record[Index - maxPts - 1];
+    }
+    if (Index <= k) {
+      Prev += Record[Index - 1];
+    }
+    Record[Index] = Prev * Prob;
+    if (Index >= k) {
+      Result += Record[Index];
+    }
+  }
+  free (Record);
+  return Result;
+}
 
 int
 main (
@@ -106,4 +166,10 @@ main (
     printf ("new21Game (21, 17, 10) tset result is failed and value is %llf\n", Result);
   }
 
+  Result = new21Game (0, 0, 2);
+  if (Result >= 1.0 - 0.00001 && Result <= 1.0 + 0.00001 ) {
+    printf ("new21Game (0, 0, 2) tset result is passed and value is %llf\n", Result);
+  } else {
+    printf ("new21Game (0, 0, 2) tset result is failed and value is %llf\n", Result);
+  }
 }
