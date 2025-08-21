@@ -199,17 +199,23 @@ int Helper (int *R, int Cnt) {
 // Runtime  7     ms  Beats  57.14%
 // Memory   12.96 MB  Beats  7.14%
 //
+// Runtime 3     ms  Beats  85.71%
+// Memory  11.20 MB  Beats  28.57%
+//
 int numSubmat(int** mat, int matSize, int* matColSize) {
-  int  *Record;
+  int  Record[150] = {0};
+  int  Stack[150];
+  int  Sum[150];
+  int  Top;
   int  Row;
   int  Col;
   int  Res;
+  int  Pre;
 
   //
   // Refer to https://leetcode.com/problems/count-submatrices-with-all-ones/solutions/720265/java-detailed-explanation-from-o-mnm-to-o-mn-by-using-stack/?envType=daily-question&envId=2025-08-21https://leetcode.com/problems/count-submatrices-with-all-ones/solutions/720265/java-detailed-explanation-from-o-mnm-to-o-mn-by-using-stack/?envType=daily-question&envId=2025-08-21
   // to implement solution by using monotonic stack
   Res = 0;
-  Record = calloc (matColSize[0],  sizeof (int));
   for (Row = 0; Row < matSize; Row++) {
     for (Col = 0; Col < matColSize[0]; Col++) {
       if (mat[Row][Col] == 0) {
@@ -218,9 +224,24 @@ int numSubmat(int** mat, int matSize, int* matColSize) {
         Record[Col] += 1;
       }
     }
-    Res += Helper (Record, matColSize[0]);
+    Top = -1;
+    for (int i = 0; i < matColSize[0]; i++) {
+      while (Top >= 0 && Record[Stack[Top]] >= Record[i]) {
+        Top--;
+      }
+      if (Top >= 0) {
+        Pre  = Stack[Top];
+        Sum[i] = Sum[Pre];
+        Sum[i] += Record[i] * (i - Pre);
+      } else {
+        Sum[i] = Record[i] * (i + 1);
+      }
+      Stack[++Top] = i;
+    }
+    for (int i = 0; i < matColSize[0]; i++) {
+      Res += Sum[i];
+    }
   }
-  free (Record);
   return Res;
 }
 #endif
