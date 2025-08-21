@@ -76,7 +76,7 @@ int numSubmat(int** mat, int matSize, int* matColSize) {
 }
 #endif
 
-
+#if 0
 //
 // Given an m x n binary matrix mat, return the number of submatrices that have all ones.
 //
@@ -136,7 +136,94 @@ int numSubmat(int** mat, int matSize, int* matColSize) {
   free (Record);
   return Res;
 }
+#endif
 
+void
+PrintArray (int *matrix, int Size) {
+
+  int Row;
+
+  printf ("\n");
+  for (Row = 0; Row < Size; Row++) {
+    printf ("  %3d", matrix[Row]);
+  }
+  printf ("\n");
+}
+
+#if 1
+int Helper (int *R, int Cnt) {
+  int  *Sum;
+  int  *Stack;
+  int  Top;
+  int  Pre;
+  int  Res;
+
+  Sum   = malloc (Cnt * sizeof (int));
+  Stack = malloc (Cnt * sizeof (int));
+  Top = -1;
+
+  for (int i = 0; i < Cnt; i++) {
+    while (Top >= 0 && R[Stack[Top]] >= R[i]) {
+      Top--;
+    }
+    if (Top >= 0) {
+      Pre  = Stack[Top];
+      Sum[i] = Sum[Pre];
+      Sum[i] += R[i] * (i - Pre);
+    } else {
+      Sum[i] = R[i] * (i + 1);
+    }
+    Stack[++Top] = i;
+  }
+  Res = 0;
+
+  for (int i = 0; i < Cnt; i++) {
+    Res += Sum[i];
+  }
+  free (Sum);
+  free (Stack);
+
+  return Res;
+}
+
+
+//
+// Given an m x n binary matrix mat, return the number of submatrices that have all ones.
+//
+// Constraints:
+//
+// 1 <= m, n <= 150
+// mat[i][j] is either 0 or 1.
+//
+//
+// Runtime  7     ms  Beats  57.14%
+// Memory   12.96 MB  Beats  7.14%
+//
+int numSubmat(int** mat, int matSize, int* matColSize) {
+  int  *Record;
+  int  Row;
+  int  Col;
+  int  Res;
+
+  //
+  // Refer to https://leetcode.com/problems/count-submatrices-with-all-ones/solutions/720265/java-detailed-explanation-from-o-mnm-to-o-mn-by-using-stack/?envType=daily-question&envId=2025-08-21https://leetcode.com/problems/count-submatrices-with-all-ones/solutions/720265/java-detailed-explanation-from-o-mnm-to-o-mn-by-using-stack/?envType=daily-question&envId=2025-08-21
+  // to implement solution by using monotonic stack
+  Res = 0;
+  Record = calloc (matColSize[0],  sizeof (int));
+  for (Row = 0; Row < matSize; Row++) {
+    for (Col = 0; Col < matColSize[0]; Col++) {
+      if (mat[Row][Col] == 0) {
+        Record[Col] = 0;
+      } else {
+        Record[Col] += 1;
+      }
+    }
+    Res += Helper (Record, matColSize[0]);
+  }
+  free (Record);
+  return Res;
+}
+#endif
 
 int
 main (
