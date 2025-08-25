@@ -35,6 +35,8 @@ PrintArray (int *matrix, int Size) {
   }
   printf ("\n");
 }
+
+#if 0
 //
 //Given a binary array nums, you should delete one element from it.
 //
@@ -47,9 +49,9 @@ PrintArray (int *matrix, int Size) {
 //nums[i] is either 0 or 1.
 //
 //
-Runtime  0     ms  Beats  100.00%
-Memory   13.47 MB  Beats  60.90%
-
+// Runtime  0     ms  Beats  100.00%
+// Memory   13.47 MB  Beats  60.90%
+//
 
 int longestSubarray(int* nums, int numsSize) {
   bool  AllOne;
@@ -88,15 +90,13 @@ int longestSubarray(int* nums, int numsSize) {
       if (ZeroCnt == 1) {
         if (InSecond) {
           FirstCnt   = SencondCnt;
-          SencondCnt = 0;
         } else {
           InSecond = true;
-          SencondCnt = 0;
         }
+        SencondCnt = 0;
       } else if (ZeroCnt == 2) {
         InSecond = false;
         FirstCnt = 0;
-        SencondCnt = 0;
       }
     }
   }
@@ -106,8 +106,53 @@ int longestSubarray(int* nums, int numsSize) {
 
   return Res;
 }
+#endif
+//
+// Given a binary array nums, you should delete one element from it.
+//
+// Return the size of the longest non-empty subarray containing only 1's in the
+// resulting array. Return 0 if there is no such subarray.
+//
+// Constraints:
+//
+// 1 <= nums.length <= 10^5
+// nums[i] is either 0 or 1.
+//
+// Runtime  0     ms  Beats  100.00%
+// Memory   13.49 MB  Beats  61.36%
+//
+int longestSubarray(int* nums, int numsSize) {
+  int Left;
+  int Right;
+  int ZeroCnt;
+  int Res;
+  //
+  // Using sliding window to resovle this problem.
+  // 1. The most number of 1 in a subarray if it contains at most 1 "0" value.
+  // 1. If all of the item is all 1, the size is  numsSize - 1.
+  //
+  ZeroCnt = 0;
+  Res     = 0;
+  for (Left = 0, Right = 0; Right < numsSize; Right++) {
+    if (nums[Right] == 0) {
+      ZeroCnt++;
+    }
+    while (ZeroCnt > 1) {
+      if (nums[Left++] == 0) {
+        ZeroCnt--;
+      }
+    }
+    if (Res < Right - Left + 1 - ZeroCnt) {
+      Res = Right - Left + 1 - ZeroCnt;
+    }
+  }
+  if (ZeroCnt == 0) {
+    return numsSize - 1;
+  }
 
+  return Res;
 
+}
 
 int
 main (
