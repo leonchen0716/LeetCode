@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-
+#if 0
 bool isValidSudoku(char** board, int boardSize, int* boardColSize){
 
   bool Check[9];
@@ -57,8 +57,47 @@ bool isValidSudoku(char** board, int boardSize, int* boardColSize){
     }
   }
   return true;
+}
+#endif
+//
+//Runtime  0     ms  Beats  100.00%
+//Memory   9.23  MB  Beats  65.57%
+//
+bool isValidSudoku(char** board, int boardSize, int* boardColSize){
+   int  Row;
+   int  Col;
+   int  StartRow;
+   int  EndRow;
+   int  StartCol;
+   int  EndCol;
 
-
+   for (Row = 0; Row < 9; Row++) {
+     for (Col = 0; Col < 9; Col++) {
+       if (board[Row][Col] == '.') {
+         continue;
+       }
+       for (int i = 0; i < 9; i++) {
+         if (i != Row && board[Row][Col] == board[i][Col]) {
+           return false;
+         }
+         if (i != Col && board[Row][Col] == board[Row][i]) {
+           return false;
+         }
+       }
+       StartRow = Row / 3 * 3;
+       EndRow   = Row / 3 * 3 + 3;
+       StartCol = Col / 3 * 3;
+       EndCol   = Col / 3 * 3 + 3;
+       for (int i = StartRow; i < EndRow; i++) {
+         for (int j = StartCol; j < EndCol; j++) {
+           if (i != Row && j != Col && board[Row][Col] == board[i][j]) {
+             return false;
+           }
+         }
+       }
+     }
+   }
+   return true;
 }
 
 void
