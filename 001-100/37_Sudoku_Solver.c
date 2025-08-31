@@ -225,6 +225,7 @@ void solveSudoku (char** board, int boardSize, int* boardColSize) {
   SolveBoard (board, 0, 0);
 }
 #endif
+#if 0
 int DpRow[9];
 int DpCol[9];
 int DpBox[9];
@@ -329,6 +330,160 @@ void solveSudoku (char** board, int boardSize, int* boardColSize) {
   SetDpTable (board);
   SolveBoard (board, 0, 0);
 }
+#endif
+
+typedef struct {
+  int   Row;
+  int   Col;
+}ITEM;
+
+int DpRow[9];
+int DpCol[9];
+int DpBox[9];
+
+int GetNum (char** board, int Row, int Col) {
+  int   Num;
+  int   Res;
+
+  Res  = 0;
+  Num = DpRow[Row] | DpCol[Col] | DpBox[Row / 3 * 3 + Col / 3];
+  for (int i = 0; i < 9; i ++) {
+    if ((Num & (1 << i )) == 0) {
+      if (Res != 0) {
+        return 0;
+      }
+      Res = i + 1;
+    }
+  }
+//  if (Res != 0) {
+//    printf ("Row=%d, Col=%d, Res=%d\n", Row, Col, Res);
+//  }
+  return Res;
+}
+
+void SetBoradItem (char** board, int Row, int Col, char Num) {
+  DpRow[Row] |= 1 << Num;
+  DpCol[Col] |= 1 << Num;
+  DpBox[Row / 3 * 3 + Col / 3] |= 1 << Num;
+  board[Row][Col]                   = Num + '1';
+}
+
+void ClearBoradItem (char** board, int Row, int Col, int Num) {
+  DpRow[Row]                   &= ~(1 << Num);
+  DpCol[Col]                   &= ~(1 << Num);
+  DpBox[Row / 3 * 3 + Col / 3] &= ~(1 << Num);
+  board[Row][Col]               = '.';
+}
+
+bool FindUnassignedItem (char** board, int r, int c, int *Row, int *Col) {
+
+  *Row = r;
+  for (*Col = c; *Col < 9; (*Col)++) {
+    if (board[*Row][*Col] == '.') {
+      return true;
+    }
+  }
+
+  for (*Row = r + 1; *Row < 9; (*Row)++) {
+    for (*Col = 0; *Col < 9; (*Col)++) {
+      if (board[*Row][*Col] == '.') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool IsSafeItem (int Row, int Col, char Num) {
+
+  if (((DpRow[Row] | DpCol[Col] | DpBox[Row / 3 * 3 + Col / 3]) & (1 << Num)) == 0) {
+    return true;
+  }
+  return false;
+}
+
+bool SolveBoard (char** board, int r, int c) {
+
+  int  Row;
+  int  Col;
+  char Num;
+
+  if (!FindUnassignedItem (board, r, c, &Row, &Col)) {
+    return true;
+  }
+
+  for (Num = 0; Num < 9; Num++) {
+    if (IsSafeItem (Row, Col, Num)) {
+      SetBoradItem (board, Row, Col, Num);
+      if (SolveBoard (board, Row, Col)) {
+        return true;
+      }
+      ClearBoradItem (board, Row, Col, Num);
+    }
+  }
+  return false;
+}
+
+//
+// This solution uses backtracking and dynamic programing method.
+// The submit solution is 8ms
+//
+// Runtime   178  ms   Beats   62.99%
+// Memory    9.66 MB   Beats   5.39%
+//
+void solveSudoku (char** board, int boardSize, int* boardColSize) {
+  ITEM   Items[81];
+  int    Cnt;
+  int    Cur;
+  int    NewCnt;
+  int    Num;
+  int    Row;
+  int    Col;
+
+  //
+  // using Queue to get correct answer first.
+  // If cannot find any one, using back tracking to use try and error method.
+  //
+  for (int i = 0; i < 9; i++) {
+    DpRow[i] = 0;
+    DpCol[i] = 0;
+    DpBox[i] = 0;
+  }
+
+  Cnt = 0;
+  for (Row = 0; Row < 9; Row++) {
+    for (Col = 0; Col < 9; Col++) {
+      if (board[Row][Col] == '.') {
+        Items[Cnt].Row = Row;
+        Items[Cnt].Col = Col;
+        Cnt++;
+        continue;
+      }
+      DpRow[Row] |= 1 << (board[Row][Col] - '1');
+      DpCol[Col] |= 1 << (board[Row][Col] - '1');
+      DpBox[Row / 3 * 3 + Col / 3] |= 1 << (board[Row][Col] - '1');
+    }
+  }
+  while (Cnt > 0) {
+    NewCnt = 0;
+    for (int i = 0; i < Cnt; i ++) {
+      Num = GetNum (board, Items[i].Row, Items[i].Col);
+      if (Num != 0) {
+        SetBoradItem (board, Items[i].Row, Items[i].Col, Num - 1);
+      } else {
+        Items[NewCnt] = Items[i];
+        NewCnt++;
+      }
+    }
+//    printf ("Cnt = %d , NewCnt = %d\n", Cnt, NewCnt);
+    if (Cnt == NewCnt) {
+      break;
+    }
+    Cnt = NewCnt;
+  }
+  SolveBoard (board, 0, 0);
+}
+
 void
 main (
   void
