@@ -53,15 +53,12 @@ PrintArray (int *matrix, int Size) {
  * Note: The returned array must be malloced, assume caller calls free().
  */
 int* sumZero(int n, int* returnSize) {
+#if 0
   int  *Res;
   int  Sum;
 
   Res = malloc (n * sizeof (int));
   *returnSize = n;
-  if (n == 1) {
-    Res[0] = 0;
-    return Res;
-  }
   Sum = 0;
   for (int i = 1; i < n; i++) {
     Sum += i;
@@ -69,14 +66,29 @@ int* sumZero(int n, int* returnSize) {
   }
   Res[n - 1] = -Sum;
   return Res;
+#endif
 
+  int  *Res;
+  int  Cnt;;
+
+  Res = malloc (n * sizeof (int));
+  *returnSize = n;
+  Cnt = n / 2;
+  for (int i = 0; i < Cnt; i++) {
+    Res[2 * i]     = i + 1;
+    Res[2 * i + 1] = -(i + 1);
+  }
+  if ((n & 1) == 1) {
+    Res[n - 1] = 0;
+  }
+  return Res;
 }
 
 bool IsZero (int  *Nums, int Size) {
   int  Sum;
 
   Sum = 0;
-  for (int i; i < Size; i++) {
+  for (int i = 0; i < Size; i++) {
     Sum += Nums[i];
   }
   return Sum == 0;
