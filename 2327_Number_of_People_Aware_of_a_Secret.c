@@ -96,9 +96,9 @@ int peopleAwareOfSecret(int n, int delay, int forget) {
   //Runtime  0    ms  Beats  100.00%
   //Memory   8.57 MB  Beats  55.56%
   //
-  long long   *Record;
-  long long   Sum;
-  long long   Share;
+  int   *Record;
+  int   Sum;
+  int   Share;
   //
   // Not only using DP to calcualte the result.
   // Using sliding window to reduce redundant calcuation.
@@ -112,6 +112,7 @@ int peopleAwareOfSecret(int n, int delay, int forget) {
       Record[i] -= Record[i - forget];
     }
     Record[i] += Record[i - delay];
+    Record[i] %= MODULO;
     Record[i] = (Record[i] + MODULO) % MODULO;
     Share = Record[i];
   }
