@@ -69,13 +69,10 @@ void AddHeap (HEAP    *Heap, NODE *Node) {
    NODE  *TempNode;
 
    if (Heap->Size == 0) {
-     memcpy (&Heap->Heap[0], Node, sizeof (NODE));
+     Heap->Heap[0] = *Node;
+//     memcpy (&Heap->Heap[0], Node, sizeof (NODE));
      Heap->Size++;
      return;
-   }
-   if (Heap->Size == Heap->Capacity) {
-     Heap->Capacity *= 2;
-     Heap->Heap = realloc (Heap->Heap, Heap->Capacity * sizeof(NODE));
    }
    //
    // Add Min heap
@@ -84,7 +81,8 @@ void AddHeap (HEAP    *Heap, NODE *Node) {
    while (true) {
      Parent = (Child - 1) / 2;
      if (Node->Value < Heap->Heap[Parent].Value) {
-       memcpy (&Heap->Heap[Child], &Heap->Heap[Parent], sizeof (NODE));
+       Heap->Heap[Child] = Heap->Heap[Parent];
+//       memcpy (&Heap->Heap[Child], &Heap->Heap[Parent], sizeof (NODE));
        if (Child == 0) {
          break;
        }
@@ -93,7 +91,8 @@ void AddHeap (HEAP    *Heap, NODE *Node) {
      }
      Child = Parent;
    }
-   memcpy (&Heap->Heap[Child], Node, sizeof (NODE));
+   Heap->Heap[Child] = *Node;
+//   memcpy (&Heap->Heap[Child], Node, sizeof (NODE));
    Heap->Size++;
 }
 
@@ -109,7 +108,8 @@ void DeleteHeap (HEAP    *Heap) {
   //
   // Move last item to first item and minus size 1 to remove first item first.
   //
-  memcpy (&Heap->Heap[0], &Heap->Heap[Heap->Size - 1], sizeof (NODE));
+//  memcpy (&Heap->Heap[0], &Heap->Heap[Heap->Size - 1], sizeof (NODE));
+  Heap->Heap[0] = Heap->Heap[Heap->Size - 1];
   Heap->Size--;
   //
   // Handle Min heap case:
@@ -127,9 +127,12 @@ void DeleteHeap (HEAP    *Heap) {
         }
       }
       if (Heap->Heap[Child].Value < Heap->Heap[Parent].Value) {
-        memcpy (&Node,               &Heap->Heap[Child],  sizeof (NODE));
-        memcpy (&Heap->Heap[Child],  &Heap->Heap[Parent], sizeof (NODE));
-        memcpy (&Heap->Heap[Parent], &Node,               sizeof (NODE));
+        Node               = Heap->Heap[Child];
+        Heap->Heap[Child]  = Heap->Heap[Parent];
+        Heap->Heap[Parent] = Node;
+//        memcpy (&Node,               &Heap->Heap[Child],  sizeof (NODE));
+//        memcpy (&Heap->Heap[Child],  &Heap->Heap[Parent], sizeof (NODE));
+//        memcpy (&Heap->Heap[Parent], &Node,               sizeof (NODE));
       } else {
         break;
       }
@@ -145,6 +148,8 @@ void HeapCreate (HEAP  *Heap, int Capacity) {
   Heap->Size = 0;
   Heap->Heap = malloc (Capacity * sizeof (NODE));
 }
+
+
 
 void CreateNode (int Row, int Col, int Val, NODE *Node) {
 
@@ -164,8 +169,8 @@ void CreateNode (int Row, int Col, int Val, NODE *Node) {
 // 1 <= m, n <= 200
 // 0 <= heightMap[i][j] <= 2 * 10^4
 //
-// Runtime  47    ms  Beats  6.25%
-// Memory   12.72 MB  Beats 12.50%
+// Runtime  19    ms  Beats  25.00%
+// Memory   11.45 MB  Beats  93.75%
 
 int trapRainWater(int** heightMap, int heightMapSize, int* heightMapColSize) {
   HEAP      Heap;
@@ -178,28 +183,32 @@ int trapRainWater(int** heightMap, int heightMapSize, int* heightMapColSize) {
   int       NewX;
   int       NewY;
   int       Res;
+  int       Row;
+  int       Col;
 
-  if (heightMapSize < 3 || heightMapColSize[0] < 3) {
+  Row = heightMapSize;
+  Col = heightMapColSize[0];
+  if (Row < 3 || Col < 3) {
     return 0;
   }
 
-  HeapCreate (&Heap, heightMapSize * heightMapColSize[0]);
+  HeapCreate (&Heap, Row * Col);
 
-  for (int i = 0; i < heightMapColSize[0]; i++) {
+  for (int i = 0; i < Col; i++) {
      CreateNode (0, i, heightMap[0][i], &Node);
      AddHeap (&Heap, &Node);
      heightMap[0][i] = -1;
-     CreateNode (heightMapSize - 1, i, heightMap[heightMapSize - 1][i], &Node);
+     CreateNode (Row - 1, i, heightMap[Row - 1][i], &Node);
      AddHeap (&Heap, &Node);
-     heightMap[heightMapSize - 1][i] = -1;
+     heightMap[Row - 1][i] = -1;
   }
-  for (int i = 1; i < heightMapSize - 1; i++) {
+  for (int i = 1; i < Row - 1; i++) {
      CreateNode (i, 0, heightMap[i][0], &Node);
      AddHeap (&Heap, &Node);
      heightMap[i][0] = -1;
-     CreateNode (i, heightMapColSize[0] - 1, heightMap[i][heightMapColSize[0] - 1], &Node);
+     CreateNode (i, Col - 1, heightMap[i][Col - 1], &Node);
      AddHeap (&Heap, &Node);
-     heightMap[i][heightMapColSize[0] - 1] = -1;
+     heightMap[i][Col - 1] = -1;
   }
   Level = 0;
   Res   = 0;
@@ -213,7 +222,7 @@ int trapRainWater(int** heightMap, int heightMapSize, int* heightMapColSize) {
     for (int i = 0; i < 4; i++) {
       NewX = X + Direct[i][0];
       NewY = Y + Direct[i][1];
-      if (NewX < 0 || NewX >= heightMapSize || NewY < 0 || NewY >= heightMapColSize[0] ||
+      if (NewX < 0 || NewX >= Row || NewY < 0 || NewY >= Col ||
           heightMap[NewX][NewY] ==  -1) {
         continue;
       }
