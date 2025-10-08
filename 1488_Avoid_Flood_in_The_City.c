@@ -69,6 +69,7 @@ void FreeHash (void) {
     free(Data);
   }
 }
+
 #if 0
 //
 // Your country has an infinite number of lakes. Initially, all the lakes are empty, but when it rains over the nth lake,
@@ -143,7 +144,7 @@ int* avoidFlood(int* rains, int rainsSize, int* returnSize) {
 
   return Buffer;
 }
-#endif
+
 //
 // Your country has an infinite number of lakes. Initially, all the lakes are empty, but when it rains over the nth lake,
 // the nth lake becomes full of water. If it rains over a lake that is full of water, there will be a flood. Your goal is to avoid floods in any lake.
@@ -224,6 +225,114 @@ int* avoidFlood(int* rains, int rainsSize, int* returnSize) {
   free (Record);
   return Buffer;
 }
+#endif
+
+int Parent[100001];
+
+int find(int x) {
+    if (Parent[x] != x)
+        Parent[x] = find(Parent[x]);
+    return Parent[x];
+}
+
+void use_day(int x) {
+    Parent[x] = x + 1;
+}
+
+//
+// Your country has an infinite number of lakes. Initially, all the lakes are empty, but when it rains over the nth lake,
+// the nth lake becomes full of water. If it rains over a lake that is full of water, there will be a flood. Your goal is to avoid floods in any lake.
+//
+// Given an integer array rains where:
+//
+// rains[i] > 0 means there will be rains over the rains[i] lake.
+// rains[i] == 0 means there are no rains this day and you can choose one lake this day and dry it.
+// Return an array ans where:
+//
+// ans.length == rains.length
+// ans[i] == -1 if rains[i] > 0.
+// ans[i] is the lake you choose to dry in the ith day if rains[i] == 0.
+// If there are multiple valid answers return any of them. If it is impossible to avoid flood return an empty array.
+//
+// Notice that if you chose to dry a full lake, it becomes empty, but if you chose to dry an empty lake, nothing changes.
+//
+// Constraints:
+//
+// 1 <= rains.length <= 1^5
+// 0 <= rains[i] <= 10^9
+//
+//
+// Time Limit Exceeded
+//
+// Runtime  87    ms  Beats  100.00%
+// Memory   81.34 MB  Beats  100.00%
+//
+/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* avoidFlood(int* rains, int rainsSize, int* returnSize) {
+  int       *Buffer;
+  HASH_DATA *Data;
+  int       Days;
+  int       Pre;
+
+  t = NULL;
+  //
+  // Using hash table + union find to resolve this problem.
+  //
+  *returnSize = rainsSize;
+  Buffer = malloc (rainsSize * sizeof (int));
+
+  //
+  // Init sunny day pool first.
+  //
+  Parent[rainsSize] = rainsSize;
+  Pre = rainsSize;
+  for (int i = rainsSize - 1; i >= 0; i--) {
+    if (rains[i] == 0) {
+      Parent[i] = i;
+      Pre = i;
+    } else {
+      Parent[i] = Pre;
+    }
+  }
+
+  for (int i = 0; i < rainsSize; i++) {
+    if (rains[i] == 0) {
+      Buffer[i] = 1;
+      continue;
+    }
+    Buffer[i] = -1;
+    Data = FindValue (rains[i]);
+    if (Data == NULL) {
+      AddValue (rains[i], i);
+      continue;
+    }
+    //
+    // Find first suuny day which is larger than Data->Index + 1.
+    //
+    Days = find (Data->Index + 1);
+    //
+    // If the day is larger than current day, flood.
+    //
+    if (Days >= i) {
+      *returnSize = 0;
+      free (Buffer);
+      Buffer = NULL;
+      break;
+    }
+    //
+    // Mark this sunny day as used.
+    //
+    use_day (Days);
+    Buffer[Days] = Data->Id;
+    Data->Index = i;
+  }
+  FreeHash ();
+
+  return Buffer;
+}
+
 bool IsMatch (int *R1, int *R2, int Size) {
 
   for (int i = 0; i < Size; i++) {
@@ -312,15 +421,15 @@ main (
     PrintArray (Result, ResSize);
   }
 
-//  Result = avoidFlood (rains4, sizeof (rains4) / sizeof (int), &ResSize);
-//  if (ResSize == 0) {
-//    printf ("The test reuslt is passed and the result is..\n");
-//    PrintArray (Result, ResSize);
-//  } else {
-//    printf ("The test reuslt is failed and the expected result is..\n");
-//    printf ("But the result is..\n");
-//    PrintArray (Result, ResSize);
-//  }
+  Result = avoidFlood (rains4, sizeof (rains4) / sizeof (int), &ResSize);
+  if (ResSize == 0) {
+    printf ("The test reuslt is passed and the result is..\n");
+    PrintArray (Result, ResSize);
+  } else {
+    printf ("The test reuslt is failed and the expected result is..\n");
+    printf ("But the result is..\n");
+    PrintArray (Result, ResSize);
+  }
 
   return 0;
 }
