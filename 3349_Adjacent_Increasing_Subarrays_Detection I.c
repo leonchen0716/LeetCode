@@ -98,7 +98,7 @@ bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
 
 }
 #endif
-
+#if 0
 //
 //Given an array nums of n integers and an integer k, determine whether there exist two adjacent subarrays of
 //length k such that both subarrays are strictly increasing. Specifically, check if there are two subarrays starting
@@ -151,6 +151,49 @@ bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
       } else {
         Up1 = 1;
       }
+    }
+  }
+  return false;
+}
+#endif
+//
+//Given an array nums of n integers and an integer k, determine whether there exist two adjacent subarrays of
+//length k such that both subarrays are strictly increasing. Specifically, check if there are two subarrays starting
+//at indices a and b (a < b), where:
+//
+//Both subarrays nums[a..a + k - 1] and nums[b..b + k - 1] are strictly increasing.
+//The subarrays must be adjacent, meaning b = a + k.
+//Return true if it is possible to find two such subarrays, and false otherwise.
+//
+// Constraints:
+//
+// 2 <= nums.length <= 100
+// 1 < 2 * k <= nums.length
+// -1000 <= nums[i] <= 1000
+//
+// Runtime  3    ms  Beats  100.00%
+// Memory   9.10 MB  Beats  40.00%
+//
+bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
+  int  Inc;
+  int  PreInc;
+
+  //
+  // 1. Simplify the logic to only use two local variables Inc and PreInc to do this.
+  // 2. Common code to needn't check "if (k == 1 && numsSize >= 2) {" special case by moving
+  //    check code out of "if (nums[i] > nums[i - 1]) {" condition.
+  //
+  Inc    = 1;
+  PreInc = 0;
+  for (int i = 1; i < numsSize; i++) {
+    if (nums[i] > nums[i - 1]) {
+      Inc++;
+    } else {
+      PreInc = Inc;
+      Inc    = 1;
+    }
+    if (Inc >= 2 * k || (Inc >= k && PreInc >= k)) {
+      return true;
     }
   }
   return false;
