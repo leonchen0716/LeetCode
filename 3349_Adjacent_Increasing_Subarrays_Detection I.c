@@ -47,6 +47,7 @@ PrintlldArray (long long  *matrix, int Size) {
   }
   printf ("\n");
 }
+#if 0
 //
 //Given an array nums of n integers and an integer k, determine whether there exist two adjacent subarrays of
 //length k such that both subarrays are strictly increasing. Specifically, check if there are two subarrays starting
@@ -61,6 +62,10 @@ PrintlldArray (long long  *matrix, int Size) {
 // 2 <= nums.length <= 100
 // 1 < 2 * k <= nums.length
 // -1000 <= nums[i] <= 1000
+//
+//
+// Runtime 4    ms  Beats  100.00%
+// Memory  9.11  MB  Beats  50.00%
 //
 bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
   int  C;
@@ -92,6 +97,65 @@ bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
   return false;
 
 }
+#endif
+
+//
+//Given an array nums of n integers and an integer k, determine whether there exist two adjacent subarrays of
+//length k such that both subarrays are strictly increasing. Specifically, check if there are two subarrays starting
+//at indices a and b (a < b), where:
+//
+//Both subarrays nums[a..a + k - 1] and nums[b..b + k - 1] are strictly increasing.
+//The subarrays must be adjacent, meaning b = a + k.
+//Return true if it is possible to find two such subarrays, and false otherwise.
+//
+// Constraints:
+//
+// 2 <= nums.length <= 100
+// 1 < 2 * k <= nums.length
+// -1000 <= nums[i] <= 1000
+//
+// Runtime  4    ms  Beats  100.00%
+// Memory  9.08  MB  Beats  50.00%
+//
+bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {
+  int  Up1;
+  int  Up2;
+  bool In2;
+
+  if (k == 1 && numsSize >= 2) {
+    return true;
+  }
+
+  Up1 = 1;
+  In2 = false;
+  for (int i = 1; i < numsSize; i++) {
+    if (nums[i] > nums[i - 1]) {
+      if (In2) {
+        Up2++;
+        if (Up2 >= k) {
+          return true;
+        }
+      } else {
+        Up1++;
+        if (Up1 >= 2 * k) {
+          return true;
+        }
+      }
+    } else {
+      if (In2) {
+        In2 = false;
+        Up1 = 1;
+      } else if (Up1 >= k) {
+        In2 = true;
+        Up2 = 1;
+      } else {
+        Up1 = 1;
+      }
+    }
+  }
+  return false;
+}
+
 int
 main (
   void
@@ -100,7 +164,8 @@ main (
   bool   Result;
   int    nums1[] = {2,5,7,8,9,2,3,4,3,1};
   int    nums2[] = {1,2,3,4,4,4,4,5,6,7};
-
+  int    nums3[] = {19, 5};
+  int    nums4[] = {6,13,-17,-20,2};
   //
   // Example 1:
   //
@@ -136,5 +201,18 @@ main (
     printf ("The test reuslt is failed. The expected result is false but the result is true\n");
   }
 
+  Result = hasIncreasingSubarrays (nums3, sizeof (nums3) / sizeof (int), 1);
+  if (Result) {
+    printf ("The test reuslt is passed and the result is true\n");
+  } else {
+    printf ("The test reuslt is failed. The expected result is true but the result is false\n");
+  }
+
+  Result = hasIncreasingSubarrays (nums4, sizeof (nums4) / sizeof (int), 2);
+  if (!Result) {
+    printf ("The test reuslt is passed and the result is false\n");
+  } else {
+    printf ("The test reuslt is failed. The expected result is false but the result is true\n");
+  }
   return 0;
 }
