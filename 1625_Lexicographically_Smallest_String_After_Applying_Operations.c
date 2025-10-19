@@ -76,7 +76,7 @@ PrintlldArray (long long *matrix, int Size) {
   printf ("\n");
 }
 
-
+#if 0
 typedef struct {
   char           Id[101];
   UT_hash_handle hh;
@@ -200,6 +200,9 @@ void Dfs (char *s, char *Res, int Len, int a, int b) {
 // 1 <= a <= 9
 // 1 <= b <= s.length - 1
 //
+// Runtime  157   ms  Beats  10.00%
+// Memory   42.32 MB  Beats  -%
+//
 char* findLexSmallestString(char* s, int a, int b) {
   char   *Res;
   int    Len;
@@ -214,6 +217,101 @@ char* findLexSmallestString(char* s, int a, int b) {
   return Res;
 }
 
+#endif
+
+bool CheckSmall (char *s, char *Res) {
+
+  for (int i = 0; s[i] != 0; i++) {
+    if (s[i] < Res[i]) {
+      return true;
+    }
+    if (s[i] > Res[i]) {
+      return false;
+    }
+  }
+  return false;
+}
+
+void AddStr (char *s, int n, int a, int start) {
+  int minVal = 10, times = 0;
+  for (int i = 0; i < 10; i++) {
+    int added = ((s[start] - '0') + i * a) % 10;
+    if (added < minVal) {
+        minVal = added;
+        times = i;
+    }
+  }
+  for (int i = start; i < n; i += 2) {
+    s[i] = '0' + ((s[i] - '0') + times * a) % 10;
+  }
+}
+
+void RotateStr (char *s, int Len, int b) {
+  int    Offset;
+  char   Temp[101];
+
+  for (int i = 0; s[i] != 0; i++) {
+    Offset = i + b >= Len ? i + b - Len : i + b;
+    Temp[Offset] = s[i];
+  }
+  Temp[Len] = 0;
+  strcpy (s, Temp);
+}
+
+
+int Gcd (int a, int b) {
+ return b > 0 ? Gcd (b, a % b) : a;
+}
+
+//
+// You are given a string s of even length consisting of digits from 0 to 9, and two integers a and b.
+//
+// You can apply either of the following two operations any number of times and in any order on s:
+//
+// Add a to all odd indices of s (0-indexed). Digits post 9 are cycled back to 0. For example, if s = "3456"
+// and a = 5, s becomes "3951".
+// Rotate s to the right by b positions. For example, if s = "3456" and b = 1, s becomes "6345".
+// Return the lexicographically smallest string you can obtain by applying the above operations any number of times on s.
+//
+// A string a is lexicographically smaller than a string b (of the same length) if in the first position where a and
+// b differ, string a has a letter that appears earlier in the alphabet than the corresponding letter in b. For example,
+// "0158" is lexicographically smaller than "0190" because the first position they differ is at the third letter, and '5'
+// comes before '9'.
+//
+// Constraints:
+//
+// 2 <= s.length <= 100
+// s.length is even.
+// s consists of digits from 0 to 9 only.
+// 1 <= a <= 9
+// 1 <= b <= s.length - 1
+//
+// Runtime  0    ms  Beats  100.00%
+// Memory   8.60 MB  Beats  -%
+//
+char* findLexSmallestString(char* s, int a, int b) {
+  char   *Res;
+  int    Len;
+  int    Cnt;
+
+  Len = strlen (s);
+  Res = malloc (strlen (s) + 1);
+  strcpy (Res, s);
+  Cnt = Len / Gcd (Len, b);
+  for (int i = 0; i < Cnt; i++) {
+    RotateStr (s, Len, b);
+    AddStr (s, Len, a, 1);
+    if (b % 2 != 0) {
+      AddStr (s, Len, a, 0);
+    }
+    if (CheckSmall (s, Res)) {
+      strcpy (Res, s);
+    }
+  }
+
+  return Res;
+}
+
 int
 main (
   void
@@ -222,9 +320,11 @@ main (
   char  *str1 = "5525";
   char  *str2 = "74";
   char  *str3 = "0011";
+  char  *str4 = "43987654";
   char  *Res1 = "2050";
   char  *Res2 = "24";
   char  *Res3 = "0011";
+  char  *Res4 = "00553311";
   char  *Res;
 
   //
@@ -284,5 +384,11 @@ main (
     printf ("The test reuslt is failed. The expected result is %s but the result is %s\n", Res3, Res);
   }
 
+  Res = findLexSmallestString (str4, 7, 3);
+  if (strcmp (Res, Res4) == 0) {
+    printf ("The test reuslt is passed and the result is %s\n", Res);
+  } else {
+    printf ("The test reuslt is failed. The expected result is %s but the result is %s\n", Res4, Res);
+  }
   return 0;
 }
