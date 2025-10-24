@@ -76,6 +76,7 @@ PrintlldArray (long long *matrix, int Size) {
   printf ("\n");
 }
 
+#if 0
 bool IsBalance (int n) {
   int   Cnt[7] = {0};
   int   C;
@@ -118,6 +119,83 @@ int nextBeautifulNumber(int n) {
   // the min value for 7 is 7777777 and it is larger than 10^6
   //
   for (Res = n + 1; !IsBalance (Res); Res++);
+
+  return Res;
+}
+#endif
+
+int  Cnt[7] = {0, 1, 2, 3, 4, 5, 6};
+
+int  Dfs (int n, int Val, int Size) {
+  int  Res;
+
+  if (Size == 0) {
+    if (n >= Val) {
+      return 0;
+    }
+    for (int i = 1; i < 7; i++) {
+      if (Cnt[i] != 0 && Cnt[i] != i) {
+        return 0;
+      }
+    }
+    return Val;
+  }
+
+  Res = 0;
+  for (int i = 1; i < 7; i++) {
+    if (Res != 0) {
+      break;
+    }
+    if (Cnt[i] > 0 && Cnt[i] <= Size) {
+      Cnt[i]--;
+      Res = Dfs (n, Val * 10 + i, Size - 1);
+      Cnt[i]++;
+    }
+  }
+  return Res;
+}
+
+//
+// An integer x is numerically balanced if for every digit d in the number x,
+// there are exactly d occurrences of that digit in x.
+//
+// Given an integer n, return the smallest numerically balanced number strictly
+// greater than n.
+//
+// Constraints:
+//
+// 0 <= n <= 10^6
+//
+// Runtime  0    ms  Beats  100.00%
+// Memory   7.85 MB  Beats  60.00%
+//
+int nextBeautifulNumber(int n) {
+  int   Res;
+  int   Temp;
+  int   Size;
+
+  Temp = n;
+
+  Size = 0;
+  while (Temp != 0) {
+    Temp /= 10;
+    Size++;
+  }
+  //
+  // Using DFS to check fit condition case (every digit d in the number x,
+  // there are exactly d occurrences of that digit in x). From small to
+  // large (1 to n) to check the value digits and n digits are the same, value is
+  // larger than n and fit this condition. If found, return this value, if not
+  // return 0. If not found, try to find value from nubmer digits is the n digits + 1.
+  //
+  // Enhancement:
+  // The max value is 10^6 so the there is no any number can be larger than 6.
+  // the min value for 7 is 7777777 and it is larger than 10^6
+  //
+  Res = Dfs (n, 0, Size);
+  if (Res == 0) {
+    Res = Dfs (n, 0, Size + 1);
+  }
 
   return Res;
 }
