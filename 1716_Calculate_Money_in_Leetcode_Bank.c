@@ -105,6 +105,7 @@ int totalMoney(int n) {
   }
   return Res;
 #endif
+#if 0
   int  Res;
   int  Week;
 
@@ -120,7 +121,23 @@ int totalMoney(int n) {
 
   }
   return Res;
+#endif
+  int  Res;
+  int  Weeks;
+  int  Remain;
 
+  Weeks = n / 7;
+  //
+  // The value 28 is 1 + 2 + 3 + 4 + 5 + 6 + 7
+  // 1.Calcualte all of whole week value.
+  // 2.Add remaining value.
+  //
+  Res = 28 *  Weeks + ((Weeks - 1) * 7 * Weeks) / 2;
+  Remain = n % 7;
+  for (int i = 1; i <= Remain; i++) {
+    Res += Weeks + i;
+  }
+  return Res;
 }
 
 int
