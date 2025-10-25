@@ -134,9 +134,10 @@ int totalMoney(int n) {
   //
   Res = 28 *  Weeks + ((Weeks - 1) * 7 * Weeks) / 2;
   Remain = n % 7;
-  for (int i = 1; i <= Remain; i++) {
-    Res += Weeks + i;
-  }
+  Res += Weeks * Remain + ((1 + Remain) * Remain) / 2;
+//  for (int i = 1; i <= Remain; i++) {
+//    Res += Weeks + i;
+//  }
   return Res;
 }
 
