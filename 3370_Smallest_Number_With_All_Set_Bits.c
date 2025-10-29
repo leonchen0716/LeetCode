@@ -89,6 +89,7 @@ PrintlldArray (long long *matrix, int Size) {
 // Memory   8.30 MB  Beats  22.88%
 //
 int smallestNumber(int n) {
+#if 0
   int Res;
 
   Res = 0;
@@ -99,6 +100,11 @@ int smallestNumber(int n) {
     }
   }
   return Res;
+#endif
+  int   Res;
+
+  for (Res = 1; Res <= n; Res <<= 1);
+  return Res - 1;
 }
 
 int
